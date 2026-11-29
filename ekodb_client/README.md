@@ -108,45 +108,23 @@ let client = Client::builder()
 
 ### Redirects
 
-The token exchange sends the API key in its request body, so the client never
-follows a redirect of it. A server or proxy that redirects the token route (for
-example `http` to `https`) yields an error: set the base URL to the address the
-server answers on.
+No request follows a redirect: not the token exchange, whose body is the API
+key, and no other call or WebSocket upgrade, which carry the token. A server or
+proxy that answers with a 301, 302, 303, 307, 308 or any other 3xx yields an
+error, so use an address the server answers without a redirect.
 
-`ClientBuilder::redirect_policy` says what happens to a redirect of any other
-request:
+The error is `Error::Api` with the redirect status, and it is not retried. Its
+message names the target without user information, query or fragment, and says
+`redirects are not followed; use an address the server answers without a redirect`.
+Every `AdminClient` refusal names the target's origin only, because an admin
+path can hold a key. `health_status()` reports a redirected probe as not
+reachable.
 
-| Policy                                 | Behaviour                                                                                                                           |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `RedirectPolicy::SameOrigin` (default) | Follows up to 10 redirects that stay on the origin (scheme, host and port) of the request. A redirect leaving the origin is refused |
-| `RedirectPolicy::Never`                | Follows no redirect                                                                                                                 |
-
-A 301, 302 or 303 answering anything other than `GET` or `HEAD` is refused,
-because following it could change the request: only a 307 or 308 keeps its
-method and body. That covers a find or a search, which are `POST` requests, as
-much as a write. The server received the request and may already have acted on
-it, so do not assume a refused write was not applied.
-
-The `AdminClient` never follows a redirect, and a WebSocket upgrade is never
-redirected.
-
-A refused redirect is `Error::Api` with the redirect status, and it is not
-retried. Its message names the target without user information, query or
-fragment; every `AdminClient` refusal, its token exchange included, names the
-target's origin only, because an admin path can hold a key.
+The server that answered with the redirect received the request and may already
+have acted on it, so do not assume a refused write was not applied.
 
 ```rust
-use ekodb_client::{Client, Error, RedirectPolicy};
-
-let client = Client::builder()
-    .base_url("https://your-instance.example.com")
-    .api_key("your-api-key")
-    .redirect_policy(RedirectPolicy::Never)
-    .build()?;
-
-if let Err(Error::Api { code: 301 | 302 | 303 | 307 | 308, message }) =
-    client.list_collections().await
-{
+if let Err(Error::Api { code: 300..=399, message }) = client.list_collections().await {
     eprintln!("redirect refused: {message}");
 }
 ```

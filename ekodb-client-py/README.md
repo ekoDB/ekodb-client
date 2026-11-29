@@ -237,7 +237,7 @@ results = await client.find("users", query)
 
 ### Client
 
-#### `Client.new(base_url: str, api_key: str, should_retry: bool = True, max_retries: int = 3, timeout_secs: int = 30, format: SerializationFormat | None = None, schema_cache: bool = False, schema_cache_ttl_secs: int | None = None, schema_cache_max: int | None = None, follow_redirects: bool = True) -> Client`
+#### `Client.new(base_url: str, api_key: str, should_retry: bool = True, max_retries: int = 3, timeout_secs: int = 30, format: SerializationFormat | None = None, schema_cache: bool = False, schema_cache_ttl_secs: int | None = None, schema_cache_max: int | None = None) -> Client`
 
 Create a new ekoDB client.
 
@@ -254,8 +254,6 @@ Create a new ekoDB client.
   JSON there too. Every other route always uses JSON.
 - `schema_cache`, `schema_cache_ttl_secs`, `schema_cache_max`: The in-memory
   schema cache used to resolve record ids (default: off)
-- `follow_redirects`: Follow redirects that stay on the origin of the request
-  (default: True). See [Redirects](#redirects)
 
 **Returns:**
 
@@ -263,34 +261,27 @@ Create a new ekoDB client.
 
 #### Redirects
 
-The token exchange sends the API key in its request body, so the client never
-follows a redirect of it. A server or proxy that redirects the token route (for
-example `http` to `https`) yields an error: set the base URL to the address the
-server answers on.
+No request follows a redirect: not the token exchange, whose body is the API
+key, and no other call or WebSocket upgrade, which carry the token. A server or
+proxy that answers with a 301, 302, 303, 307, 308 or any other 3xx yields an
+error, so use an address the server answers without a redirect.
 
-With `follow_redirects=True` a redirect of any other request is followed, up to
-10 times, while it stays on the origin (scheme, host and port) of the request; a
-redirect leaving the origin is refused. With `follow_redirects=False` every
-redirect is refused. The `AdminClient` never follows one, and a WebSocket
-upgrade is never redirected.
+The call raises `ApiError` with the redirect status, and it is not retried (the
+`AdminClient` raises `RuntimeError` naming the status). The message names the
+target without user information, query or fragment, and says
+`redirects are not followed; use an address the server answers without a redirect`.
+Every `AdminClient` refusal names the target's origin only, because an admin
+path can hold a key. `health_status()` reports a redirected probe as not
+reachable.
 
-A 301, 302 or 303 answering anything other than `GET` or `HEAD` is refused,
-because following it could change the request: only a 307 or 308 keeps its
-method and body. That covers a find or a search, which are `POST` requests, as
-much as a write. The server received the request and may already have acted on
-it, so do not assume a refused write was not applied.
-
-A refused redirect raises `ApiError` with the redirect status, and it is not
-retried (the `AdminClient` raises `RuntimeError` naming the status). The message
-names the target without user information, query or fragment; every
-`AdminClient` refusal, its token exchange included, names the target's origin
-only, because an admin path can hold a key.
+The server that answered with the redirect received the request and may already
+have acted on it, so do not assume a refused write was not applied.
 
 ```python
 try:
     await client.list_collections()
 except ApiError as error:
-    if error.status in (301, 302, 303, 307, 308):
+    if 300 <= error.status < 400:
         print(f"redirect refused: {error.message}")
 ```
 

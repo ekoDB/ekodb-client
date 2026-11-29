@@ -125,8 +125,9 @@ class EkoDBAdminClient(
 ) : AutoCloseable {
     private val ownsBaseClient = httpClient == null
     private val baseClient = httpClient ?: HttpClient(CIO)
+
+    // The transport client makes this one follow no redirect.
     private val secureClient = baseClient.config {
-        followRedirects = false
         install(HttpRequestRetry) { noRetry() }
         install(ContentNegotiation) { json() }
         install(Logging) { level = LogLevel.NONE }

@@ -1,9 +1,7 @@
 //! Authentication management for ekoDB client
 
 use crate::error::{Error, Result};
-use crate::redirect::{self, Guard};
-use reqwest::header::{CONTENT_LENGTH, CONTENT_TYPE};
-use reqwest::{Body, Client};
+use crate::redirect;
 use serde_json::{Value, json};
 use tokio::sync::RwLock;
 use url::Url;
@@ -12,9 +10,7 @@ use url::Url;
 pub struct AuthManager {
     api_key: String,
     base_url: Url,
-    client: Client,
-    /// Which token exchange this is, which decides what a refusal shows.
-    guard: Guard,
+    client: redirect::Client,
     /// Cached token + Unix timestamp when it expires (seconds since epoch).
     /// The token is proactively refreshed 60s before expiry.
     cached_token: RwLock<Option<(String, u64)>>,
@@ -22,30 +18,23 @@ pub struct AuthManager {
 
 impl AuthManager {
     /// Create a manager that exchanges `api_key` for tokens at `base_url`,
-    /// sending through `client`.
+    /// sending through a client built from `client`.
     ///
-    /// The exchange is never redirected, whatever `client` is set to do: its
-    /// body is sent once and cannot be replayed to a redirect target, and a
-    /// redirected answer is refused. A client that follows redirects still
-    /// requests the target of a 301, 302 or 303, without the key; build it with
-    /// `reqwest::redirect::Policy::none()` to stop that request too.
-    /// [`Client`](crate::Client) and [`AdminClient`](crate::admin::AdminClient)
-    /// follow none.
-    pub fn new(api_key: String, base_url: Url, client: Client) -> Self {
+    /// The builder's redirect handling is replaced: the exchange carries the API
+    /// key and follows no redirect.
+    pub fn new(api_key: String, base_url: Url, client: reqwest::ClientBuilder) -> Result<Self> {
+        let client = redirect::Client::new(client, false)?;
+        Ok(Self::with_client(api_key, base_url, client))
+    }
+
+    /// Create a manager that sends through `client`.
+    pub(crate) fn with_client(api_key: String, base_url: Url, client: redirect::Client) -> Self {
         Self {
             api_key,
             base_url,
             client,
-            guard: Guard::TokenExchange,
             cached_token: RwLock::new(None),
         }
-    }
-
-    /// Make this the manager of an admin client, whose refusals name a redirect
-    /// target's origin only.
-    pub(crate) fn for_admin(mut self) -> Self {
-        self.guard = Guard::AdminTokenExchange;
-        self
     }
 
     /// Get a valid authentication token.
@@ -79,23 +68,12 @@ impl AuthManager {
     /// Fetch a fresh token from the server and cache it.
     async fn fetch_new_token(&self) -> Result<String> {
         let token_url = self.base_url.join("/api/auth/token")?;
-        // A body streamed once cannot be replayed, so no HTTP client can send
-        // the key again to the target of a 307 or 308.
-        let body = serde_json::to_vec(&json!({ "api_key": self.api_key }))?;
-        let length = body.len();
-        let body = futures_util::stream::once(async move { Ok::<_, std::io::Error>(body) });
         let response = self
             .client
-            .post(token_url.clone())
-            .header(CONTENT_TYPE, "application/json")
-            .header(CONTENT_LENGTH, length)
-            .body(Body::wrap_stream(body))
+            .post(token_url)
+            .json(&json!({ "api_key": self.api_key }))
             .send()
             .await?;
-
-        if let Some(refused) = redirect::token_answer(&response, &token_url, self.guard) {
-            return Err(refused);
-        }
 
         if !response.status().is_success() {
             let status = response.status();
@@ -188,8 +166,8 @@ mod tests {
         // Note: This test requires a mock server to properly test token exchange
         // For now, we just test that the auth manager can be created
         let base_url = Url::parse("http://localhost:8080").unwrap();
-        let client = Client::new();
-        let auth = AuthManager::new("test-key".to_string(), base_url, client);
+        let client = reqwest::Client::builder();
+        let auth = AuthManager::new("test-key".to_string(), base_url, client).unwrap();
 
         // Token exchange would happen here, but requires a running server
         // In real usage, this would call /api/auth/token
@@ -199,8 +177,8 @@ mod tests {
     #[tokio::test]
     async fn test_refresh_token() {
         let base_url = Url::parse("http://localhost:8080").unwrap();
-        let client = Client::new();
-        let auth = AuthManager::new("test-key".to_string(), base_url, client);
+        let client = reqwest::Client::builder();
+        let auth = AuthManager::new("test-key".to_string(), base_url, client).unwrap();
 
         // Manually set a cached token with future expiry
         {
@@ -217,8 +195,8 @@ mod tests {
     #[tokio::test]
     async fn test_clear_cache() {
         let base_url = Url::parse("http://localhost:8080").unwrap();
-        let client = Client::new();
-        let auth = AuthManager::new("test-key".to_string(), base_url, client);
+        let client = reqwest::Client::builder();
+        let auth = AuthManager::new("test-key".to_string(), base_url, client).unwrap();
 
         {
             let mut cached = auth.cached_token.write().await;
@@ -234,8 +212,8 @@ mod tests {
     #[tokio::test]
     async fn test_expired_token_not_returned() {
         let base_url = Url::parse("http://localhost:8080").unwrap();
-        let client = Client::new();
-        let auth = AuthManager::new("test-key".to_string(), base_url, client);
+        let client = reqwest::Client::builder();
+        let auth = AuthManager::new("test-key".to_string(), base_url, client).unwrap();
 
         // Cache a token that expired 10 minutes ago
         {

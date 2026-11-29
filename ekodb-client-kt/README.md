@@ -779,47 +779,33 @@ defaults in effect.
 
 ### Redirects
 
-The token exchange sends the API key in its request body, so the client never
-follows a redirect of it. A server or proxy that redirects the token route (for
-example `http` to `https`) yields an error: set the base URL to the address the
-server answers on.
+No request follows a redirect: not the token exchange, whose body is the API
+key, and no other call or WebSocket upgrade, which carry the token. A server or
+proxy that answers with a 301, 302, 303, 307, 308 or any other 3xx yields an
+error, so use an address the server answers without a redirect.
 
-`redirectPolicy(...)` on the builder says what happens to a redirect of any
-other request:
+The error is an `EkoDBHttpException` with the redirect `statusCode`, and it is
+not retried (the admin client throws `IllegalStateException` naming the status).
+Its message names the target without user information, query or fragment, and
+says
+`redirects are not followed; use an address the server answers without a redirect`.
+Every `EkoDBAdminClient` refusal names the target's origin only, because an
+admin path can hold a key. `healthStatus()` reports a redirected probe as not
+reachable.
 
-| Policy                                 | Behaviour                                                                                                                           |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `RedirectPolicy.SAME_ORIGIN` (default) | Follows up to 10 redirects that stay on the origin (scheme, host and port) of the request. A redirect leaving the origin is refused |
-| `RedirectPolicy.NEVER`                 | Follows no redirect                                                                                                                 |
+A client passed to `httpClient(...)`, to `EkoDBAdminClient` or to a
+`WebSocketClient` you construct is copied so that it follows no redirect, and a
+`HttpRequestRetry` plugin on it does not send a refused request again. Close
+such a `WebSocketClient` to release its copy. Two things act outside the
+client's reach: a plugin of your own that sends a failed request again, and
+redirects an engine follows by itself, below Ktor. Ktor's CIO engine has no such
+setting, and its OkHttp, Java, Apache5 and Android engines do not follow
+redirects unless told to: do not turn that on (`followRedirects` in the OkHttp,
+Java or Apache5 engine configuration, `instanceFollowRedirects` in the Android
+one).
 
-A 301, 302 or 303 answering anything other than `GET` or `HEAD` is refused,
-because following it could change the request: only a 307 or 308 keeps its
-method and body. That covers a find or a search, which are `POST` requests, as
-much as a write. The server received the request and may already have acted on
-it, so do not assume a refused write was not applied.
-
-The policy replaces the redirect handling of a client passed to
-`httpClient(...)`. Redirects an engine follows by itself, below Ktor, are
-outside the client's reach, so none of these refusals applies to them. Ktor's
-CIO engine has no such setting, and its OkHttp, Java, Apache5 and Android
-engines do not follow redirects unless told to: do not turn that on
-(`followRedirects` in the OkHttp, Java or Apache5 engine configuration,
-`instanceFollowRedirects` in the Android one). The `EkoDBAdminClient` never
-follows a redirect, and a WebSocket upgrade is never redirected.
-
-A refused redirect is an `EkoDBHttpException` with the redirect `statusCode`,
-and it is not retried (the admin client throws `IllegalStateException` naming
-the status). Its message names the target without user information, query or
-fragment; every `EkoDBAdminClient` refusal, its token exchange included, names
-the target's origin only, because an admin path can hold a key.
-
-```kotlin
-val client = EkoDBClient.builder()
-    .baseUrl("https://your-instance.example.com")
-    .apiKey("your-api-key")
-    .redirectPolicy(RedirectPolicy.NEVER)
-    .build()
-```
+The server that answered with the redirect received the request and may already
+have acted on it, so do not assume a refused write was not applied.
 
 ### Cached Token
 

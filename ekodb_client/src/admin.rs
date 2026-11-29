@@ -1,7 +1,7 @@
 //! API-key administration, separate from data CRUD. Returned records contain secrets.
-use crate::redirect::{self, Guard};
+use crate::redirect;
 use crate::{AuthManager, Error, Result};
-use reqwest::{Client as HttpClient, Method, StatusCode};
+use reqwest::{Method, StatusCode};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use std::{collections::HashMap, sync::Arc, time::Duration};
@@ -282,7 +282,7 @@ pub struct ApiKey {
 }
 #[derive(Clone)]
 pub struct AdminClient {
-    http: HttpClient,
+    http: redirect::Client,
     auth: Arc<AuthManager>,
     base_url: Url,
     api_key: String,
@@ -305,20 +305,12 @@ impl AdminClient {
         {
             return Err(Error::InvalidConfig("Invalid admin configuration".into()));
         }
-        let client = |guard| {
-            HttpClient::builder()
-                .timeout(timeout)
-                .redirect(redirect::policy(guard))
-                .build()
+        let client = || {
+            redirect::Client::new(reqwest::Client::builder().timeout(timeout), true)
                 .map_err(|_| safe_error())
         };
-        let http = client(Guard::Admin)?;
-        let auth = AuthManager::new(
-            api_key.into(),
-            base_url.clone(),
-            client(Guard::AdminTokenExchange)?,
-        )
-        .for_admin();
+        let http = client()?;
+        let auth = AuthManager::with_client(api_key.into(), base_url.clone(), client()?);
         let auth = Arc::new(auth);
         Ok(Self {
             http,
@@ -355,10 +347,11 @@ impl AdminClient {
             if let Some(value) = &body {
                 request = request.json(value);
             }
-            let response = request
-                .send()
-                .await
-                .map_err(|error| redirect::refusal(&error).map_or_else(safe_error, Error::from))?;
+            // A refused redirect is the only API error a request is sent into.
+            let response = request.send().await.map_err(|error| match error {
+                refused @ Error::Api { .. } => refused,
+                _ => safe_error(),
+            })?;
             let status = response.status();
             if status == StatusCode::UNAUTHORIZED && attempt == 0 {
                 token = self
