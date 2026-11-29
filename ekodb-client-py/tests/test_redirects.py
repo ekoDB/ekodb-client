@@ -216,6 +216,19 @@ async def test_a_redirect_on_the_same_origin_is_followed_by_default():
 
 
 @pytest.mark.asyncio
+async def test_a_redirect_loop_stops_after_ten():
+    with redirecting_data(307, "/api/collections") as (url, seen):
+        with pytest.raises(ApiError) as caught:
+            await client(url).list_collections()
+
+        check(
+            "too many redirects" in str(caught.value),
+            "the refusal does not say the limit was reached",
+        )
+        assert hits(seen, "/api/collections") == 11
+
+
+@pytest.mark.asyncio
 async def test_follow_redirects_false_follows_nothing():
     with redirecting_data(307, "/moved") as (url, seen):
         with pytest.raises(ApiError) as caught:
@@ -246,7 +259,7 @@ async def test_a_websocket_upgrade_never_follows_a_redirect(status):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("status", [307, 308])
+@pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
 async def test_an_admin_client_never_re_sends_the_key(status):
     with other_server() as (target, received):
         location = with_secrets(target)
