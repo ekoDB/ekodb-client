@@ -23,7 +23,7 @@ reset() {
     rm -rf "$REPO" "$BIN" "$STATE" "$ROOT/home"
     mkdir -p "$REPO/scripts" "$REPO/ekodb_client" "$REPO/ekodb-client-py" \
         "$REPO/ekodb-client-ts" "$REPO/.venv/bin" "$BIN" "$STATE" "$ROOT/home"
-    cp "$SOURCE"/publish-*.sh "$REPO/scripts/"
+    cp "$SOURCE"/publish-*.sh "$SOURCE/check-publish-ready.sh" "$REPO/scripts/"
     printf 'version = "1.2.3"\n' >"$REPO/ekodb_client/Cargo.toml"
     printf 'version = "1.2.3"\n' >"$REPO/ekodb-client-py/Cargo.toml"
     printf '{"name":"@ekodb/fixture","version":"1.2.3"}\n' >"$REPO/ekodb-client-ts/package.json"
@@ -256,6 +256,26 @@ run 'y' bash scripts/publish-python.sh
 check "Linux build fails: the publish fails" failed
 check "Linux build fails: nothing uploaded" not_called 'twine upload'
 EXTRA=()
+
+# With nothing that could start Docker, there is nothing to wait for.
+reset
+: >"$STATE/docker-down"
+run '' bash -c 'source scripts/publish-preflight.sh
+    preflight_start_docker() { return 1; }
+    preflight_docker'
+check "Docker with no way to start it: fails" failed
+check "Docker with no way to start it: does not wait" \
+    [ "$(grep -c '^docker info' "$LOG")" -eq 2 ]
+
+# The readiness report needs what the publisher needs.
+reset
+: >"$STATE/docker-down"
+run '' bash scripts/check-publish-ready.sh
+check "readiness: Docker not running is reported" says "Docker not running"
+check "readiness: Docker not running means not ready" failed
+check "readiness: does not start Docker" not_called '^open '
+check "readiness: no maturin on PATH is required" \
+    bash -c '[[ "$1" != *"maturin not installed"* ]]' _ "$OUTPUT"
 
 # One Python publisher: each make target runs the script that deploy-all runs.
 # make only prints its commands here.

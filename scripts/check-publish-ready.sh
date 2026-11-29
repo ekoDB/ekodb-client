@@ -54,14 +54,22 @@ if [ -f "$REPO_ROOT/ekodb-client-py/Cargo.toml" ]; then
     VERSION=$(grep '^version = ' "$REPO_ROOT/ekodb-client-py/Cargo.toml" | head -1 | cut -d'"' -f2)
     echo "  Version: $VERSION"
     
-    # Check if maturin is installed
-    if command -v maturin &> /dev/null; then
-        echo "  ✅ maturin installed"
+    # The publisher installs maturin and twine into .venv, with this python3
+    if command -v python3 &> /dev/null; then
+        echo "  ✅ python3 installed"
     else
-        echo "  ❌ maturin not installed (pip install maturin)"
+        echo "  ❌ python3 not installed"
         READY=false
     fi
-    
+
+    # The Linux wheel is built in Docker
+    if command -v docker &> /dev/null && docker info &> /dev/null; then
+        echo "  ✅ Docker running"
+    else
+        echo "  ❌ Docker not running (needed for the Linux wheel)"
+        READY=false
+    fi
+
     # Check if PyPI token is set
     if [ -n "$MATURIN_PYPI_TOKEN" ]; then
         echo "  ✅ MATURIN_PYPI_TOKEN set"
