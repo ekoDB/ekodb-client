@@ -99,6 +99,34 @@ preflight_python_tools() {
     echo "✅ Python: maturin and twine ready in .venv"
 }
 
+# The Linux wheel is built in Docker. A release without it cannot be installed on
+# Linux, so Docker must be running: it is started here where that can be done.
+preflight_docker() {
+    if ! command -v docker >/dev/null 2>&1; then
+        echo "❌ Docker: not installed, so the Linux wheel cannot be built"
+        return 1
+    fi
+    if ! docker info >/dev/null 2>&1; then
+        if command -v colima >/dev/null 2>&1; then
+            echo "🔄 Docker is not running. Starting Colima..."
+            colima start || true
+        elif [ -d /Applications/Docker.app ]; then
+            echo "🔄 Docker is not running. Starting Docker Desktop..."
+            open -a Docker || true
+        fi
+        local try
+        for try in {1..30}; do
+            docker info >/dev/null 2>&1 && break
+            sleep 2
+        done
+        if ! docker info >/dev/null 2>&1; then
+            echo "❌ Docker: not running. Start it (for example: colima start) and run this again"
+            return 1
+        fi
+    fi
+    echo "✅ Docker: running"
+}
+
 # Maven Central has no login command either: say what is missing.
 preflight_kotlin() {
     if [ -n "${OSSRH_USERNAME:-}" ] ||

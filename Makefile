@@ -150,8 +150,8 @@ help:
 	@echo "$(CYAN)━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━$(RESET)"
 	@echo "  🚀 $(GREEN)make deploy-all$(RESET)         - Deploy ALL clients (Rust + Python + TS + Kotlin)"
 	@echo "  🦀 $(GREEN)make deploy-client-rust$(RESET) - Deploy Rust client (uses scripts/publish-rust.sh)"
-	@echo "  🐍 $(GREEN)make deploy-client-py$(RESET)   - Deploy Python client (multi-platform: Linux+macOS+source)"
-	@echo "  🐍 $(GREEN)make deploy-client-py-simple$(RESET) - Deploy Python client (current platform, uses script)"
+	@echo "  🐍 $(GREEN)make deploy-client-py$(RESET)   - Deploy Python client (Linux+macOS+source, uses scripts/publish-python.sh)"
+	@echo "  🐍 $(GREEN)make deploy-client-py-simple$(RESET) - Same as deploy-client-py"
 	@echo "  📘 $(GREEN)make deploy-client-ts$(RESET)   - Deploy TypeScript client (uses scripts/publish-typescript.sh)"
 	@echo "  🟣 $(GREEN)make deploy-client-kt$(RESET)   - Deploy Kotlin client to Maven Central (uses scripts/publish-kotlin.sh)"
 	@echo "  🔷 $(GREEN)make deploy-client-go$(RESET)   - Show Go client deployment instructions"
@@ -163,7 +163,7 @@ help:
 	@echo "📜 $(CYAN)SCRIPTS$(RESET)"
 	@echo "$(CYAN)━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━$(RESET)"
 	@echo "  📝 $(GREEN)./scripts/publish-rust.sh$(RESET)       - Publish Rust client (with tests & dry-run)"
-	@echo "  📝 $(GREEN)./scripts/publish-python.sh$(RESET)     - Publish Python client (current platform)"
+	@echo "  📝 $(GREEN)./scripts/publish-python.sh$(RESET)     - Publish Python client (Linux+macOS+source)"
 	@echo "  📝 $(GREEN)./scripts/publish-typescript.sh$(RESET) - Publish TypeScript client"
 	@echo "  📝 $(GREEN)./scripts/publish-all.sh$(RESET)        - Publish all clients"
 	@echo "  📝 $(GREEN)./scripts/check-publish-ready.sh$(RESET) - Check if ready to publish"
@@ -329,58 +329,12 @@ bump-client-py:
 deploy-client-rust:
 	@./scripts/publish-rust.sh
 
-# Python deployment with multi-platform builds (Linux + macOS + source)
-deploy-client-py: venv
-	@echo "🐍 $(CYAN)Publishing Python client to PyPI (multi-platform)...$(RESET)"
-	@echo "📦 $(YELLOW)Ensuring twine and maturin are in .venv...$(RESET)"
-	@$(VENV_PY) -m pip install --quiet twine maturin || { \
-		echo "$(RED)Failed to install twine and maturin into .venv$(RESET)"; \
-		exit 1; \
-	}
-	@if [ -f .env ]; then \
-		set -a && . ./.env && set +a && \
-		if [ -z "$$MATURIN_PYPI_TOKEN" ]; then \
-			echo "$(RED)❌ MATURIN_PYPI_TOKEN not found in .env$(RESET)"; \
-			echo "$(YELLOW)💡 Add to .env: MATURIN_PYPI_TOKEN=pypi-your-token-here$(RESET)"; \
-			exit 1; \
-		fi && \
-		echo "🧹 $(CYAN)Cleaning old wheels...$(RESET)" && \
-		rm -rf ekodb-client-py/target/wheels/* && \
-		echo "📦 $(CYAN)Building wheels for multiple platforms...$(RESET)" && \
-		echo "  🐧 Building for Linux (via Docker)..." && \
-		docker run --rm \
-			-v $$(pwd):/workspace \
-			-w /workspace/ekodb-client-py \
-			ghcr.io/pyo3/maturin build --release --manylinux 2_28 --no-default-features --features rustls && \
-		echo "  🍎 Building for macOS (current platform)..." && \
-		cd ekodb-client-py && $(VENV_PY) -m maturin build --release --no-default-features --features rustls --sdist && \
-		echo "📤 $(CYAN)Publishing all wheels to PyPI...$(RESET)" && \
-		$(VENV_PY) -m twine upload --skip-existing target/wheels/* -u __token__ -p "$$MATURIN_PYPI_TOKEN"; \
-	else \
-		if [ -z "$$MATURIN_PYPI_TOKEN" ]; then \
-			echo "$(RED)❌ MATURIN_PYPI_TOKEN not set and no .env file found$(RESET)"; \
-			echo "$(YELLOW)💡 Set MATURIN_PYPI_TOKEN in your environment or create .env file$(RESET)"; \
-			exit 1; \
-		fi; \
-		echo "🧹 $(CYAN)Cleaning old wheels...$(RESET)" && \
-		rm -rf ekodb-client-py/target/wheels/* && \
-		echo "📦 $(CYAN)Building wheels for multiple platforms...$(RESET)" && \
-		echo "  🐧 Building for Linux (via Docker)..." && \
-		docker run --rm \
-			-v $$(pwd):/workspace \
-			-w /workspace/ekodb-client-py \
-			ghcr.io/pyo3/maturin build --release --manylinux 2_28 --no-default-features --features rustls && \
-		echo "  🍎 Building for macOS (current platform)..." && \
-		cd ekodb-client-py && $(VENV_PY) -m maturin build --release --no-default-features --features rustls --sdist && \
-		echo "📤 $(CYAN)Publishing all wheels to PyPI...$(RESET)" && \
-		$(VENV_PY) -m twine upload --skip-existing target/wheels/* -u __token__ -p "$$MATURIN_PYPI_TOKEN"; \
-	fi
-	@echo "✅ $(GREEN)Python client published!$(RESET)"
-	@echo "💡 $(YELLOW)Note: Windows wheels require a Windows machine or CI/CD$(RESET)"
-
-# Simple Python deployment (current platform only, uses script)
-deploy-client-py-simple:
+# Python deployment (Linux + macOS + source). One publisher: deploy-all runs the
+# same script.
+deploy-client-py:
 	@./scripts/publish-python.sh
+
+deploy-client-py-simple: deploy-client-py
 
 deploy-client-ts:
 	@./scripts/publish-typescript.sh

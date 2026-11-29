@@ -110,6 +110,7 @@ fi
 if [ "$PUBLISH_PYTHON" = true ]; then
     preflight_python_tools "$REPO_ROOT" || MISSING=1
     preflight_pypi || MISSING=1
+    preflight_docker || MISSING=1
 fi
 if [ "$PUBLISH_TYPESCRIPT" = true ]; then
     preflight_npm || MISSING=1
