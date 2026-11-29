@@ -3,6 +3,6 @@
 # checks presence, format and Total==sum only (run 'make test' to refresh). Help + CI read from this.
 Rust: 588
 TypeScript: 884
-Python: 752
+Python: 756
 Kotlin: 581
-Total: 2805
+Total: 2809
