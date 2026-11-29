@@ -2,7 +2,10 @@
 //! servers on ephemeral ports.
 
 use ekodb_client::admin::{AdminClient, CreateApiKeyRequest};
-use ekodb_client::{AuthManager, Client, Record, RedirectPolicy};
+use ekodb_client::{
+    AuthManager, ChatMessageRequest, Client, Error, Query, Record, RedirectPolicy, Result,
+    ToggleForgottenRequest,
+};
 use std::sync::{Arc, Mutex};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -19,6 +22,10 @@ struct Seen {
 }
 
 impl Seen {
+    fn method(&self) -> &str {
+        self.head.split_whitespace().next().unwrap_or_default()
+    }
+
     fn authorization(&self) -> Option<String> {
         self.head.lines().find_map(|line| {
             let (name, value) = line.split_once(':')?;
@@ -681,4 +688,162 @@ async fn a_data_redirect_from_http_to_https_is_refused() {
     let target = format!("https://127.0.0.1:{}/moved", server.port);
     assert_names(&message, 307, &target);
     assert_eq!(server.hits("/moved"), 0, "followed");
+}
+
+/// A request of each method other than `GET` the data client sends, a `POST`
+/// that reads and one that streams its answer included.
+async fn changing_requests(sdk: &Client) -> Vec<(&'static str, Result<()>)> {
+    let forgotten = ToggleForgottenRequest { forgotten: true };
+    vec![
+        (
+            "POST find",
+            sdk.find("things", Query::new(), None).await.map(drop),
+        ),
+        (
+            "POST insert",
+            sdk.insert("things", Record::new(), None).await.map(drop),
+        ),
+        (
+            "PUT",
+            sdk.update("things", "one", Record::new(), None)
+                .await
+                .map(drop),
+        ),
+        (
+            "PATCH",
+            sdk.toggle_forgotten_message("chat", "message", forgotten)
+                .await
+                .map(drop),
+        ),
+        ("DELETE", sdk.delete("things", "one", None).await),
+        (
+            "POST stream",
+            sdk.chat_message_stream("chat", ChatMessageRequest::new("hi"))
+                .await
+                .map(drop),
+        ),
+    ]
+}
+
+/// A server that answers every request but the token exchange with a redirect
+/// to `/moved` on its own origin.
+async fn moved_within(status: u16) -> Mock {
+    mock(move |path, _| match path {
+        "/api/auth/token" => token(),
+        "/moved" => ok("{}"),
+        _ => redirect(status, "/moved"),
+    })
+    .await
+}
+
+#[tokio::test]
+async fn a_redirect_that_would_change_the_request_is_refused() {
+    for status in [301, 302, 303] {
+        let server = moved_within(status).await;
+
+        for (name, result) in changing_requests(&client(&server.url())).await {
+            let error = result.expect_err("the redirected request succeeded");
+
+            assert!(!error.is_retryable(), "{status} {name}");
+            assert!(
+                matches!(error, Error::Api { code, .. } if code == status),
+                "{status} {name}: not an API error with the redirect status"
+            );
+            let message = error.to_string();
+            assert_names(&message, status, &format!("{}/moved", server.url()));
+            assert!(
+                message.contains("the redirect would change the request"),
+                "{status} {name}: the refusal does not say why"
+            );
+        }
+
+        assert_eq!(server.hits("/moved"), 0, "{status}: the target was asked");
+        // The token exchange and one request each: nothing is sent again.
+        assert_eq!(server.seen().len(), 7, "{status}: retried");
+    }
+}
+
+#[tokio::test]
+async fn a_307_or_308_on_the_same_origin_keeps_the_method_and_body() {
+    for status in [307, 308] {
+        let server = moved_within(status).await;
+
+        // The answers are not read: what the target received is asserted.
+        let sent = changing_requests(&client(&server.url())).await.len();
+
+        let seen = server.seen();
+        let moved: Vec<_> = seen.iter().filter(|s| s.path == "/moved").collect();
+        let asked: Vec<_> = seen
+            .iter()
+            .filter(|s| s.path != "/moved" && s.path != "/api/auth/token")
+            .collect();
+        assert_eq!(moved.len(), sent, "{status}");
+        assert_eq!(asked.len(), sent, "{status}");
+        for (first, again) in asked.iter().zip(moved) {
+            let name = format!("{status} {}", first.method());
+            assert_eq!(again.method(), first.method(), "{name}");
+            assert_eq!(again.body, first.body, "{name}");
+            // A DELETE has no body; every other request here has one.
+            assert_eq!(first.body.is_empty(), first.method() == "DELETE", "{name}");
+            assert_eq!(
+                again.authorization(),
+                Some(format!("Bearer {TOKEN}")),
+                "{name}"
+            );
+        }
+    }
+}
+
+/// A JWT whose `exp` claim is one second after the epoch, so it has expired.
+const EXPIRED_TOKEN: &str = "mock.eyJleHAiOjF9.signature";
+
+#[tokio::test]
+async fn the_cached_token_is_read_without_a_request() {
+    let server = mock(|_, earlier| match earlier {
+        0 => ok(&format!("{{\"token\":\"{EXPIRED_TOKEN}\"}}")),
+        _ => Reply {
+            status: 500,
+            location: None,
+            body: String::new(),
+        },
+    })
+    .await;
+    let sdk = client(&server.url());
+
+    assert_eq!(sdk.cached_token().await, None);
+    assert_eq!(server.seen().len(), 0, "asked before any exchange");
+
+    sdk.get_token().await.unwrap();
+    // Returned as cached, although it has expired.
+    assert_eq!(sdk.cached_token().await.as_deref(), Some(EXPIRED_TOKEN));
+    assert_eq!(server.seen().len(), 1, "asked to read the token");
+
+    // A refresh that fails inside get_token() leaves the cache as it was.
+    assert!(sdk.get_token().await.is_err());
+    assert_eq!(sdk.cached_token().await.as_deref(), Some(EXPIRED_TOKEN));
+    assert_eq!(server.seen().len(), 2, "asked to read the token");
+
+    // refresh_token() clears the cache before it asks.
+    assert!(sdk.refresh_token().await.is_err());
+    assert_eq!(sdk.cached_token().await, None);
+    assert_eq!(server.seen().len(), 3, "asked after a failed refresh");
+}
+
+#[tokio::test]
+async fn an_auth_manager_reads_its_cached_token_without_a_request() {
+    let server = mock(|_, _| token()).await;
+    let auth = AuthManager::new(
+        API_KEY.to_string(),
+        server.url().parse().unwrap(),
+        reqwest::Client::new(),
+    );
+
+    assert_eq!(auth.cached_token().await, None);
+    assert_eq!(server.seen().len(), 0, "asked before any exchange");
+
+    auth.get_token().await.unwrap();
+    assert_eq!(auth.cached_token().await.as_deref(), Some(TOKEN));
+    auth.clear_cache().await;
+    assert_eq!(auth.cached_token().await, None);
+    assert_eq!(server.seen().len(), 1, "asked to read the token");
 }

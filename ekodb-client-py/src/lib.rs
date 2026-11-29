@@ -209,11 +209,14 @@ impl Client {
     ///             uses JSON.
     ///     follow_redirects: Follow up to 10 redirects that stay on the origin
     ///             (scheme, host and port) of the request (default: True). A
-    ///             redirect that leaves the origin is refused either way; False
-    ///             refuses every redirect. The token exchange never follows
-    ///             one, and neither does a WebSocket upgrade. A refused
-    ///             redirect raises ApiError with the redirect status and is not
-    ///             retried.
+    ///             redirect that leaves the origin is refused either way, and
+    ///             so is a 301, 302 or 303 answering anything other than GET
+    ///             or HEAD, which would change the request. False refuses every
+    ///             redirect. The token exchange never follows one, and neither
+    ///             does a WebSocket upgrade. A refused redirect raises
+    ///             ApiError with the redirect status and is not retried. The
+    ///             server received a refused request and may already have acted
+    ///             on it, so do not assume a refused write was not applied.
     ///
     /// Returns:
     ///     A new Client instance
@@ -3255,6 +3258,19 @@ impl Client {
                 .map_err(|e| map_client_err("Token refresh failed", e))?;
             Python::attach(|py| Ok(PyString::new(py, &token).into()))
         })
+    }
+
+    /// The cached authentication token, or None when there is none. It never
+    /// contacts the server.
+    ///
+    /// The token is returned as cached, even when it is about to expire or has
+    /// expired. There is none before the first exchange, after
+    /// `clear_token_cache`, and after a failed `refresh_token`, which clears
+    /// the cache before it asks and which a request also runs after a 401. A
+    /// failed refresh of an expiring token leaves the old token cached.
+    fn cached_token<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.inner.clone();
+        future_into_py::<_, Option<String>>(py, async move { Ok(client.cached_token().await) })
     }
 
     /// Clear the cached authentication token

@@ -212,6 +212,8 @@ class EkoDBClient private constructor(
     // never silently erase a stage or field introduced by a newer server.
     private val functionJson = Json { ignoreUnknownKeys = false }
 
+    // Volatile: getCachedToken() may be read from another thread than the one that cached it.
+    @Volatile
     private var authToken: String? = null
     private var tokenExpiry: Long = 0
     private var lastRateLimitInfo: RateLimitInfo? = null
@@ -348,6 +350,17 @@ class EkoDBClient private constructor(
         clearTokenCache()
         return getToken()
     }
+
+    /**
+     * The cached token, or null when there is none. It never contacts the server.
+     *
+     * The token is returned as cached, even when it is about to expire or has
+     * expired: a request is what refreshes it. There is none before the first
+     * exchange, after [clearTokenCache], and after a failed [refreshToken],
+     * which clears the cache before it asks and which a request also runs after
+     * a 401. A failed refresh of an expiring token leaves the old token cached.
+     */
+    fun getCachedToken(): String? = authToken
 
     /**
      * Clear the cached authentication token and expiry

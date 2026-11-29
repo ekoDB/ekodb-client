@@ -3,7 +3,7 @@
 use crate::auth::AuthManager;
 use crate::error::{Error, Result};
 use crate::http::HttpClient;
-use crate::redirect::{self, Guard, RedirectPolicy};
+use crate::redirect::{self, Guard, RedirectPolicy, Sends};
 use crate::schema::{CollectionMetadata, Schema, SchemaConstraintUpdate};
 use crate::search::{DistinctValuesQuery, DistinctValuesResponse, SearchQuery, SearchResponse};
 use crate::types::{FieldType, Query, Record};
@@ -1025,6 +1025,27 @@ impl Client {
 
     pub async fn refresh_token(&self) -> Result<String> {
         self.auth.refresh_token().await
+    }
+
+    /// The cached authentication token, or `None` when there is none. It never
+    /// contacts the server.
+    ///
+    /// The token is returned as cached, even when it is about to expire or has
+    /// expired. See [`AuthManager::cached_token`](crate::AuthManager::cached_token).
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// # use ekodb_client::Client;
+    /// # async fn example(client: &Client) {
+    /// if let Some(token) = client.cached_token().await {
+    ///     // Use the token without asking the server for one.
+    /// #   let _ = token;
+    /// }
+    /// # }
+    /// ```
+    pub async fn cached_token(&self) -> Option<String> {
+        self.auth.cached_token().await
     }
 
     /// Clear the cached authentication token
@@ -3477,7 +3498,10 @@ impl Client {
 
         // No timeout: the subscription stays open.
         let client = reqwest::Client::builder()
-            .redirect(redirect::policy(Guard::Data(self.redirect_policy)))
+            .redirect(redirect::policy(Guard::Data(
+                self.redirect_policy,
+                Sends::Get,
+            )))
             .build()?;
         let response = client
             .get(&url)

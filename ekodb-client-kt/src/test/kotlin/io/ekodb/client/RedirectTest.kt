@@ -3,6 +3,8 @@ package io.ekodb.client
 import com.sun.net.httpserver.HttpServer
 import io.ekodb.client.admin.CreateApiKeyRequest
 import io.ekodb.client.admin.EkoDBAdminClient
+import io.ekodb.client.types.Query
+import io.ekodb.client.types.Record
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.engine.mock.MockEngine
@@ -10,6 +12,7 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.HttpRedirect
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.websocket.WebSockets
+import io.ktor.client.request.head
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
@@ -26,6 +29,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private const val API_KEY = "mock-api-key"
@@ -315,24 +319,134 @@ class RedirectTest {
         }
     }
 
+    /** A request of each method other than GET, a POST that reads and one that streams its answer included. */
+    private fun changingRequests(sdk: EkoDBClient): List<Pair<String, suspend () -> Unit>> {
+        val body = buildJsonObject { put("kept", "yes") }
+        return listOf(
+            "POST find" to suspend { sdk.find("things", Query.new()).let { } },
+            "POST insert" to suspend { sdk.insert("things", Record.new().insert("kept", "yes")).let { } },
+            "PUT" to suspend { sdk.updateChatMessage("chat", "message", body) },
+            "PATCH" to suspend { sdk.toggleForgottenMessage("chat", "message", body).let { } },
+            "DELETE" to suspend { sdk.delete("things", "one") },
+            "POST stream" to suspend { sdk.chatMessageStream("chat", body).toList().let { } },
+        )
+    }
+
+    /** Redirects every route but the token exchange to `/moved` on its origin. */
+    private fun movedWithin(status: Int) = mock { path, _ ->
+        when (path) {
+            "/api/auth/token" -> token
+            "/moved" -> Reply(200, body = "{}")
+            else -> Reply(status, "/moved")
+        }
+    }
+
+    /** One attempt per request, so that the requests a server received can be counted. */
+    private fun once(server: Mock, supplied: Boolean): EkoDBClient {
+        val builder = EkoDBClient.builder().baseUrl(server.url).apiKey(API_KEY).maxRetries(1)
+        if (supplied) builder.httpClient(eagerClient())
+        return builder.build()
+    }
+
     @Test
-    fun `a followed redirect keeps the method and body only for 307 and 308`() = runBlocking<Unit> {
-        for ((status, method) in listOf(301 to "GET", 302 to "GET", 303 to "GET", 307 to "POST", 308 to "POST")) {
-            val server = mock { path, _ ->
-                when (path) {
-                    "/api/auth/token" -> token
-                    "/moved" -> Reply(200, body = "{}")
-                    else -> Reply(status, "/moved")
+    fun `a same-origin redirect that would change the request is refused`() {
+        for (status in listOf(301, 302, 303)) {
+            for (supplied in listOf(false, true)) {
+                val server = movedWithin(status)
+                // The default number of attempts: a refusal is never retried.
+                val builder = EkoDBClient.builder().baseUrl(server.url).apiKey(API_KEY)
+                if (supplied) builder.httpClient(eagerClient())
+                val requests = changingRequests(builder.build())
+
+                for ((name, request) in requests) {
+                    val message = failure { request() }
+
+                    val label = "$status $name supplied=$supplied"
+                    assertTrue(status.toString() in message, "$label: the refusal does not name the status")
+                    assertTrue("${server.url}/moved" in message, "$label: the refusal does not name the target")
+                    assertTrue("the redirect would change the request" in message, "$label: the refusal does not say why")
+                }
+
+                assertEquals(0, server.hits("/moved"), "$status supplied=$supplied: the target was asked")
+                assertEquals(
+                    requests.size,
+                    server.seen.count { it.path != "/api/auth/token" },
+                    "$status supplied=$supplied retried",
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `a same-origin 307 or 308 keeps the method and body`() {
+        for (status in listOf(307, 308)) {
+            for (supplied in listOf(false, true)) {
+                val server = movedWithin(status)
+                val requests = changingRequests(once(server, supplied))
+
+                // The answers are not read: what the target received is asserted.
+                requests.forEach { (_, request) -> failure { request() } }
+
+                val asked = server.seen.filter { it.path != "/moved" && it.path != "/api/auth/token" }
+                val moved = server.seen.filter { it.path == "/moved" }
+                assertEquals(requests.size, asked.size, "$status supplied=$supplied")
+                assertEquals(requests.size, moved.size, "$status supplied=$supplied")
+                asked.zip(moved).forEach { (first, again) ->
+                    // A DELETE has no body; every other request here has one.
+                    assertEquals(first.method == "DELETE", first.body.isEmpty(), "$status ${first.method}")
+                    assertEquals(
+                        Seen(first.method, "/moved", "Bearer $TOKEN", first.body),
+                        again,
+                        "$status ${first.method} supplied=$supplied",
+                    )
                 }
             }
-
-            client(server.url).createCollection("things", buildJsonObject { put("kept", "yes") })
-
-            val moved = server.seen.single { it.path == "/moved" }
-            assertEquals(method, moved.method, "$status")
-            val body = moved.body.filterNot { it.isWhitespace() }
-            assertEquals(if (method == "POST") """{"kept":"yes"}""" else "", body, "$status")
         }
+    }
+
+    @Test
+    fun `a same-origin redirect of a HEAD stays a HEAD`() = runBlocking<Unit> {
+        for (status in listOf(301, 302, 303)) {
+            val server = movedWithin(status)
+            val http = HttpClient(CIO) {
+                followRedirects = false
+                install(RedirectGuard)
+            }
+
+            http.use { it.head("${server.url}/start") }
+
+            assertEquals(listOf("HEAD"), server.seen.filter { it.path == "/moved" }.map { it.method }, "$status")
+        }
+    }
+
+    @Test
+    fun `the cached token is read without a request`() = runBlocking<Unit> {
+        // A JWT whose `exp` claim is one second after the epoch, so it has expired.
+        val expired = "mock.eyJleHAiOjF9.signature"
+        val server = mock { _, earlier ->
+            if (earlier == 0) Reply(200, body = """{"token":"$expired"}""") else Reply(500)
+        }
+        val sdk = client(server.url)
+
+        assertNull(sdk.getCachedToken())
+        assertEquals(0, server.seen.size, "asked before any exchange")
+
+        sdk.refreshToken()
+        // Returned as cached, although it has expired.
+        assertEquals(expired, sdk.getCachedToken())
+        assertEquals(1, server.seen.size, "asked to read the token")
+
+        // A request refreshes the expired token; the failure leaves it cached.
+        failure { sdk.listCollections() }
+        val sent = server.seen.size
+        assertTrue(sent > 1, "the expired token was not refreshed")
+        assertEquals(expired, sdk.getCachedToken())
+        assertEquals(sent, server.seen.size, "asked to read the token")
+
+        // refreshToken() clears the cache before it asks.
+        failure { sdk.refreshToken() }
+        assertNull(sdk.getCachedToken())
+        assertEquals(sent + 1, server.seen.size, "asked after a failed refresh")
     }
 
     @Test

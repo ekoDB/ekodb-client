@@ -3,7 +3,8 @@
  *
  * The token exchange carries the API key in its body and every other call
  * carries a bearer token, so a redirect is followed only where neither can
- * reach a server the caller did not name.
+ * reach a server the caller did not name, and only where the request arrives as
+ * it was sent.
  */
 
 /**
@@ -11,7 +12,9 @@
  *
  * - `"same-origin"` (default): follow up to 10 redirects that stay on the
  *   origin (scheme, host and port) of the request. A redirect that leaves the
- *   origin is refused.
+ *   origin is refused, and so is a 301, 302 or 303 answering anything other
+ *   than `GET` or `HEAD`, which would change the request: only a 307 or 308
+ *   keeps its method and body.
  * - `"never"`: follow no redirect.
  */
 export type RedirectPolicy = "same-origin" | "never";
@@ -39,6 +42,8 @@ const reasons = {
   never: "the redirect policy follows no redirect",
   origin:
     "the redirect leaves the origin of the request; set the base URL to the address the server answers on",
+  change:
+    "the redirect would change the request; set the base URL to the address the server answers on",
   count: "too many redirects",
   unreadable: "the server named an address that cannot be read",
   hidden:
@@ -51,6 +56,14 @@ const originOnly = (guard: RedirectGuard) =>
 
 const isRedirect = (status: number) =>
   [301, 302, 303, 307, 308].includes(status);
+
+/**
+ * Whether following this redirect may send another request than the one it
+ * answered: another method, or no body.
+ */
+const changesRequest = (status: number, method = "GET") =>
+  [301, 302, 303].includes(status) &&
+  !["GET", "HEAD"].includes(method.toUpperCase());
 
 /** The URL a `Location` header names, or undefined when it cannot be read. */
 function resolveLocation(location: string, base: string): URL | undefined {
@@ -108,9 +121,8 @@ export async function fetchGuarded(
   refused: (status: number, message: string) => Error,
 ): Promise<Response> {
   let target = url;
-  let options = init;
   for (let followed = 0; ; followed++) {
-    const response = await fetch(target, { ...options, redirect: "manual" });
+    const response = await fetch(target, { ...init, redirect: "manual" });
     if (response.type === "opaqueredirect") {
       const reason = guard === "same-origin" ? reasons.hidden : reasons[guard];
       throw refused(0, refusal(0, "an address this environment hides", reason));
@@ -129,9 +141,11 @@ export async function fetchGuarded(
           ? reasons.unreadable
           : next.origin !== new URL(url).origin
             ? reasons.origin
-            : followed >= MAX_REDIRECTS
-              ? reasons.count
-              : undefined;
+            : changesRequest(response.status, init.method)
+              ? reasons.change
+              : followed >= MAX_REDIRECTS
+                ? reasons.count
+                : undefined;
     if (next === undefined || reason !== undefined)
       throw refused(
         response.status,
@@ -145,24 +159,5 @@ export async function fetchGuarded(
     next.username = "";
     next.password = "";
     target = next.href;
-    options = redirected(options, response.status);
   }
-}
-
-/** The request a followed redirect sends, as `fetch` itself would build it. */
-function redirected(init: RequestInit, status: number): RequestInit {
-  const method = (init.method ?? "GET").toUpperCase();
-  const becomesGet =
-    (status === 303 && method !== "GET" && method !== "HEAD") ||
-    ((status === 301 || status === 302) && method === "POST");
-  if (!becomesGet) return init;
-  const headers = new Headers(init.headers);
-  headers.delete("content-type");
-  headers.delete("content-length");
-  return {
-    ...init,
-    method: "GET",
-    body: undefined,
-    headers: Object.fromEntries(headers.entries()),
-  };
 }

@@ -121,6 +121,12 @@ request:
 | `RedirectPolicy::SameOrigin` (default) | Follows up to 10 redirects that stay on the origin (scheme, host and port) of the request. A redirect leaving the origin is refused |
 | `RedirectPolicy::Never`                | Follows no redirect                                                                                                                 |
 
+A 301, 302 or 303 answering anything other than `GET` or `HEAD` is refused,
+because following it could change the request: only a 307 or 308 keeps its
+method and body. That covers a find or a search, which are `POST` requests, as
+much as a write. The server received the request and may already have acted on
+it, so do not assume a refused write was not applied.
+
 The `AdminClient` never follows a redirect, and a WebSocket upgrade is never
 redirected.
 
@@ -142,6 +148,22 @@ if let Err(Error::Api { code: 301 | 302 | 303 | 307 | 308, message }) =
     client.list_collections().await
 {
     eprintln!("fix the base URL: {message}");
+}
+```
+
+### Cached Token
+
+`client.cached_token().await` returns the token the client holds, or `None`, and
+never contacts the server. The token is returned as cached, even when it is
+about to expire or has expired; `get_token()` is what refreshes it. There is
+none before the first exchange, after `clear_token_cache()`, and after a failed
+`refresh_token()`, which clears the cache before it asks and which a request
+also runs after a 401. A failed refresh of an expiring token leaves the old one
+cached. `AuthManager::cached_token` is the same reading.
+
+```rust
+if let Some(token) = client.cached_token().await {
+    // Use it without asking the server for one.
 }
 ```
 

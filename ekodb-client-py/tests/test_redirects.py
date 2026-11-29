@@ -8,7 +8,7 @@ never for the token exchange. Both mock servers listen on ephemeral ports.
 import json
 import socket
 import threading
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -57,7 +57,7 @@ def serve(answer, host="127.0.0.1"):
             self.end_headers()
             self.wfile.write(payload)
 
-        do_GET = do_POST = do_PUT = do_DELETE = handle_any
+        do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = handle_any
 
     kind = ServerV6 if ":" in host else ThreadingHTTPServer
     server = kind((host, 0), Handler)
@@ -333,3 +333,122 @@ async def test_a_data_redirect_from_http_to_https_is_refused():
 
         assert_names(str(caught.value), 307, f"https://127.0.0.1:{port[0]}/moved")
         assert hits(seen, "/moved") == 0
+
+
+def changing_requests(sdk):
+    """A request of each method other than GET the client sends, a POST that
+    reads and one that streams its answer included."""
+    return [
+        ("POST find", lambda: sdk.find("things")),
+        ("POST insert", lambda: sdk.insert("things", {"kept": "yes"})),
+        ("PUT", lambda: sdk.update("things", "one", {"kept": "yes"})),
+        ("PATCH", lambda: sdk.toggle_forgotten_message("chat", "message", True)),
+        ("DELETE", lambda: sdk.delete("things", "one")),
+        ("POST stream", lambda: sdk.chat_message_stream("chat", "hi")),
+    ]
+
+
+def moved_within(status):
+    """Redirect every route but the token exchange to `/moved` on its origin."""
+
+    def answer(path, earlier):
+        if path == "/api/auth/token":
+            return token_reply()
+        if path == "/moved":
+            return 200, None, "{}"
+        return status, "/moved", ""
+
+    return serve(answer)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [301, 302, 303])
+async def test_a_redirect_that_would_change_the_request_is_refused(status):
+    with moved_within(status) as (url, seen):
+        requests = changing_requests(client(url))
+        for name, request in requests:
+            with pytest.raises(ApiError) as caught:
+                await request()
+
+            assert caught.value.status == status, name
+            assert caught.value.retryable is False, name
+            assert_names(str(caught.value), status, f"{url}/moved")
+            check(
+                "the redirect would change the request" in str(caught.value),
+                f"{name}: the refusal does not say why",
+            )
+
+        check(hits(seen, "/moved") == 0, "the target was asked")
+        sent = [entry for entry in seen if entry[1] != "/api/auth/token"]
+        check(len(sent) == len(requests), "a request was sent again")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [307, 308])
+async def test_a_307_or_308_on_the_same_origin_keeps_the_method_and_body(status):
+    with moved_within(status) as (url, seen):
+        requests = changing_requests(client(url))
+        for _, request in requests:
+            # The answers are not read: what the target received is asserted.
+            with suppress(Exception):
+                await request()
+
+        asked = [
+            entry for entry in seen if entry[1] not in ("/moved", "/api/auth/token")
+        ]
+        moved = [entry for entry in seen if entry[1] == "/moved"]
+        assert len(asked) == len(requests)
+        assert len(moved) == len(requests)
+        for (method, _, _, body), again in zip(asked, moved):
+            # A DELETE has no body; every other request here has one.
+            assert (body == "") == (method == "DELETE"), method
+            assert again == (method, "/moved", f"Bearer {TOKEN}", body), method
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [301, 302, 303])
+async def test_a_get_follows_a_redirect_on_the_same_origin(status):
+    def answer(path, earlier):
+        if path == "/api/auth/token":
+            return token_reply()
+        if path == "/moved":
+            return 200, None, json.dumps({"collections": ["things"]})
+        return status, "/moved", ""
+
+    with serve(answer) as (url, seen):
+        assert await client(url).list_collections() == ["things"]
+        assert [entry[0] for entry in seen if entry[1] == "/moved"] == ["GET"]
+
+
+@pytest.mark.asyncio
+async def test_the_cached_token_is_read_without_a_request():
+    # A JWT whose `exp` claim is one second after the epoch, so it has expired.
+    expired = "mock.eyJleHAiOjF9.signature"
+
+    def answer(path, earlier):
+        if earlier == 0:
+            return 200, None, json.dumps({"token": expired})
+        return 500, None, ""
+
+    with serve(answer) as (url, seen):
+        sdk = Client.new(url, API_KEY, should_retry=False, timeout_secs=10)
+
+        assert await sdk.cached_token() is None
+        check(len(seen) == 0, "asked before any exchange")
+
+        await sdk.refresh_token()
+        # Returned as cached, although it has expired.
+        assert await sdk.cached_token() == expired
+        check(len(seen) == 1, "asked to read the token")
+
+        # A request refreshes the expired token; the failure leaves it cached.
+        with pytest.raises(Exception):
+            await sdk.list_collections()
+        assert await sdk.cached_token() == expired
+        check(len(seen) == 2, "asked to read the token")
+
+        # refresh_token() clears the cache before it asks.
+        with pytest.raises(Exception):
+            await sdk.refresh_token()
+        assert await sdk.cached_token() is None
+        check(len(seen) == 3, "asked after a failed refresh")

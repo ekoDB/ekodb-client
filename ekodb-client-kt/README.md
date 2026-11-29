@@ -792,11 +792,20 @@ other request:
 | `RedirectPolicy.SAME_ORIGIN` (default) | Follows up to 10 redirects that stay on the origin (scheme, host and port) of the request. A redirect leaving the origin is refused |
 | `RedirectPolicy.NEVER`                 | Follows no redirect                                                                                                                 |
 
+A 301, 302 or 303 answering anything other than `GET` or `HEAD` is refused,
+because following it could change the request: only a 307 or 308 keeps its
+method and body. That covers a find or a search, which are `POST` requests, as
+much as a write. The server received the request and may already have acted on
+it, so do not assume a refused write was not applied.
+
 The policy replaces the redirect handling of a client passed to
-`httpClient(...)`. Redirects an engine follows by itself, below Ktor (for
-example OkHttp's `followRedirects` when it is turned on), are outside the
-client's reach: leave them off. The `EkoDBAdminClient` never follows a redirect,
-and a WebSocket upgrade is never redirected.
+`httpClient(...)`. Redirects an engine follows by itself, below Ktor, are
+outside the client's reach, so none of these refusals applies to them. Ktor's
+CIO engine has no such setting, and its OkHttp, Java, Apache5 and Android
+engines do not follow redirects unless told to: do not turn that on
+(`followRedirects` in the OkHttp, Java or Apache5 engine configuration,
+`instanceFollowRedirects` in the Android one). The `EkoDBAdminClient` never
+follows a redirect, and a WebSocket upgrade is never redirected.
 
 A refused redirect is an `EkoDBHttpException` with the redirect `statusCode`,
 and it is not retried (the admin client throws `IllegalStateException` naming
@@ -811,6 +820,16 @@ val client = EkoDBClient.builder()
     .redirectPolicy(RedirectPolicy.NEVER)
     .build()
 ```
+
+### Cached Token
+
+`client.getCachedToken()` returns the token the client holds, or `null`, and
+never contacts the server. The token is returned as cached, even when it is
+about to expire or has expired; a request is what refreshes it. There is none
+before the first exchange, after `clearTokenCache()`, and after a failed
+`refreshToken()`, which clears the cache before it asks and which a request also
+runs after a 401. A failed refresh of an expiring token leaves the old one
+cached.
 
 ### Error Handling
 
