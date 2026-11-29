@@ -1,6 +1,6 @@
 make test-examples-kotlin
 🟣 Building Kotlin client library...
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :compileKotlin UP-TO-DATE
@@ -26,10 +26,10 @@ Daemon will be stopped at the end of the build
 
 BUILD SUCCESSFUL in 5s
 11 actionable tasks: 11 up-to-date
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 ✅ Kotlin client built!
 === Running Kotlin example: ClientAdmin.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -45,9 +45,9 @@ Admin permissions read successfully
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientAdvancedCrud.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -62,27 +62,27 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Kotlin Client - Advanced CRUD Example ===
 
 --- Inserting base record ---
-Inserted: G5Sb1nrS4Fajcqe844O3TuCq58IOlg5i847yZWQGdo4KFVdBThwoOXpYM-4AJsq4AXBmwgZxT9HATKUxpZIGJA
+Inserted: x4bAUzYioTop8-njP2gQFIVnxsxtElKyqgh6wxBA0eoSIn1BXRGAe-DihSa8IU9Co33dQ8FT00Z0zGC04c1aeQ
 
 --- updateWithAction: increment views ---
-After increment: EkoRecord(fields={score=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=100.0)}), id=StringValue(value=G5Sb1nrS4Fajcqe844O3TuCq58IOlg5i847yZWQGdo4KFVdBThwoOXpYM-4AJsq4AXBmwgZxT9HATKUxpZIGJA), views=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=15)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Counter Record)}), tags=ObjectValue(value={value=ArrayValue(value=[StringValue(value=kotlin), StringValue(value=example)]), type=StringValue(value=Array)})})
+After increment: EkoRecord(fields={views=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=15)}), tags=ObjectValue(value={value=ArrayValue(value=[StringValue(value=kotlin), StringValue(value=example)]), type=StringValue(value=Array)}), score=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=100.0)}), name=ObjectValue(value={value=StringValue(value=Counter Record), type=StringValue(value=String)}), id=StringValue(value=x4bAUzYioTop8-njP2gQFIVnxsxtElKyqgh6wxBA0eoSIn1BXRGAe-DihSa8IU9Co33dQ8FT00Z0zGC04c1aeQ)})
 
 --- updateWithAction: push to tags ---
-After push: EkoRecord(fields={id=StringValue(value=G5Sb1nrS4Fajcqe844O3TuCq58IOlg5i847yZWQGdo4KFVdBThwoOXpYM-4AJsq4AXBmwgZxT9HATKUxpZIGJA), score=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=100.0)}), views=ObjectValue(value={value=IntegerValue(value=15), type=StringValue(value=Integer)}), tags=ObjectValue(value={value=ArrayValue(value=[StringValue(value=kotlin), StringValue(value=example), StringValue(value=advanced)]), type=StringValue(value=Array)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Counter Record)})})
+After push: EkoRecord(fields={views=ObjectValue(value={value=IntegerValue(value=15), type=StringValue(value=Integer)}), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=kotlin), StringValue(value=example), StringValue(value=advanced)])}), id=StringValue(value=x4bAUzYioTop8-njP2gQFIVnxsxtElKyqgh6wxBA0eoSIn1BXRGAe-DihSa8IU9Co33dQ8FT00Z0zGC04c1aeQ), name=ObjectValue(value={value=StringValue(value=Counter Record), type=StringValue(value=String)}), score=ObjectValue(value={value=FloatValue(value=100.0), type=StringValue(value=Float)})})
 
 --- updateWithActionSequence: multiple operations ---
-After sequence: EkoRecord(fields={views=ObjectValue(value={value=IntegerValue(value=115), type=StringValue(value=Integer)}), tags=ObjectValue(value={value=ArrayValue(value=[StringValue(value=kotlin), StringValue(value=example), StringValue(value=advanced), StringValue(value=sequenced)]), type=StringValue(value=Array)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Counter Record)}), score=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=75.0)}), id=StringValue(value=G5Sb1nrS4Fajcqe844O3TuCq58IOlg5i847yZWQGdo4KFVdBThwoOXpYM-4AJsq4AXBmwgZxT9HATKUxpZIGJA)})
+After sequence: EkoRecord(fields={score=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=75.0)}), tags=ObjectValue(value={value=ArrayValue(value=[StringValue(value=kotlin), StringValue(value=example), StringValue(value=advanced), StringValue(value=sequenced)]), type=StringValue(value=Array)}), name=ObjectValue(value={value=StringValue(value=Counter Record), type=StringValue(value=String)}), id=StringValue(value=x4bAUzYioTop8-njP2gQFIVnxsxtElKyqgh6wxBA0eoSIn1BXRGAe-DihSa8IU9Co33dQ8FT00Z0zGC04c1aeQ), views=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=115)})})
 
 --- Cleanup ---
 Deleted collection: kotlin_advanced_crud_example
 
 === Example Complete ===
 
-BUILD SUCCESSFUL in 7s
+BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientBatchOperations.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -98,7 +98,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === Batch Insert ===
 ✓ Inserted 5 records
-  IDs: ZSJ0gFKZ3l9FNcYt7Str0pT-EXNcWqzERFMasji1Keq60DtRsGDeaAi6X5qXmibjXnCNkmCo2TmGviBa9tx7yA, q18QA8UcSomHX_q6CfeRZzP8FhcrmWU8y-7DGTkLd9iFXsRVV-LQUB8VyNtbVwoox5Ta3gLxMliYi_J8fusouQ, Czf-0I3xoduziCuk-UH-bxZqD9P7q6AUC7zzH9ubN2gTUF_H099CtXZrUr9WhQB6iO0IKGbKqJsuIxohRD2Ttw...
+  IDs: N0ov8cMnt0oW-bnZGg6TXxAYZp5C6LibJIOoeppFLV_Ha9ni9INLfH2AnFGGIUgYQd4XEaORzzcRApnejyUi-w, _G66bLZlY19Hzd1_aCfIZk7kJARxEA-lWeltN7RPlc1Aaie2lyShvlvNHlPfyvDT9UipqRFt9u_e8dp5EUvbrA, _KohXIPROS54MmkVodEnu6Eyc54U4rLshIdxSpPyM9YX_FWgFrrwuuEk4E07MZNwFdA4IpZVqoOPLItjUbTnYQ...
 
 === Batch Update ===
 ✓ Updated 3 records; 0 failed
@@ -111,11 +111,11 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === Example Complete ===
 
-BUILD SUCCESSFUL in 8s
+BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientChatAdvanced.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -133,17 +133,17 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Inserted sample product
 
 === Creating Chat Session ===
-✓ Created session: QT0RY2y5x4e8evsst8EMdaIx9q4YJf4MgHvlK5DSJYFxo236WAkiTkiH018o2t26av-BTUUmwdLRrenDnA0uSw
+✓ Created session: 95SM7eUMrvm1_u4GoXLKV6gub0p5Y692aF8PIp1udsbDWKnN3NUT7r5G-dgsTBA8a2LsYGuMEyv2INE9zgqU6A
 
 === Sending Initial Message ===
 ✓ Message sent
-  Responses: ["The available product is **ekoDB** — a high-performance database product, priced at **$99**."]
+  Responses: ["The available product is **ekoDB**, a high-performance database product, priced at **$99**."]
 
 ✓ Second message sent
 
 === Regenerating AI Response ===
 ✓ AI response regenerated
-  New responses: ["ekoDB costs **$99**."]
+  New responses: ["ekoDB is priced at **99**. The currency isn’t specified."]
 
 === Updating Message ===
 ✓ Updated message content
@@ -152,7 +152,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Marked message as forgotten (excluded from context)
 
 === Creating Second Session for Merge ===
-✓ Created second session: ArsDTZ50kZIXmly-xW6EZx1TMJr1yqSxnagVafIH4fWHdRuWaj7kMRSeQiMv_RLghyJrhVIkDPDV93MYFX-9og
+✓ Created second session: _BX7hVmOA-tufjif2twQDbuozZ1jUEDn1BXdEZ6fjiBdeyMmT98tkttZQ87rmtVWNsMCo6A6HWnjKGorcRPSvw
 
 === Merging Sessions ===
 ✓ Merged sessions
@@ -162,17 +162,17 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Deleted message
 
 === Cleanup ===
-✓ Deleted chat session: ArsDTZ50kZIXmly-xW6EZx1TMJr1yqSxnagVafIH4fWHdRuWaj7kMRSeQiMv_RLghyJrhVIkDPDV93MYFX-9og
-✓ Deleted chat session: QT0RY2y5x4e8evsst8EMdaIx9q4YJf4MgHvlK5DSJYFxo236WAkiTkiH018o2t26av-BTUUmwdLRrenDnA0uSw
+✓ Deleted chat session: _BX7hVmOA-tufjif2twQDbuozZ1jUEDn1BXdEZ6fjiBdeyMmT98tkttZQ87rmtVWNsMCo6A6HWnjKGorcRPSvw
+✓ Deleted chat session: 95SM7eUMrvm1_u4GoXLKV6gub0p5Y692aF8PIp1udsbDWKnN3NUT7r5G-dgsTBA8a2LsYGuMEyv2INE9zgqU6A
 ✓ Deleted collection: kotlin_chat_advanced_example
 
 ✓ Advanced chat features example completed successfully
 
-BUILD SUCCESSFUL in 14s
+BUILD SUCCESSFUL in 13s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientChatBasic.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -190,12 +190,12 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Inserted 3 sample documents
 
 === Creating Chat Session ===
-✓ Created session: dNF322hSdoLFYcdFzx2wNtnv9Rj5LJaHM0nlcuH1UMjuKUwyCOZCMGWFXlCOAIzH2qAj_Gl551dutjGjGgLncg
+✓ Created session: 8B1HW2j7ES0ptK-7XYMwFUwdduqzylFsTGpPAgtMTNzJecP7tzI8V8OnLqSmIYQUTgstG9nqX0yUkJDKxrqUBg
 
 === Sending Chat Message ===
 ✓ Chat response:
-  Message ID: "0Vx6NREq7QEDTmh1ni_kX11zBh-GT3UTuPgHz8kwHMXFC2qZ-q8SGow6Z0OoE-tWWf3LbvT1VXRvho9F2nl0vg"
-  Responses: ["ekoDB is a high-performance database with intelligent caching, real-time capabilities, and AI integration.\n\nIts features include:\n- **AI chat integration:** Ask questions about your database in natural language and get AI-powered responses with relevant context.\n- **Search:** Full-text, vector, and hybrid search, with automatic context retrieval."]
+  Message ID: "2MDkuPBDsKm7lpdomfqOZ7NvhegEU4C3FXAluUwiEd_bAwB8fOBrW6oeGe5R8OCk93GjZqkXgmqtzWIjvVN1AQ"
+  Responses: ["ekoDB is a high-performance database with intelligent caching, real-time capabilities, and AI integration. Its features include natural-language AI chat for querying your database, plus full-text, vector, and hybrid search with automatic context retrieval."]
 
 === Cleanup ===
 ✓ Deleted chat session
@@ -203,11 +203,11 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✓ Basic chat example completed successfully
 
-BUILD SUCCESSFUL in 12s
+BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientChatMessageStream.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -221,24 +221,26 @@ Daemon will be stopped at the end of the build
 SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
-Created session: jjQjFZ1corpiK8vyNp8ZudWL9Dkv1Ntrv-mlkPvyu0y7bEejk8IvR5SSGMrPsBgW6ItMeI8yuy1PlIAW-Z5sHA
+Created session: O-DYaZiiNxqGLRRt0qSTuHjtt9i5PXiX0teU3r4UxSXN5wzKtTLN56zUB6weN4mqv-SOGqRIla3Ima_xd2EGjA
 
 Streaming response for: 'What is ekoDB?'
 
-{"__progress":"received"}{"__progress":"generating","model":"gpt-6-luna","provider":"openai"}**ekoDB** is a database platform designed to keep application data synchronized in real time across clients or services. The name can refer to different projects, so its exact features depend on which ekoDB you mean—share a link if you’d like details about a specific one.
+{"__progress":"received"}{"__progress":"generating","model":"gpt-6-luna","provider":"openai"}**ekoDB** is a product name used for database and backend tools, rather than a standard database technology like PostgreSQL. If you mean the ekoDB service, it’s a managed data layer for applications: it stores app data and lets software access it, typically without you running the database servers yourself.
+
+There are similarly named projects, so share a link or where you encountered it if you want details about a particular ekoDB.
 
 --- Stream complete ---
-Message ID: WvV9dpfAUg5Ot4R41MTHgKDQv8Q2DWwo46oafufQt7HhK3PBztXSECq2hiKiFzhvzAdlEANp0A-2DddW3mPdWA
-Execution time: 6933ms
+Message ID: -mR6B2GdmUntHRr4IW6ofCVupuPzY_wgNEtBYng45tOGTGvHCJfHX7NqY4471QCR9k5mWLXe7nt6YK-bIyzylA
+Execution time: 10857ms
 Context window: 128000 tokens
 
 ✓ Chat message stream example completed
 
-BUILD SUCCESSFUL in 14s
+BUILD SUCCESSFUL in 19s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientChatModels.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -255,103 +257,111 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === List Chat Models ===
 Available chat models by provider:
   openai:
-    - tts-1
-    - gpt-5-mini
-    - gpt-5-mini-2025-08-07
-    - gpt-5.4-2026-03-05
-    - gpt-5-nano
+    - omni-moderation-latest
     - gpt-5.4-mini
-    - omni-moderation-2024-09-26
-    - gpt-live-transcribe
-    - gpt-5.6-luna
     - gpt-4o-2024-11-20
+    - tts-1-hd
+    - gpt-realtime-1.5
+    - gpt-realtime-2
+    - gpt-realtime
     - gpt-5.1
+    - gpt-5-search-api
+    - gpt-5.5-2026-04-23
     - whisper-1
     - gpt-5-pro
     - gpt-realtime-whisper
-    - omni-moderation-latest
-    - gpt-realtime-2
-    - gpt-5-search-api
-    - gpt-5.5-2026-04-23
+    - gpt-5.2-pro
+    - gpt-live-1
+    - gpt-image-2.6-sunburst
+    - gpt-5-nano-2025-08-07
+    - gpt-4o-mini-tts-2025-03-20
+    - gpt-audio-mini
+    - gpt-4o-transcribe
+    - gpt-5.2
+    - gpt-4o-mini-2024-07-18
+    - gpt-4.1-2025-04-14
+    - gpt-4.1-mini-2025-04-14
+    - gpt-5.4-nano-2026-03-17
+    - gpt-image-2.5-flare
+    - gpt-6.1-sol
+    - gpt-6.2-sol-healthcare
+    - gpt-5
+    - gpt-4o
+    - gpt-4o-mini-transcribe
+    - gpt-image-2-2026-04-21
+    - gpt-4o-mini-tts-2025-12-15
+    - gpt-audio
+    - gpt-5.4-nano
+    - gpt-5.3-codex
+    - gpt-5-search-api-2025-10-14
+    - gpt-audio-mini-2025-12-15
+    - gpt-transcribe
+    - gpt-5-2025-08-07
+    - gpt-4o-mini-transcribe-2025-12-15
+    - chat-latest
     - gpt-5.5-pro
+    - gpt-realtime-translate
     - gpt-audio-2025-08-28
     - gpt-4o-mini-transcribe-2025-03-20
-    - chat-latest
-    - gpt-realtime-translate
     - gpt-5.4-pro-2026-03-05
-    - gpt-4o-mini-transcribe-2025-12-15
     - gpt-5-pro-2025-10-06
-    - gpt-5.6-sol
-    - gpt-5.4-mini-2026-03-17
-    - text-embedding-3-large
-    - gpt-4o-2024-08-06
-    - o3
-    - gpt-5.4-pro
-    - gpt-4o-mini-tts
-    - gpt-realtime-mini-2025-12-15
-    - gpt-realtime-2.1-mini
-    - gpt-realtime-2025-08-28
-    - tts-1-hd-1106
-    - tts-1-hd
-    - gpt-realtime-1.5
-    - gpt-realtime
-    - gpt-5.2-pro
-    - gpt-4o-transcribe-diarize
-    - gpt-5.1-2025-11-13
-    - gpt-5.4
-    - text-embedding-3-small
-    - gpt-5-2025-08-07
-    - o3-2025-04-16
-    - gpt-5.2-2025-12-11
-    - chatgpt-image-latest
     - tts-1-1106
     - gpt-5.5-pro-2026-04-23
     - gpt-5.2-pro-2025-12-11
-    - gpt-5.4-nano
-    - gpt-audio-mini-2025-12-15
-    - gpt-audio-mini
-    - gpt-4.1-mini-2025-04-14
-    - gpt-5
-    - gpt-4o-mini-transcribe
-    - gpt-image-2-2026-04-21
-    - gpt-transcribe
-    - gpt-image-2
-    - text-embedding-ada-002
-    - gpt-realtime-2.1
-    - gpt-4.1
-    - gpt-5.5
-    - gpt-audio-1.5
-    - gpt-image-1.5
-    - gpt-6.1-sol
-    - gpt-6-sol
-    - gpt-realtime-mini
-    - gpt-image-1-mini
-    - gpt-5.6-terra
-    - gpt-5-nano-2025-08-07
-    - gpt-4o-transcribe
-    - gpt-4.1-mini
-    - gpt-4o-mini
-    - gpt-6.1-terra
-    - gpt-6-luna
-    - gpt-4o-mini-tts-2025-12-15
-    - gpt-audio
-    - gpt-5.3-codex
-    - gpt-5-search-api-2025-10-14
-    - gpt-4o
-    - gpt-image-2.6-flare
-    - gpt-4o-mini-2024-07-18
-    - gpt-4.1-2025-04-14
-    - gpt-image-2.5-flare
-    - gpt-4o-mini-tts-2025-03-20
-    - gpt-5.2
-    - gpt-5.4-nano-2026-03-17
-    - gpt-6-astra
+    - gpt-5.6-sol
+    - gpt-6.2-astra
+    - gpt-6.2-astra-healthcare
+    - tts-1
+    - omni-moderation-2024-09-26
+    - gpt-realtime-2.1-mini
+    - gpt-realtime-2025-08-28
+    - gpt-live-transcribe
+    - gpt-5-mini
+    - gpt-5.4-2026-03-05
+    - gpt-5-mini-2025-08-07
+    - gpt-5-nano
+    - gpt-5.6-luna
     - gpt-image-2.5-sunburst-2026-09-08
+    - gpt-image-2.6-flare
+    - tts-1-hd-1106
+    - gpt-realtime-mini
+    - gpt-4o-transcribe-diarize
+    - gpt-5.4
+    - gpt-audio-1.5
+    - gpt-image-1-mini
+    - gpt-image-1.5
+    - gpt-5.1-2025-11-13
+    - text-embedding-3-small
+    - gpt-5.6-terra
+    - gpt-6-astra
+    - gpt-6.1-terra
+    - gpt-6.1-sol-healthcare
+    - gpt-6.2-sol
+    - gpt-5.4-mini-2026-03-17
+    - gpt-image-2
+    - gpt-5.4-pro
+    - gpt-4o-mini-tts
+    - gpt-realtime-mini-2025-12-15
+    - text-embedding-ada-002
+    - gpt-4o-2024-08-06
+    - gpt-realtime-2.1
+    - o3
+    - gpt-4.1
+    - text-embedding-3-large
+    - gpt-5.5
+    - gpt-6-sol
+    - gpt-live-1.1
+    - o3-2025-04-16
+    - gpt-4.1-mini
+    - gpt-5.2-2025-12-11
+    - chatgpt-image-latest
+    - gpt-4o-mini
     - gpt-image-2.5-sunburst
     - gpt-image-2.5-flare-2026-09-08
-    - gpt-image-2.6-sunburst
-    - gpt-live-1
+    - gpt-6-luna
+    - gpt-6-astra-healthcare
   anthropic:
+    - claude-fable-5-2
     - claude-haiku-5-5
     - claude-sonnet-5-5
     - claude-opus-5-5
@@ -400,6 +410,9 @@ Available chat models by provider:
     - gemini-3.7-flash
     - gemini-3.8-flash
     - gemini-4-argon
+    - gemini-4-carbon
+    - gemini-4-hydrogen
+    - gemini-4-neon
     - lyria-3-clip-preview
     - lyria-3-pro-preview
     - lyria-3.5
@@ -413,7 +426,6 @@ Available chat models by provider:
     - antigravity-preview-latest
     - deep-research-max-preview-04-2026
     - deep-research-preview-04-2026
-    - deep-research-pro-preview-12-2025
     - gemini-embedding-001
     - gemini-embedding-2-preview
     - gemini-embedding-2
@@ -425,20 +437,22 @@ Available chat models by provider:
     - gemini-3.1-flash-live-preview
     - gemini-3.8-live
     - gemini-3.8-live-extended-thinking
+    - genie-4
     - gemini-robotics-er-2-streaming-preview
     - gemini-3.5-live-translate-preview
     - lyria-realtime-exp
+    - gemini-decision-1
 Provider status:
-  anthropic: ok 14 models
-  gemini: ok 61 models
-  openai: ok 96 models
+  anthropic: ok 15 models
+  gemini: ok 65 models
+  openai: ok 103 models
   perplexity: not_configured (unverified) No Perplexity API Key
 
 === Get OpenAI Models ===
-OpenAI models: tts-1, gpt-5-mini, gpt-5-mini-2025-08-07, gpt-5.4-2026-03-05, gpt-5-nano, gpt-5.4-mini, omni-moderation-2024-09-26, gpt-live-transcribe, gpt-5.6-luna, gpt-4o-2024-11-20, gpt-5.1, whisper-1, gpt-5-pro, gpt-realtime-whisper, omni-moderation-latest, gpt-realtime-2, gpt-5-search-api, gpt-5.5-2026-04-23, gpt-5.5-pro, gpt-audio-2025-08-28, gpt-4o-mini-transcribe-2025-03-20, chat-latest, gpt-realtime-translate, gpt-5.4-pro-2026-03-05, gpt-4o-mini-transcribe-2025-12-15, gpt-5-pro-2025-10-06, gpt-5.6-sol, gpt-5.4-mini-2026-03-17, text-embedding-3-large, gpt-4o-2024-08-06, o3, gpt-5.4-pro, gpt-4o-mini-tts, gpt-realtime-mini-2025-12-15, gpt-realtime-2.1-mini, gpt-realtime-2025-08-28, tts-1-hd-1106, tts-1-hd, gpt-realtime-1.5, gpt-realtime, gpt-5.2-pro, gpt-4o-transcribe-diarize, gpt-5.1-2025-11-13, gpt-5.4, text-embedding-3-small, gpt-5-2025-08-07, o3-2025-04-16, gpt-5.2-2025-12-11, chatgpt-image-latest, tts-1-1106, gpt-5.5-pro-2026-04-23, gpt-5.2-pro-2025-12-11, gpt-5.4-nano, gpt-audio-mini-2025-12-15, gpt-audio-mini, gpt-4.1-mini-2025-04-14, gpt-5, gpt-4o-mini-transcribe, gpt-image-2-2026-04-21, gpt-transcribe, gpt-image-2, text-embedding-ada-002, gpt-realtime-2.1, gpt-4.1, gpt-5.5, gpt-audio-1.5, gpt-image-1.5, gpt-6.1-sol, gpt-6-sol, gpt-realtime-mini, gpt-image-1-mini, gpt-5.6-terra, gpt-5-nano-2025-08-07, gpt-4o-transcribe, gpt-4.1-mini, gpt-4o-mini, gpt-6.1-terra, gpt-6-luna, gpt-4o-mini-tts-2025-12-15, gpt-audio, gpt-5.3-codex, gpt-5-search-api-2025-10-14, gpt-4o, gpt-image-2.6-flare, gpt-4o-mini-2024-07-18, gpt-4.1-2025-04-14, gpt-image-2.5-flare, gpt-4o-mini-tts-2025-03-20, gpt-5.2, gpt-5.4-nano-2026-03-17, gpt-6-astra, gpt-image-2.5-sunburst-2026-09-08, gpt-image-2.5-sunburst, gpt-image-2.5-flare-2026-09-08, gpt-image-2.6-sunburst, gpt-live-1
+OpenAI models: omni-moderation-latest, gpt-5.4-mini, gpt-4o-2024-11-20, tts-1-hd, gpt-realtime-1.5, gpt-realtime-2, gpt-realtime, gpt-5.1, gpt-5-search-api, gpt-5.5-2026-04-23, whisper-1, gpt-5-pro, gpt-realtime-whisper, gpt-5.2-pro, gpt-live-1, gpt-image-2.6-sunburst, gpt-5-nano-2025-08-07, gpt-4o-mini-tts-2025-03-20, gpt-audio-mini, gpt-4o-transcribe, gpt-5.2, gpt-4o-mini-2024-07-18, gpt-4.1-2025-04-14, gpt-4.1-mini-2025-04-14, gpt-5.4-nano-2026-03-17, gpt-image-2.5-flare, gpt-6.1-sol, gpt-6.2-sol-healthcare, gpt-5, gpt-4o, gpt-4o-mini-transcribe, gpt-image-2-2026-04-21, gpt-4o-mini-tts-2025-12-15, gpt-audio, gpt-5.4-nano, gpt-5.3-codex, gpt-5-search-api-2025-10-14, gpt-audio-mini-2025-12-15, gpt-transcribe, gpt-5-2025-08-07, gpt-4o-mini-transcribe-2025-12-15, chat-latest, gpt-5.5-pro, gpt-realtime-translate, gpt-audio-2025-08-28, gpt-4o-mini-transcribe-2025-03-20, gpt-5.4-pro-2026-03-05, gpt-5-pro-2025-10-06, tts-1-1106, gpt-5.5-pro-2026-04-23, gpt-5.2-pro-2025-12-11, gpt-5.6-sol, gpt-6.2-astra, gpt-6.2-astra-healthcare, tts-1, omni-moderation-2024-09-26, gpt-realtime-2.1-mini, gpt-realtime-2025-08-28, gpt-live-transcribe, gpt-5-mini, gpt-5.4-2026-03-05, gpt-5-mini-2025-08-07, gpt-5-nano, gpt-5.6-luna, gpt-image-2.5-sunburst-2026-09-08, gpt-image-2.6-flare, tts-1-hd-1106, gpt-realtime-mini, gpt-4o-transcribe-diarize, gpt-5.4, gpt-audio-1.5, gpt-image-1-mini, gpt-image-1.5, gpt-5.1-2025-11-13, text-embedding-3-small, gpt-5.6-terra, gpt-6-astra, gpt-6.1-terra, gpt-6.1-sol-healthcare, gpt-6.2-sol, gpt-5.4-mini-2026-03-17, gpt-image-2, gpt-5.4-pro, gpt-4o-mini-tts, gpt-realtime-mini-2025-12-15, text-embedding-ada-002, gpt-4o-2024-08-06, gpt-realtime-2.1, o3, gpt-4.1, text-embedding-3-large, gpt-5.5, gpt-6-sol, gpt-live-1.1, o3-2025-04-16, gpt-4.1-mini, gpt-5.2-2025-12-11, chatgpt-image-latest, gpt-4o-mini, gpt-image-2.5-sunburst, gpt-image-2.5-flare-2026-09-08, gpt-6-luna, gpt-6-astra-healthcare
 
 === Get Anthropic Models ===
-Anthropic models: claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5, claude-fable-5-1, claude-opus-5, claude-sonnet-5, claude-fable-5, claude-opus-4-8, claude-opus-4-7, claude-sonnet-4-6, claude-opus-4-6, claude-opus-4-5-20251101, claude-haiku-4-5-20251001, claude-sonnet-4-5-20250929
+Anthropic models: claude-fable-5-2, claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5, claude-fable-5-1, claude-opus-5, claude-sonnet-5, claude-fable-5, claude-opus-4-8, claude-opus-4-7, claude-sonnet-4-6, claude-opus-4-6, claude-opus-4-5-20251101, claude-haiku-4-5-20251001, claude-sonnet-4-5-20250929
 
 === Get Non-Existent Provider ===
 Expected error for non-existent provider: Request failed with status 404: {"error":"Unknown provider 'nonexistent_provider_xyz'","error_kind":"unknown_provider"}
@@ -447,9 +461,9 @@ Expected error for non-existent provider: Request failed with status 404: {"erro
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientChatSessions.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -467,18 +481,18 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Inserted sample product
 
 === Creating Chat Session ===
-✓ Created session: fGmS6pWxaJdyUH38F2mBWMBz7FBCxK_hgoI-7I_G5sdaAUFOnxt8suulVVQGBztyOImI-7wns8iebnKMzdD2ow
+✓ Created session: yglMEn08OrnKziodDWK_tTbLbHpOstO5ICdms9_zTJreoMwxeKScdtOMAsfxLdCb1_79vg6C6dkid9LhAvlGMA
 
 === Sending Messages ===
 ✓ Message 1 sent
-  Responses: ["The available product is **ekoDB**, described as a high-performance database with AI capabilities. It costs **$99**."]
+  Responses: ["ekoDB is available for $99. It’s described as a high-performance database product with AI capabilities."]
 
 ✓ Message 2 sent
-  Responses: ["ekoDB costs **$99**."]
+  Responses: ["ekoDB is priced at 99. The currency isn’t specified in the product information."]
 
 === Getting Message History ===
 ✓ Retrieved message history
-  Total messages: [{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"fGmS6pWxaJdyUH38F2mBWMBz7FBCxK_hgoI-7I_G5sdaAUFOnxt8suulVVQGBztyOImI-7wns8iebnKMzdD2ow"},"content":{"type":"String","value":"What products are available?"},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description"],"record":{"description":"A high-performance database product with AI capabilities","id":"bCvdrewL-Wiy_gERK71v012w9nXgDrJjf144iitB8vglW2zvD06AOhVDAsQJxX25n7r7LCd2WCqxBeR0kwQ2EA","price":99,"product":"ekoDB"},"score":0.25}]},"created_at":{"type":"DateTime","value":"2026-11-08T16:58:24.544370+00:00"},"id":"qnpIWt9WF0agoUlcs2PGXhTxWnG4yQfLT2tWFgTUwGOIMHUaaftZhBtiDCdTCDf_kbelyKF3wHIuks0O6mmfhw","role":{"type":"String","value":"user"},"token_usage":{"type":"Object","value":{"completion_tokens":29,"prompt_tokens":13558,"total_tokens":13587}},"updated_at":{"type":"DateTime","value":"2026-11-08T16:58:24.544370+00:00"}},{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"fGmS6pWxaJdyUH38F2mBWMBz7FBCxK_hgoI-7I_G5sdaAUFOnxt8suulVVQGBztyOImI-7wns8iebnKMzdD2ow"},"content":{"type":"String","value":"The available product is **ekoDB**, described as a high-performance database with AI capabilities. It costs **$99**."},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description"],"record":{"description":"A high-performance database product with AI capabilities","id":"bCvdrewL-Wiy_gERK71v012w9nXgDrJjf144iitB8vglW2zvD06AOhVDAsQJxX25n7r7LCd2WCqxBeR0kwQ2EA","price":99,"product":"ekoDB"},"score":0.25}]},"created_at":{"type":"DateTime","value":"2026-11-08T16:58:24.557181+00:00"},"id":"B8_f20Qr7PHAzyRAZiGXk9qtNWIH8SrwpG5ON428mcgjz1EkY0nYCrfyb30DTxwxK7mFnb-M_pOtS8TLsmGxdg","llm_model":{"type":"String","value":"gpt-6-luna"},"llm_provider":{"type":"String","value":"openai"},"role":{"type":"String","value":"assistant"},"token_usage":{"type":"Object","value":{"completion_tokens":29,"prompt_tokens":13558,"total_tokens":13587}},"updated_at":{"type":"DateTime","value":"2026-11-08T16:58:24.557181+00:00"}},{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"fGmS6pWxaJdyUH38F2mBWMBz7FBCxK_hgoI-7I_G5sdaAUFOnxt8suulVVQGBztyOImI-7wns8iebnKMzdD2ow"},"content":{"type":"String","value":"What is the price?"},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description","product","price"],"record":{"description":"A high-performance database product with AI capabilities","id":"bCvdrewL-Wiy_gERK71v012w9nXgDrJjf144iitB8vglW2zvD06AOhVDAsQJxX25n7r7LCd2WCqxBeR0kwQ2EA","price":99,"product":"ekoDB"},"score":0.9916666666666666}]},"created_at":{"type":"DateTime","value":"2026-11-08T16:58:26.240839+00:00"},"id":"ElWjZ0g9lKbjfKC7E70uUqRuDCw4KSBuYuGnp0JiePPs0P_3_9y7kwh3EKhwfiHsyOl4ohzCnzlQe86GQq-SyQ","role":{"type":"String","value":"user"},"token_usage":{"type":"Object","value":{"completion_tokens":12,"prompt_tokens":13602,"total_tokens":13614}},"updated_at":{"type":"DateTime","value":"2026-11-08T16:58:26.240839+00:00"}},{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"fGmS6pWxaJdyUH38F2mBWMBz7FBCxK_hgoI-7I_G5sdaAUFOnxt8suulVVQGBztyOImI-7wns8iebnKMzdD2ow"},"content":{"type":"String","value":"ekoDB costs **$99**."},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description","product","price"],"record":{"description":"A high-performance database product with AI capabilities","id":"bCvdrewL-Wiy_gERK71v012w9nXgDrJjf144iitB8vglW2zvD06AOhVDAsQJxX25n7r7LCd2WCqxBeR0kwQ2EA","price":99,"product":"ekoDB"},"score":0.9916666666666666}]},"created_at":{"type":"DateTime","value":"2026-11-08T16:58:26.254004+00:00"},"id":"5wbLzMvzPGrGHecw6Btz18T48wgrfXC9lUKfhKuX6Z1u4w_Dp9fY_llGFPgfSmYUv4uGnYV7HxEbQhleGT2YOg","llm_model":{"type":"String","value":"gpt-6-luna"},"llm_provider":{"type":"String","value":"openai"},"role":{"type":"String","value":"assistant"},"token_usage":{"type":"Object","value":{"completion_tokens":12,"prompt_tokens":13602,"total_tokens":13614}},"updated_at":{"type":"DateTime","value":"2026-11-08T16:58:26.254004+00:00"}}]
+  Total messages: [{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"yglMEn08OrnKziodDWK_tTbLbHpOstO5ICdms9_zTJreoMwxeKScdtOMAsfxLdCb1_79vg6C6dkid9LhAvlGMA"},"content":{"type":"String","value":"What products are available?"},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description"],"record":{"description":"A high-performance database product with AI capabilities","id":"H7NG2pqwk-Wb8C0XbREvhm8ozPP9vwVd4Mlxe3KzimppR2LVTwNH_kOqUQ_Rz0v5cFxRSq9yPxsT6NiBf9RapA","price":99,"product":"ekoDB"},"score":0.25}]},"created_at":{"type":"DateTime","value":"2026-11-29T04:16:22.979877+00:00"},"id":"I37w-F9jpcKGh-xgsUeZZ351ZUBj4QrCBEYN9jl0c_qa5L_Vf9P6vsQ7ia6nYjP51oxUJV5R-hwU5UpnlyNWHA","role":{"type":"String","value":"user"},"token_usage":{"type":"Object","value":{"completion_tokens":61,"prompt_tokens":27324,"total_tokens":27385}},"updated_at":{"type":"DateTime","value":"2026-11-29T04:16:22.979877+00:00"}},{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"yglMEn08OrnKziodDWK_tTbLbHpOstO5ICdms9_zTJreoMwxeKScdtOMAsfxLdCb1_79vg6C6dkid9LhAvlGMA"},"content":{"type":"String","value":"ekoDB is available for $99. It’s described as a high-performance database product with AI capabilities."},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description"],"record":{"description":"A high-performance database product with AI capabilities","id":"H7NG2pqwk-Wb8C0XbREvhm8ozPP9vwVd4Mlxe3KzimppR2LVTwNH_kOqUQ_Rz0v5cFxRSq9yPxsT6NiBf9RapA","price":99,"product":"ekoDB"},"score":0.25}]},"created_at":{"type":"DateTime","value":"2026-11-29T04:16:22.980124+00:00"},"id":"RwRf95U3AgJOttgjLRok1PzGOQeZdinqGY6oofbOVbepwwzWiFliq_uQSj9M7TGeSR9BpEoJKKWLGSuHSNKJ1A","llm_model":{"type":"String","value":"gpt-6-luna"},"llm_provider":{"type":"String","value":"openai"},"role":{"type":"String","value":"assistant"},"token_usage":{"type":"Object","value":{"completion_tokens":61,"prompt_tokens":27324,"total_tokens":27385}},"tool_call_count":{"type":"Number","value":2},"tool_call_history":{"type":"Object","value":{"iterations":2,"tool_calls":[{"arguments":{"collection":"kotlin_chat_sessions_example","limit":100,"select_fields":["product","description","price"]},"id":"call_6acfb3fb74ea4024bd554bedb808237e","name":"query_collection"}],"tool_results":[{"error":null,"result":{"count":1,"records":[{"description":"A high-performance database product with AI capabilities","id":"H7NG2pqwk-Wb8C0XbREvhm8ozPP9vwVd4Mlxe3KzimppR2LVTwNH_kOqUQ_Rz0v5cFxRSq9yPxsT6NiBf9RapA","price":99,"product":"ekoDB"}]},"success":true,"tool_call_id":"call_6acfb3fb74ea4024bd554bedb808237e","tool_name":"query_collection"}]}},"updated_at":{"type":"DateTime","value":"2026-11-29T04:16:22.980124+00:00"}},{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"yglMEn08OrnKziodDWK_tTbLbHpOstO5ICdms9_zTJreoMwxeKScdtOMAsfxLdCb1_79vg6C6dkid9LhAvlGMA"},"content":{"type":"String","value":"What is the price?"},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description","product","price"],"record":{"description":"A high-performance database product with AI capabilities","id":"H7NG2pqwk-Wb8C0XbREvhm8ozPP9vwVd4Mlxe3KzimppR2LVTwNH_kOqUQ_Rz0v5cFxRSq9yPxsT6NiBf9RapA","price":99,"product":"ekoDB"},"score":1.008695652173913}]},"created_at":{"type":"DateTime","value":"2026-11-29T04:16:23.893960+00:00"},"id":"zrh50auQ_H_cNTjTFOuoObzErhiejEbcyny9E_DdBJVFvwgNjwOnwAuE7ffRP6iKmGC5Nx95xHM66COQfPsMgw","role":{"type":"String","value":"user"},"token_usage":{"type":"Object","value":{"completion_tokens":41,"prompt_tokens":13613,"total_tokens":13654}},"updated_at":{"type":"DateTime","value":"2026-11-29T04:16:23.893960+00:00"}},{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"yglMEn08OrnKziodDWK_tTbLbHpOstO5ICdms9_zTJreoMwxeKScdtOMAsfxLdCb1_79vg6C6dkid9LhAvlGMA"},"content":{"type":"String","value":"ekoDB is priced at 99. The currency isn’t specified in the product information."},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description","product","price"],"record":{"description":"A high-performance database product with AI capabilities","id":"H7NG2pqwk-Wb8C0XbREvhm8ozPP9vwVd4Mlxe3KzimppR2LVTwNH_kOqUQ_Rz0v5cFxRSq9yPxsT6NiBf9RapA","price":99,"product":"ekoDB"},"score":1.008695652173913}]},"created_at":{"type":"DateTime","value":"2026-11-29T04:16:23.894520+00:00"},"id":"nlEXM8usm9L9jkN30fjSvsvzPOntHAstI_1wIb2_qYl6fCXVlQu_a1D2FBEoy_EEey0U63YDhMe87NXblEq1xQ","llm_model":{"type":"String","value":"gpt-6-luna"},"llm_provider":{"type":"String","value":"openai"},"role":{"type":"String","value":"assistant"},"token_usage":{"type":"Object","value":{"completion_tokens":41,"prompt_tokens":13613,"total_tokens":13654}},"updated_at":{"type":"DateTime","value":"2026-11-29T04:16:23.894520+00:00"}}]
 
 === Updating Session ===
 ✓ Updated session system prompt
@@ -487,7 +501,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Total sessions: 1
 
 === Branching Session ===
-✓ Created branched session: 7OJ0cdydJO7z1Aq6qb1TVInkE-QRxWi1bA_FfTtNi4UPiJGC3FK4AEnQWO5pc3i3TYUBzr0N9Fs1PEjDzCGogw
+✓ Created branched session: AcvbZlC991F-VtmdyBZm9-TmD7d0Q315McisPvSVvfWZ_I504b5rRdvuWw33NxcCwHXeMDwqSX4miye9ZaP_Lg
 
 === Cleanup ===
 ✓ Deleted chat sessions
@@ -495,11 +509,11 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✓ Chat session management example completed successfully
 
-BUILD SUCCESSFUL in 12s
+BUILD SUCCESSFUL in 11s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientCollectionManagement.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -516,10 +530,10 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === List Collections ===
 ✓ Found 26 collections
   - schema_products_client_go
-  - schema_documents_client_ts
-  - chat_raw_completions__ek0_testing
-  - chat_agent_configs__ek0_testing
+  - schema_employees_client_ts
   - schedules__ek0_testing
+  - schema_products_client_ts
+  - functions__ek0_testing
 
 === Check Collection Existence ===
 Collection 'kotlin_collection_example' exists: false
@@ -528,7 +542,7 @@ Collection 'kotlin_collection_example' exists: false
 ✓ Created collection with schema: kotlin_collection_example
 
 === Get Collection Schema ===
-✓ Schema: {"fields":{"age":{"field_type":"Integer","default":null,"unique":false,"required":false,"enums":[],"max":null,"min":null,"regex":null},"name":{"field_type":"String","default":null,"unique":false,"required":true,"enums":[],"max":null,"min":null,"regex":null}},"version":1,"created_at":"2026-11-08T16:58:35.605737Z","last_modified":"2026-11-08T16:58:35.605737Z","bypass_ripple":false,"primary_key_alias":"id"}
+✓ Schema: {"fields":{"name":{"field_type":"String","default":null,"unique":false,"required":true,"enums":[],"max":null,"min":null,"regex":null},"age":{"field_type":"Integer","default":null,"unique":false,"required":false,"enums":[],"max":null,"min":null,"regex":null}},"version":1,"created_at":"2026-11-29T04:16:32.643694Z","last_modified":"2026-11-29T04:16:32.643695Z","bypass_ripple":false,"primary_key_alias":"id"}
 
 === Cleanup ===
 ✓ Deleted collection: kotlin_collection_example
@@ -537,9 +551,9 @@ Collection 'kotlin_collection_example' exists: false
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientCollectionUtils.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -566,40 +580,40 @@ Collection 'collection_utils_test_kt' exists: true
 Document count in 'collection_utils_test_kt': 5
 
 === Get Collection Metadata ===
-Collection metadata: {"analytics":["collection_utils_test_kt",{"manifest_backed":false,"record_count":5,"resident_record_ids":5,"total_size":675}],"collection":{"bypass_ripple":false,"created_at":"2026-11-08T16:58:44.636959Z","fields":{"index":{"default":null,"enums":[],"field_type":"Integer","max":null,"min":null,"regex":null,"required":false,"unique":false},"name":{"default":null,"enums":[],"field_type":"String","max":null,"min":null,"regex":null,"required":false,"unique":false}},"last_modified":"2026-11-08T16:58:44.637224Z","primary_key_alias":"id","version":1}}
+Collection metadata: {"analytics":["collection_utils_test_kt",{"manifest_backed":false,"record_count":5,"resident_record_ids":5,"total_size":675}],"collection":{"bypass_ripple":false,"created_at":"2026-11-29T04:16:41.504233Z","fields":{"index":{"default":null,"enums":[],"field_type":"Integer","max":null,"min":null,"regex":null,"required":false,"unique":false},"name":{"default":null,"enums":[],"field_type":"String","max":null,"min":null,"regex":null,"required":false,"unique":false}},"last_modified":"2026-11-29T04:16:41.504512Z","primary_key_alias":"id","version":1}}
 
 === List Collections ===
 All collections (27):
   - schema_products_client_go
-  - schema_documents_client_ts
-  - chat_raw_completions__ek0_testing
-  - chat_agent_configs__ek0_testing
+  - schema_employees_client_ts
   - schedules__ek0_testing
+  - schema_products_client_ts
   - functions__ek0_testing
-  - schema_documents_client_go
-  - audit__ek0_testing
-  - schema_employees_client_go
-  - chat_configurations__ek0_testing
-  - chat_goals__ek0_testing
-  - test_accounts
   - agent_function_versions__ek0_testing
-  - test_collection
-  - chat_tasks__ek0_testing
-  - chat_goal_templates__ek0_testing
-  - schema_employees_client_js
+  - schema_users_client_ts
+  - test_accounts
+  - schema_users_client_js
+  - chat_agent_configs__ek0_testing
   - collection_utils_test_kt
   - schema_documents_client_js
-  - schema_employees_client_ts
-  - schema_users_client_js
-  - schema_products_client_js
-  - schema_products_client_ts
+  - schema_documents_client_go
+  - test_collection
+  - schema_employees_client_js
+  - audit__ek0_testing
   - schema_users_client_go
-  - schema_users_client_ts
+  - schema_documents_client_ts
   - chat_turns__ek0_testing
+  - chat_raw_completions__ek0_testing
+  - chat_goal_templates__ek0_testing
+  - schema_products_client_js
+  - chat_goals__ek0_testing
+  - schema_employees_client_go
+  - chat_configurations__ek0_testing
+  - chat_tasks__ek0_testing
   - chat_messages__ek0_testing
 
 === Check Non-Existent Collection ===
-Collection 'nonexistent_collection_xyz_230086870539625' exists: false
+Collection 'nonexistent_collection_xyz_473079484206916' exists: false
 
 === Cleanup ===
 Deleted collection 'collection_utils_test_kt'
@@ -608,9 +622,9 @@ Deleted collection 'collection_utils_test_kt'
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientConcurrencyStages.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -638,9 +652,9 @@ Invoke them like:
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientConvenienceMethods.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -655,14 +669,14 @@ SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === Native Object Creation ===
-✓ Created record: EkoRecord(fields={id=StringValue(value=bJk0RucG30AxJ4D_vrb1mveoTJPVZXMeJ3HncQHwLBBTWX1lckqziNjpljxT8MU5kEWi25e30I0qtowlNCzNzw)})
+✓ Created record: EkoRecord(fields={id=StringValue(value=lrzPxN9w5gMYtJ5oXHdbblIs9kuj43Kax-FPWHwLF6BmrQe09mcWihDBz4EAx4vYhX_1B25bp98PrHFUZXYE5Q)})
 
 === Upsert Operation ===
-✓ First upsert (update): EkoRecord(fields={age=ObjectValue(value={value=IntegerValue(value=29), type=StringValue(value=Integer)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Alice Johnson)}), active=ObjectValue(value={type=StringValue(value=Boolean), value=BooleanValue(value=true)}), id=StringValue(value=bJk0RucG30AxJ4D_vrb1mveoTJPVZXMeJ3HncQHwLBBTWX1lckqziNjpljxT8MU5kEWi25e30I0qtowlNCzNzw), email=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=alice.j@newdomain.com)})})
+✓ First upsert (update): EkoRecord(fields={age=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=29)}), name=ObjectValue(value={value=StringValue(value=Alice Johnson), type=StringValue(value=String)}), email=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=alice.j@newdomain.com)}), id=StringValue(value=lrzPxN9w5gMYtJ5oXHdbblIs9kuj43Kax-FPWHwLF6BmrQe09mcWihDBz4EAx4vYhX_1B25bp98PrHFUZXYE5Q), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)})})
 ✓ Second upsert (insert): EkoRecord(fields={id=StringValue(value=new-user-id)})
 
 === Find One Operation ===
-✓ Found user by email: EkoRecord(fields={name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Alice Johnson)}), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)}), age=ObjectValue(value={value=IntegerValue(value=29), type=StringValue(value=Integer)}), id=StringValue(value=bJk0RucG30AxJ4D_vrb1mveoTJPVZXMeJ3HncQHwLBBTWX1lckqziNjpljxT8MU5kEWi25e30I0qtowlNCzNzw), email=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=alice.j@newdomain.com)})})
+✓ Found user by email: EkoRecord(fields={email=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=alice.j@newdomain.com)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Alice Johnson)}), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)}), id=StringValue(value=lrzPxN9w5gMYtJ5oXHdbblIs9kuj43Kax-FPWHwLF6BmrQe09mcWihDBz4EAx4vYhX_1B25bp98PrHFUZXYE5Q), age=ObjectValue(value={value=IntegerValue(value=29), type=StringValue(value=Integer)})})
 ✓ User not found (as expected)
 
 === Exists Check ===
@@ -682,9 +696,9 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientCryptoStages.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -714,9 +728,9 @@ Invoke them with:
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientDistinctValues.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -730,11 +744,11 @@ SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 Kotlin distinct-values example passed
 
-BUILD SUCCESSFUL in 7s
+BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientDocumentTtl.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -750,20 +764,20 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === Insert with TTL ===
 ✓ Inserted document with 10s TTL
-  Document ID: Lqhki-h8j9nHcLeOMV2GTlXLeBgdYRw5IV99p2X-kNOnXv-huMkujQ6j5aVQ7uwjE2K3zc-qDPyccKez7VhIyg
+  Document ID: gNUwQwIa0uFfWYBNE9rw1rJogSi-UKGUt2bUbmGkgpzxoF_4q8tmpDmf1tIuiFNWKdxLyE4kLstkzX2nowi90g
 
 === Verify Document Exists ===
-✓ Document found: session_id, created_at, id, user_id, ttl
+✓ Document found: session_id, id, created_at, user_id, ttl
 
 === Insert with Longer TTL ===
 ✓ Inserted document with 1h TTL
-  Document ID: BRIRgcJutaY9C5XEdeAUXO8TMYFQmAomZxDc4zEzd-qo3UsZ0pigAa35NrHviZf032QkPztDY-eXPHYGo-0B9A
+  Document ID: vS_Qs19--1W4RFMIR-F6dx-N5WXvwz2O-so-0IenXinbDqAtdO02drgH32Nqp6XzAR5bKjSYFjRcDF613i7i5w
 
 === TTL Expiration ===
 ✓ Document will automatically expire after 10 seconds
 
 === Verify Long TTL Document ===
-✓ Long TTL document still exists: id, cache_key, value, ttl
+✓ Long TTL document still exists: value, id, cache_key, ttl
 
 === Delete Document ===
 ✓ Deleted document
@@ -773,11 +787,11 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === Example Complete ===
 
-BUILD SUCCESSFUL in 7s
+BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientEdgeCache.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -795,11 +809,11 @@ Setting up edge cache collection...
 ✓ Cache entry created
 
 Creating edge cache lookup function...
-✓ Edge cache function created: jjZ4-7BFtJgxRN4A2GU_KosJRzrs1PGQqk6ayI1dkyrS3-LW-4ftpbnpjXETTAiOdxfIsDbeWb6h9khJqnqz4w
+✓ Edge cache function created: lEQD6kh_oyRSfp3Os7iYRU0c0HGGHw5Oc6mu6A6lcM_ajAT888Wv5NtfD2Ug6eQLNer6BbgznNOC2dXMaYX6NQ
 
 Call 1: Cache lookup
 Found 1 cached entries
-Response time: 15ms
+Response time: 14ms
 
 Call 2: Cache lookup (connection warm)
 Found 1 cached entries
@@ -818,11 +832,11 @@ Response time: 3ms
 
 ✓ Example complete!
 
-BUILD SUCCESSFUL in 9s
+BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientFunctionComposition.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -863,13 +877,13 @@ Using KV cache + CallFunction for fast cache-aside pattern...
 ✅ Saved SWR function using composition: swr_user
 
 First call (cache miss - will fetch from API):
-   ⏱️  Duration: 56ms
+   ⏱️  Duration: 73ms
    📊 Records: 1
 
 Second call (cache hit - from cache):
    ⏱️  Duration: 3ms
    📊 Records: 1
-   🚀 Cache speedup: 18.7x faster!
+   🚀 Cache speedup: 24.3x faster!
 
 📝 Example 3: Multi-Level Function Composition
 
@@ -881,7 +895,7 @@ Building complex workflows from small, reusable pieces...
 
 📊 Result from 3-level nested composition:
    Records: 1
-   Name: {"value":"User 1","type":"String"}
+   Name: {"type":"String","value":"User 1"}
    Department: {"type":"String","value":"engineering"}
 
 🎯 Key Benefit: Each function is independently testable and reusable!
@@ -896,9 +910,9 @@ Building complex workflows from small, reusable pieces...
 
 BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientFunctionContract.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -911,9 +925,9 @@ client_function_contract: ok
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientFunctions.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -934,7 +948,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 📝 Example 1: Simple Query Function
 
-✅ Function saved: NZZar-dfLR592igeFKj-Qo1eeFSBFcptOfR0MO_9e5nYWFA-aBaCOBJ-mRb76RyADEyCN4spKquUE9AA_-wFFQ
+✅ Function saved: 7XoM5Q0mxTfqrcwUjPCrG_XR6eIo0TNhZWKDlNs5DflkBF0eUAQc5dM0oh8_Pd0PjGx4050dR5XT83Q2otBhcg
 📊 Found 5 records
 ⏱️  Execution time: 0ms
 
@@ -948,7 +962,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✅ Function saved
 📊 Statistics: 2 groups
-   {"avg_score":{"value":50.0,"type":"Float"},"status":{"type":"String","value":"inactive"},"count":{"type":"Integer","value":5}}
+   {"status":{"value":"inactive","type":"String"},"count":{"type":"Integer","value":5},"avg_score":{"type":"Float","value":50.0}}
    {"avg_score":{"type":"Float","value":60.0},"count":{"type":"Integer","value":5},"status":{"value":"active","type":"String"}}
 ⏱️  Execution time: 0ms
 
@@ -972,7 +986,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 📝 Example 6: Count Users
 
 ✅ Count function saved
-📊 Total user count: {"value":10,"type":"Integer"}
+📊 Total user count: {"type":"Integer","value":10}
 ⏱️  Execution time: 0ms
 
 🧹 Cleaning up...
@@ -988,9 +1002,9 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientFunctionsAdvanced.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1017,8 +1031,8 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✅ Function saved
 📊 Category breakdown:
-   {"category":{"type":"String","value":"Furniture"},"avg_price":{"value":365.6666666666667,"type":"Float"},"count":{"value":3,"type":"Integer"}}
-   {"category":{"type":"String","value":"Electronics"},"avg_price":{"type":"Float","value":367.0},"count":{"value":5,"type":"Integer"}}
+   {"category":{"type":"String","value":"Furniture"},"count":{"type":"Integer","value":3},"avg_price":{"value":365.6666666666667,"type":"Float"}}
+   {"category":{"type":"String","value":"Electronics"},"count":{"value":5,"type":"Integer"},"avg_price":{"type":"Float","value":367.0}}
 ⏱️  Execution time: 0ms
 
 🧹 Cleaning up...
@@ -1028,9 +1042,9 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientFunctionsAi.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1051,15 +1065,15 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✅ Chat function saved
 🤖 AI Response:
-   Vector databases store and search **embeddings**—numerical representations of text, images, audio, or other data. Their main benefits are:
+   Vector databases are designed to store and search **embeddings**—numeric representations of text, images, audio, and other data. Their main benefits include:
 
-- **Semantic search:** Find items with similar meaning or content, even when they don’t share exact keywords.
-- **Fast similarity search at scale:** Specialized indexing helps retrieve nearby vectors efficiently across large datasets.
-- **AI application support:** They make it easier to build retrieval-augmented generation (RAG), recommendations, image search, and deduplication systems.
-- **Metadata filtering:** Combine similarity search with filters such as date, category, or access permissions.
-- **Practical data management:** Many support updating, deleting, and managing vectors alongside their source data.
+- **Semantic search:** Find items with similar meaning, even when they don’t share exact keywords.
+- **Fast similarity lookup at scale:** Specialized indexes can efficiently search large collections of vectors.
+- **Better AI applications:** They can retrieve relevant context for chatbots, recommendation systems, and retrieval-augmented generation (RAG).
+- **Multimodal search:** Compare or retrieve content across formats, such as finding images from a text description.
+- **Metadata filtering:** Combine similarity search with filters like date, category, or access permissions.
 
-They’re useful when similarity is central to the task, but they generally complement—not replace—traditional databases for structured data and exact queries.
+They complement rather than replace traditional databases, which are generally better for exact matches, transactions, and structured data.
 ⏱️  Execution time: 0ms
 
 📝 Example 2: Generate Embeddings
@@ -1078,11 +1092,11 @@ They’re useful when similarity is central to the task, but they generally comp
    ✅ Chat completions with system/user messages
    ✅ Embedding generation for text
 
-BUILD SUCCESSFUL in 13s
+BUILD SUCCESSFUL in 12s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientFunctionsComplete.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1103,7 +1117,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 📝 Example 1: FindAll + Group (Simple Aggregation)
 
-✅ Function saved: sti-aLqhAG_P5lrTcmDlEemQoIJOshTJpp9o2z6UPYFtP-z1tRUbVk90CB1l32P634H_RZaXrvQSkSHfG5IMrQ
+✅ Function saved: 7zHt78rofe3LsBI_Vgpwcdu5cqJ_Xt7ONE4CnEXMxWnSPU2jkxbUt2BFEGIgn2MT64dJkIkjP50wVpasE-XEzg
 📊 Found 2 category groups
 
 📝 Example 2: Simple Product Listing
@@ -1134,9 +1148,9 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientFunctionsCrud.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1163,8 +1177,8 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✅ Function saved
 📊 User counts by status:
-   {"status":{"type":"String","value":"active"},"count":{"type":"Integer","value":7}}
-   {"status":{"type":"String","value":"inactive"},"count":{"type":"Integer","value":3}}
+   {"status":{"value":"inactive","type":"String"},"count":{"type":"Integer","value":3}}
+   {"count":{"type":"Integer","value":7},"status":{"type":"String","value":"active"}}
 ⏱️  Execution time: 0ms
 
 🧹 Cleaning up...
@@ -1174,9 +1188,9 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientFunctionsKvWrapped.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1200,31 +1214,31 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 📝 Example 1: Inserting Records with Wrapped Types
 
-✅ Inserted order: StringValue(value=japy39ZrLWO73eJHp8GfMLhP2zPS8eaXw1ttAtxdprZNm47m7ZNDNOhyx_xFYRT8Zqcgf93eJjm0wU0MzsWjog)
+✅ Inserted order: StringValue(value=CiS1rKpyPXGiexrjQIyQ_CwIBtaafAko-iK4Y5MmC4zoexIxCuhfPifz08j2Xvit1UTARn2Zj2tMpktzmmvZIw)
 ✅ Inserted 2 products
 
 📝 Example 2: function with Wrapped Type Parameters
 
-✅ Function saved: d_xStaPKZVRsSZE0sc9x2ZsLZGcHd9aSS7YDQCH-NUN6VTD1qYRAjdYh4qb7tRRZqGilggEJ3F0mhlNjAbgAAw
+✅ Function saved: bqYY5VjWNTGewC1CUx3dTah3w5yDIHA5I54soBuQW-EUhLMpfOSff6Bjg50kifqqZn7jKzivBOh-iYDburywAA
 📊 Created order via function
 ⏱️  Execution time: 0ms
 
 📝 Example 3: Basic KV Store Operations
 
 ✅ Set session data
-📊 Retrieved session: {"type":"Object","value":{"userId":"user_abc","role":"admin"}}
+📊 Retrieved session: {"value":{"role":"admin","userId":"user_abc"},"type":"Object"}
 ✅ Set cached data with 1 hour TTL
 🗑️  Deleted session
 
 📝 Example 4: KV Operations in Functions
 
-✅ Function saved: HvECsc5GbVS3aJRxI940UpGySwF3AqsaJzy-L-o0OIaUOX23-euEN0Hr9QMTL9Fo1gbjDh-Li0CqAuuuoMW92A
+✅ Function saved: t_BSTcrbgxRxn7jqseQ8YJMzhaiKOBOO_WNfsGOwfgSsYK_cfICh_gal0wsoO091ojwOYCTdXX0mfXNGEXrHXA
 📊 Cached and retrieved product data
 ⏱️  Execution time: 0ms
 
 📝 Example 5: Combined Wrapped Types + KV Function
 
-✅ Function saved: _Uvp5KCRDAEOPo_wvBpA6r6gvMyeQdU3XuKSWeAAQoKR5UhR7VDk_OacDSEtIt44rhxSosLF-F6zKQ7xorwbXA
+✅ Function saved: s2qhguEBJc5x7QFgXrDuRSK0H6rlmzscBcZ2PiwS1Cs3DR5kabeF-25PaUso6BbSU3XHQnKJ5HkI6Cs1FuoSuw
 📊 Processed order with caching
 ⏱️  Stages executed: 3
 ⏱️  Execution time: 0ms
@@ -1240,11 +1254,11 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
    ✅ KV store is great for caching and quick lookups
    ✅ FunctionStageConfig.Kv* classes work within functions
 
-BUILD SUCCESSFUL in 8s
+BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientFunctionsSearch.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1265,19 +1279,19 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✅ Function saved
 📊 Found 5 documents
-   1. {"value":"Database Design Principles","type":"String"} ({"type":"String","value":"Database"})
-   2. {"type":"String","value":"Introduction to Machine Learning"} ({"value":"AI","type":"String"})
-   3. {"value":"Vector Databases Explained","type":"String"} ({"type":"String","value":"Database"})
-   4. {"value":"Natural Language Processing","type":"String"} ({"type":"String","value":"AI"})
-   5. {"type":"String","value":"Getting Started with ekoDB"} ({"type":"String","value":"Database"})
+   1. {"type":"String","value":"Vector Databases Explained"} ({"value":"Database","type":"String"})
+   2. {"value":"Natural Language Processing","type":"String"} ({"value":"AI","type":"String"})
+   3. {"type":"String","value":"Introduction to Machine Learning"} ({"type":"String","value":"AI"})
+   4. {"type":"String","value":"Getting Started with ekoDB"} ({"value":"Database","type":"String"})
+   5. {"type":"String","value":"Database Design Principles"} ({"type":"String","value":"Database"})
 ⏱️  Execution time: 0ms
 
 📝 Example 2: Count Documents by Category
 
 ✅ Function saved
 📊 Documents by category:
-   {"count":{"value":3,"type":"Integer"},"category":{"value":"Database","type":"String"}}
-   {"count":{"type":"Integer","value":2},"category":{"type":"String","value":"AI"}}
+   {"category":{"type":"String","value":"AI"},"count":{"type":"Integer","value":2}}
+   {"count":{"type":"Integer","value":3},"category":{"value":"Database","type":"String"}}
 ⏱️  Execution time: 0ms
 
 🧹 Cleaning up...
@@ -1287,9 +1301,9 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientGoalsTasksAgents.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1304,10 +1318,10 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Kotlin Client - Goals, Tasks & Agents Example ===
 
 --- Creating goal ---
-Created goal: eNtwSb8cjsAIGXgRfRnM79S4UCHlTkNCRstbZ3nbUH8wOu4W3FL_5j5pZmaDyl_XkVMao_wXyC2ZlYAjZkqsEA
+Created goal: CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg
 
 --- Listing goals ---
-Goals: {"count":1,"goals":[{"created_at":{"type":"DateTime","value":"2026-11-08T17:01:18.188476+00:00"},"description":{"type":"String","value":"Ship the next major release"},"id":"eNtwSb8cjsAIGXgRfRnM79S4UCHlTkNCRstbZ3nbUH8wOu4W3FL_5j5pZmaDyl_XkVMao_wXyC2ZlYAjZkqsEA","owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"status":{"type":"String","value":"pending"},"steps":{"type":"String","value":"[{\"description\":\"Run test suite\"},{\"description\":\"Build release artifacts\"},{\"description\":\"Deploy to production\"}]"},"title":{"type":"String","value":"Deploy v2.0"},"updated_at":{"type":"DateTime","value":"2026-11-08T17:01:18.188476+00:00"}}],"total":1}
+Goals: {"count":1,"goals":[{"created_at":{"type":"DateTime","value":"2026-11-29T04:19:13.525142+00:00"},"description":{"type":"String","value":"Ship the next major release"},"id":"CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg","owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"status":{"type":"String","value":"pending"},"steps":{"type":"String","value":"[{\"description\":\"Run test suite\"},{\"description\":\"Build release artifacts\"},{\"description\":\"Deploy to production\"}]"},"title":{"type":"String","value":"Deploy v2.0"},"updated_at":{"type":"DateTime","value":"2026-11-29T04:19:13.525142+00:00"}}],"total":1}
 
 --- Getting goal ---
 Fetched: {"type":"String","value":"Deploy v2.0"}
@@ -1316,13 +1330,13 @@ Fetched: {"type":"String","value":"Deploy v2.0"}
 Updated description: {"type":"String","value":"Ship v2.0 with full test coverage"}
 
 --- Searching goals ---
-Search results: {"count":1,"items":[{"_score":12.870000000000001,"created_at":{"type":"DateTime","value":"2026-11-08T17:01:18.188476+00:00"},"description":{"type":"String","value":"Ship v2.0 with full test coverage"},"id":"eNtwSb8cjsAIGXgRfRnM79S4UCHlTkNCRstbZ3nbUH8wOu4W3FL_5j5pZmaDyl_XkVMao_wXyC2ZlYAjZkqsEA","owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"status":{"type":"String","value":"pending"},"steps":{"type":"String","value":"[{\"description\":\"Run test suite\"},{\"description\":\"Build release artifacts\"},{\"description\":\"Deploy to production\"}]"},"title":{"type":"String","value":"Deploy v2.0"},"updated_at":{"type":"DateTime","value":"2026-11-08T17:01:18.211645+00:00"}}]}
+Search results: {"count":1,"items":[{"_score":12.870000000000001,"created_at":{"type":"DateTime","value":"2026-11-29T04:19:13.525142+00:00"},"description":{"type":"String","value":"Ship v2.0 with full test coverage"},"id":"CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg","owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"status":{"type":"String","value":"pending"},"steps":{"type":"String","value":"[{\"description\":\"Run test suite\"},{\"description\":\"Build release artifacts\"},{\"description\":\"Deploy to production\"}]"},"title":{"type":"String","value":"Deploy v2.0"},"updated_at":{"type":"DateTime","value":"2026-11-29T04:19:13.546350+00:00"}}]}
 
 --- Goal step lifecycle ---
-Step 0 started: "eNtwSb8cjsAIGXgRfRnM79S4UCHlTkNCRstbZ3nbUH8wOu4W3FL_5j5pZmaDyl_XkVMao_wXyC2ZlYAjZkqsEA"
-Step 0 completed: "eNtwSb8cjsAIGXgRfRnM79S4UCHlTkNCRstbZ3nbUH8wOu4W3FL_5j5pZmaDyl_XkVMao_wXyC2ZlYAjZkqsEA"
-Step 1 started: "eNtwSb8cjsAIGXgRfRnM79S4UCHlTkNCRstbZ3nbUH8wOu4W3FL_5j5pZmaDyl_XkVMao_wXyC2ZlYAjZkqsEA"
-Step 1 failed: "eNtwSb8cjsAIGXgRfRnM79S4UCHlTkNCRstbZ3nbUH8wOu4W3FL_5j5pZmaDyl_XkVMao_wXyC2ZlYAjZkqsEA"
+Step 0 started: "CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg"
+Step 0 completed: "CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg"
+Step 1 started: "CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg"
+Step 1 failed: "CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg"
 
 --- Completing goal ---
 Goal status after complete: {"type":"String","value":"pending_review"}
@@ -1334,10 +1348,10 @@ Goal status after approve: {"type":"String","value":"in_progress"}
 Goal status after reject: {"type":"String","value":"failed"}
 
 --- Creating task ---
-Created task: DIKu9mVwUAmSQNeEoQ9ondTaLfimBIlsMOX1fSwwt9i3PuRc3-_rPKZEI1gZav_0zCaGtxKzcfog9N9gjHD_qA
+Created task: DtpomDx3nfQcFb8-STn0v364KAUIcmRKGjbL6QAglakMTi2wgCK8FzcOn4a_leV6k9_Wa6ZNMr2Md806ooNMEA
 
 --- Listing tasks ---
-Tasks: {"count":1,"items":[{"cron":{"type":"String","value":"0 2 * * *"},"description":{"type":"String","value":"Full database backup every night at 2 AM"},"id":"DIKu9mVwUAmSQNeEoQ9ondTaLfimBIlsMOX1fSwwt9i3PuRc3-_rPKZEI1gZav_0zCaGtxKzcfog9N9gjHD_qA","name":{"type":"String","value":"Nightly Backup"},"owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}}}],"total":1}
+Tasks: {"count":1,"items":[{"cron":{"type":"String","value":"0 2 * * *"},"description":{"type":"String","value":"Full database backup every night at 2 AM"},"id":"DtpomDx3nfQcFb8-STn0v364KAUIcmRKGjbL6QAglakMTi2wgCK8FzcOn4a_leV6k9_Wa6ZNMr2Md806ooNMEA","name":{"type":"String","value":"Nightly Backup"},"owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}}}],"total":1}
 
 --- Getting task ---
 Task name: {"type":"String","value":"Nightly Backup"}
@@ -1364,10 +1378,10 @@ Due tasks: {"count":0,"items":[]}
 Tasks deleted
 
 --- Creating agent ---
-Created agent: AQlbKbzXwYxrUY82kEkDjUlqU020LrYVlHXpZN91y-ZTyKOjkuhtAeSqtZ8dRKjufIZsZtarkGESdG5tYdpGgQ — null
+Created agent: 6tw1f8xN0bFSu87iDGFxDY6ZslP1JcAylJ8mcZah3_lr--QiM8QXfw2YhxnvuaG0DIy7_0Aj_HeDl69YAhqd0w — null
 
 --- Listing agents ---
-Agents: {"count":1,"items":[{"deployment_id":{"type":"String","value":"deploy_kt_example"},"id":"AQlbKbzXwYxrUY82kEkDjUlqU020LrYVlHXpZN91y-ZTyKOjkuhtAeSqtZ8dRKjufIZsZtarkGESdG5tYdpGgQ","llm_model":{"type":"String","value":"gpt-6-luna"},"name":{"type":"String","value":"DataBot"},"owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"run_policy":{"type":"String","value":"{\"trigger\":{\"allow_write_operations\":false,\"write_tools\":[]},\"eval\":{\"allow_write_operations\":false,\"write_tools\":[]},\"customer\":{\"allow_write_operations\":false,\"write_tools\":[]}}"},"system_prompt":{"type":"String","value":"You are a data analysis assistant."}}],"total":1}
+Agents: {"count":1,"items":[{"deployment_id":{"type":"String","value":"deploy_kt_example"},"id":"6tw1f8xN0bFSu87iDGFxDY6ZslP1JcAylJ8mcZah3_lr--QiM8QXfw2YhxnvuaG0DIy7_0Aj_HeDl69YAhqd0w","llm_model":{"type":"String","value":"gpt-6-luna"},"name":{"type":"String","value":"DataBot"},"owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"run_policy":{"type":"String","value":"{\"trigger\":{\"allow_write_operations\":false,\"write_tools\":[]},\"eval\":{\"allow_write_operations\":false,\"write_tools\":[]},\"customer\":{\"allow_write_operations\":false,\"write_tools\":[]}}"},"system_prompt":{"type":"String","value":"You are a data analysis assistant."}}],"total":1}
 
 --- Getting agent by ID ---
 Agent: {"type":"String","value":"DataBot"}
@@ -1380,7 +1394,7 @@ Updated agent system_prompt
 
 --- Agents by deployment ---
 Agents for deployment: {"count":0,"items":[]}
-WARNING: agents-by-deployment omitted created agent AQlbKbzXwYxrUY82kEkDjUlqU020LrYVlHXpZN91y-ZTyKOjkuhtAeSqtZ8dRKjufIZsZtarkGESdG5tYdpGgQ; TODO: check/fix the server-side deployment lookup
+WARNING: agents-by-deployment omitted created agent 6tw1f8xN0bFSu87iDGFxDY6ZslP1JcAylJ8mcZah3_lr--QiM8QXfw2YhxnvuaG0DIy7_0Aj_HeDl69YAhqd0w; TODO: check/fix the server-side deployment lookup
 
 --- Deleting agent ---
 Agent deleted
@@ -1392,9 +1406,9 @@ Goals deleted
 
 BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientGoalTemplates.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1409,10 +1423,10 @@ SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 --- Creating goal template ---
-Created template: Data Migration (id: zQpT6St5gQDMuo09VydFHFYe1XXoSncm714V4LQnE9g47XirSqFkOJM-o41i7jvYdSr22eAfvIBvMKp3fssimg)
+Created template: Data Migration (id: 3OorVs9r2LQ8fPjZ8d1C5y92kH6TiWH8IM6GPMBElYQOstE4eIz8HAq5jIK6YPf7J9zZhw9OJgR0U44hscGBEA)
 
 --- Listing templates ---
-Templates: {"count":1,"items":[{"description":{"type":"String","value":"Template for migrating data between schemas"},"id":"zQpT6St5gQDMuo09VydFHFYe1XXoSncm714V4LQnE9g47XirSqFkOJM-o41i7jvYdSr22eAfvIBvMKp3fssimg","owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"steps":{"type":"Array","value":[{"description":"Analyze source schema"},{"description":"Create target schema"},{"description":"Migrate records"},{"description":"Validate results"}]},"title":{"type":"String","value":"Data Migration"}}],"total":1}
+Templates: {"count":1,"items":[{"description":{"type":"String","value":"Template for migrating data between schemas"},"id":"3OorVs9r2LQ8fPjZ8d1C5y92kH6TiWH8IM6GPMBElYQOstE4eIz8HAq5jIK6YPf7J9zZhw9OJgR0U44hscGBEA","owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"steps":{"type":"Array","value":[{"description":"Analyze source schema"},{"description":"Create target schema"},{"description":"Migrate records"},{"description":"Validate results"}]},"title":{"type":"String","value":"Data Migration"}}],"total":1}
 
 --- Getting template ---
 Fetched: {"type":"String","value":"Data Migration"}
@@ -1427,9 +1441,9 @@ Template deleted successfully
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientJoins.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1462,8 +1476,8 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === Example 4: Join orders with user data ===
 ✓ Found 2 completed orders
-  - Laptop ($1200) by Alice Johnson
   - Mouse ($25) by Alice Johnson
+  - Laptop ($1200) by Alice Johnson
 
 === Example 5: Complex join with multiple conditions ===
 ✓ Found 2 users with example.com emails
@@ -1475,11 +1489,11 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✓ Join operations example completed successfully
 
-BUILD SUCCESSFUL in 9s
+BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientJwtAuthFlow.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1506,9 +1520,9 @@ Call them like:
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientKvLinks.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1531,13 +1545,13 @@ Linked order_002: null
 Linked inv_100: null
 
 --- Getting links ---
-Links for user:alice: [{"collection":"orders","document_id":"order_002","field_path":null,"created_at":"2026-11-08T17:01:55.642442Z","last_accessed":"2026-11-08T17:01:55.649619Z","metadata":{}},{"collection":"invoices","document_id":"inv_100","field_path":null,"created_at":"2026-11-08T17:01:55.645781Z","last_accessed":"2026-11-08T17:01:55.649619Z","metadata":{}},{"collection":"orders","document_id":"order_001","field_path":null,"created_at":"2026-11-08T17:01:55.639137Z","last_accessed":"2026-11-08T17:01:55.649619Z","metadata":{}}]
+Links for user:alice: [{"collection":"orders","document_id":"order_001","field_path":null,"created_at":"2026-11-29T04:19:49.924281Z","last_accessed":"2026-11-29T04:19:49.936698Z","metadata":{}},{"collection":"orders","document_id":"order_002","field_path":null,"created_at":"2026-11-29T04:19:49.927288Z","last_accessed":"2026-11-29T04:19:49.936698Z","metadata":{}},{"collection":"invoices","document_id":"inv_100","field_path":null,"created_at":"2026-11-29T04:19:49.933085Z","last_accessed":"2026-11-29T04:19:49.936698Z","metadata":{}}]
 
 --- Unlinking document ---
 Unlinked order_002: null
 
 --- Verifying remaining links ---
-Remaining links: [{"collection":"orders","document_id":"order_001","field_path":null,"created_at":"2026-11-08T17:01:55.639137Z","last_accessed":"2026-11-08T17:01:55.657315Z","metadata":{}},{"collection":"invoices","document_id":"inv_100","field_path":null,"created_at":"2026-11-08T17:01:55.645781Z","last_accessed":"2026-11-08T17:01:55.657315Z","metadata":{}}]
+Remaining links: [{"collection":"orders","document_id":"order_001","field_path":null,"created_at":"2026-11-29T04:19:49.924281Z","last_accessed":"2026-11-29T04:19:49.943118Z","metadata":{}},{"collection":"invoices","document_id":"inv_100","field_path":null,"created_at":"2026-11-29T04:19:49.933085Z","last_accessed":"2026-11-29T04:19:49.943118Z","metadata":{}}]
 
 --- Cleanup ---
 Unlinked remaining documents
@@ -1547,9 +1561,9 @@ Deleted key: user:alice
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientKvOperations.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1567,26 +1581,26 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Set key: user:123
 
 === KV Get ===
-✓ Retrieved value: {"type":"Object","value":{"role":"admin","email":"alice@example.com","name":"Alice"}}
+✓ Retrieved value: {"value":{"email":"alice@example.com","role":"admin","name":"Alice"},"type":"Object"}
 
 === KV Set with TTL ===
 ✓ Set key with 10s TTL: session:abc123
 
 === Verify TTL Key ===
-✓ Session value: {"value":{"created_at":1794157324753,"user_id":"123"},"type":"Object"}
+✓ Session value: {"type":"Object","value":{"user_id":"123","created_at":1795925998982}}
   (Will expire in 10 seconds)
 
 === KV Batch Set ===
 ✓ Batch set 3 keys
-  kv_ops_kt_1794157324633:config:db: success
-  kv_ops_kt_1794157324633:config:cache: success
-  kv_ops_kt_1794157324633:config:api: success
+  kv_ops_kt_1795925998876:config:db: success
+  kv_ops_kt_1795925998876:config:cache: success
+  kv_ops_kt_1795925998876:config:api: success
 
 === KV Batch Get ===
 ✓ Batch retrieved 3 values
-  kv_ops_kt_1794157324633:config:db: {"port":5432,"host":"localhost"}
-  kv_ops_kt_1794157324633:config:cache: {"ttl":3600,"enabled":true}
-  kv_ops_kt_1794157324633:config:api: {"timeout":30,"retries":3}
+  kv_ops_kt_1795925998876:config:db: {"port":5432,"host":"localhost"}
+  kv_ops_kt_1795925998876:config:cache: {"enabled":true,"ttl":"2026-11-29T05:19:58.993656Z"}
+  kv_ops_kt_1795925998876:config:api: {"timeout":30,"retries":3}
 
 === KV Exists ===
 ✓ Key exists: true
@@ -1605,17 +1619,17 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === KV Batch Delete ===
 ✓ Batch deleted 3 keys
-  kv_ops_kt_1794157324633:config:db: deleted
-  kv_ops_kt_1794157324633:config:cache: deleted
-  kv_ops_kt_1794157324633:config:api: deleted
+  kv_ops_kt_1795925998876:config:db: deleted
+  kv_ops_kt_1795925998876:config:cache: deleted
+  kv_ops_kt_1795925998876:config:api: deleted
 
 === Example Complete ===
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientKvPrecision.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1666,9 +1680,9 @@ preserving exact precision across all operations.
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientPathRoutedFunction.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1697,9 +1711,9 @@ Try them with curl:
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientProjection.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1740,9 +1754,9 @@ All projection examples completed successfully!
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientQueryBuilder.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1768,7 +1782,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === Query 3: Sort by score (descending) ===
 ✓ Top 3 scores:
   - Score: ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=95)})
-  - Score: ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=92)})
+  - Score: ObjectValue(value={value=IntegerValue(value=92), type=StringValue(value=Integer)})
   - Score: ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=88)})
 
 === Query 4: Complex (score > 80 AND age >= 25) ===
@@ -1780,7 +1794,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === Query 6: Pagination (skip 2, limit 2) ===
 ✓ Page 2 (2 records):
   - ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Charlie)})
-  - ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Diana)})
+  - ObjectValue(value={value=StringValue(value=Diana), type=StringValue(value=String)})
 
 === Query 7: Contains (name contains 'a') ===
 ✓ Found 2 names containing 'a'
@@ -1792,9 +1806,9 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientRawCompletionStream.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1809,7 +1823,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Raw Completion Stream (SSE) Example ===
 
 --- Basic SSE Raw Completion ---
-Response: It depends on the color model: **red, yellow, and blue** are the traditional primary colors for painting; **red, green, and blue** are primary colors of light.
+Response: It depends on the color system: **red, yellow, and blue** are the traditional paint primaries; **red, green, and blue** are the primaries of light.
 
 --- Structured Output via SSE ---
 JSON response: [
@@ -1823,11 +1837,11 @@ Blocking response: Hello!
 
 === Done ===
 
-BUILD SUCCESSFUL in 12s
+BUILD SUCCESSFUL in 11s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientSchedules.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1842,10 +1856,13 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Kotlin Client - Schedules Example ===
 
 --- Creating schedule ---
-Created schedule: c8c21314-1ddf-4cc5-bdd9-ad30441d12a9 — "Hourly Health Check"
+Created schedule: 9e5a6509-e79b-4980-8477-391dbdeb1924 — "Hourly Health Check"
 
 --- Listing schedules ---
-Schedules: {"count":1,"schedules":[{"created_at":"2026-11-08T17:03:03.468699Z","created_by":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"},"cron_expression":"0 0 * * * *","description":"Ping all services every hour","enabled":true,"function_label":"schedule_noop_kotlin_60271_1794157383328","id":"c8c21314-1ddf-4cc5-bdd9-ad30441d12a9","last_execution":null,"name":"Hourly Health Check","next_execution":"2026-11-08T18:00:00Z","parameters":{},"stats":{"avg_execution_time_ms":0.0,"failed_executions":0,"last_error":null,"successful_executions":0,"total_executions":0},"timezone":"UTC","updated_at":"2026-11-08T17:03:03.468699Z"}]}
+Schedules: {"count":1,"schedules":[{"created_at":"2026-11-29T04:20:57.186914Z","created_by":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"},"cron_expression":"0 0 * * * *","description":"Ping all services every hour","enabled":true,"function_label":"schedule_noop_kotlin_62444_1795926057065","id":"9e5a6509-e79b-4980-8477-391dbdeb1924","last_execution":null,"name":"Hourly Health Check","next_execution":"2026-11-29T05:00:00Z","parameters":{},"stats":{"avg_execution_time_ms":0.0,"failed_executions":0,"last_error":null,"successful_executions":0,"total_executions":0},"timezone":"UTC","updated_at":"2026-11-29T04:20:57.186914Z"}]}
+
+--- Schedule stats ---
+Active schedules: 0
 
 --- Getting schedule ---
 Fetched: "Hourly Health Check" (cron: "0 0 * * * *")
@@ -1854,7 +1871,7 @@ Fetched: "Hourly Health Check" (cron: "0 0 * * * *")
 Updated cron: "0 */30 * * * *"
 
 --- Triggering schedule ---
-Trigger response: {"schedule_id":"c8c21314-1ddf-4cc5-bdd9-ad30441d12a9","status":"triggered"}
+Trigger response: {"schedule_id":"9e5a6509-e79b-4980-8477-391dbdeb1924","status":"triggered"}
 
 --- Pausing schedule ---
 Enabled after pause: false
@@ -1867,11 +1884,11 @@ Schedule deleted successfully
 
 === Example Complete ===
 
-BUILD SUCCESSFUL in 8s
+BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientSchemaManagement.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1889,16 +1906,20 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Created collection 'kotlin_schema_example' with schema
 
 === Inserting Valid Documents ===
-✓ Inserted user 1: StringValue(value=LtctnnpPAEtuu_0vqYx3zDgUiiwH3AyRpKt9oauKhWz18jKILT_8vuUX-u7xzoY1bObgMEYN7xfWcscRucGNww)
-✓ Inserted user 2: StringValue(value=rzktGNbBcxuS1q2ch47ZSGrN8gYvAR5ag7Lcr0iyVlwOQ5n1bfWU3O0HheT6q-_dPLnpZNSDo0VzyVUmLyg5Dw)
+✓ Inserted user 1: StringValue(value=RE9dCVZ76-HEZl02ztqzaSXXNvUdbS-6lJNW7EbkqXP2_o-VuyXQtJlxrLzHXcIOdywDifsDlwyrO_O0PPHlZQ)
+✓ Inserted user 2: StringValue(value=V77PpPrLrophZ-iv591wtSbxzw_09awScJmtldwuCCHRBQB4pfiHgVh4vEQN7T2fQtEz_7tkAEZWqOdF8TE6nQ)
 
 === Getting Schema ===
 ✓ Schema for kotlin_schema_example:
-  Fields: {"title":{"field_type":"String","default":null,"unique":false,"required":true,"enums":[],"max":null,"min":null,"regex":null},"status":{"field_type":"String","default":null,"unique":false,"required":false,"enums":[],"max":null,"min":null,"regex":null},"age":{"field_type":"Integer","default":null,"unique":false,"required":false,"enums":[],"max":null,"min":null,"regex":null},"email":{"field_type":"String","default":null,"unique":false,"required":true,"enums":[],"max":null,"min":null,"regex":null}}
+  Fields: {"age":{"field_type":"Integer","default":null,"unique":false,"required":false,"enums":[],"max":null,"min":null,"regex":null},"status":{"field_type":"String","default":null,"unique":false,"required":false,"enums":[],"max":null,"min":null,"regex":null},"title":{"field_type":"String","default":null,"unique":false,"required":true,"enums":[],"max":null,"min":null,"regex":null},"email":{"field_type":"String","default":null,"unique":false,"required":true,"enums":[],"max":null,"min":null,"regex":null}}
 
 === Listing Collections ===
 ✓ Total collections: 27
-  Sample: [schema_products_client_go, schema_documents_client_ts, chat_raw_completions__ek0_testing, chat_agent_configs__ek0_testing, schedules__ek0_testing]
+  Sample: [schema_products_client_go, schema_employees_client_ts, schedules__ek0_testing, schema_products_client_ts, functions__ek0_testing]
+
+=== Updating Constraints on an Existing Field ===
+✓ status: required = true, enums = ["active","pending"]
+✓ status after clearing: enums = []
 
 === Cleanup ===
 ✓ Deleted collection: kotlin_schema_example
@@ -1907,9 +1928,9 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientSearch.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1922,18 +1943,18 @@ SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 Text results: 2; execution time: 0 ms
+{"type":"String","value":"Rust Programming Question"}: score=0.9162907318741551, matched=[title]
 {"type":"String","value":"Rust Programming Answer"}: score=0.9162907318741551, matched=[title]
-{"value":"Rust Programming Question","type":"String"}: score=0.9162907318741551, matched=[title]
 Paired vector search: document=Rust Programming Answer, query=Rust Programming Question
 Filtered vector results: 2
 Custom-weight hybrid results: 3
-Raw search: {"results":[{"record":{"title":{"value":"Rust Programming Answer","type":"String"},"category":{"value":"programming","type":"String"},"id":"2nBYXpy2rnuWvikYB4mXWj24za_o5umKiN5MAsjbTffBT2ONUnZKbggRTPAuzLntveS-rgd6IZDPq63PULbmQQ","document_embedding":{"value":[1.0,0.0,0.0],"type":"Vector"},"query_embedding":{"type":"Vector","value":[0.0,1.0,0.0]}},"score":1.0,"matched_fields":[]},{"record":{"query_embedding":{"value":[1.0,0.0,0.0],"type":"Vector"},"id":"u5duQ6KLjuArTYUmwPyBoy6lgYNwoWFU6HevjY8K5s3_T4kXJiuWUnxaaSMhi5wRPm6d07qhe5exUyyMdzgKOg","category":{"type":"String","value":"programming"},"document_embedding":{"type":"Vector","value":[0.0,1.0,0.0]},"title":{"value":"Rust Programming Question","type":"String"}},"score":1.0,"matched_fields":[]}],"total":2,"execution_time_ms":0}
+Raw search: {"results":[{"record":{"category":{"type":"String","value":"programming"},"query_embedding":{"value":[1.0,0.0,0.0],"type":"Vector"},"document_embedding":{"value":[0.0,1.0,0.0],"type":"Vector"},"id":"8sdNgH0GmUwfKi2_y4Xqap9wKtdHNX9_BibwbD3Tn0eY3bQgXwjhmrzLKrOfcZFqSQRTcy8KkCXdyn5zLIiDgA","title":{"value":"Rust Programming Question","type":"String"}},"score":1.0,"matched_fields":[]},{"record":{"query_embedding":{"type":"Vector","value":[0.0,1.0,0.0]},"document_embedding":{"type":"Vector","value":[1.0,0.0,0.0]},"category":{"value":"programming","type":"String"},"title":{"value":"Rust Programming Answer","type":"String"},"id":"zT5h89Ot56KKLxzkjjg7NlT40VNartnmyqkEnWIddAL0ewxvFodQl-iWRJhB96LKUe-vfhe2_ik5FRX0o-45sw"},"score":1.0,"matched_fields":[]}],"total":2,"execution_time_ms":0}
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientSimpleCrud.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -1948,11 +1969,11 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Kotlin Client - Simple CRUD Example ===
 
 === Create ===
-✓ Inserted user: EkoRecord(fields={id=StringValue(value=hUkr-xAuZ7DaypuPZSSlZA_xNcwf3jXjQc1EqcZ98rQUD2i80vkhixqplD9yq34HPfyiHR6d9B4iGDSC0i3uXw)})
-  User ID: hUkr-xAuZ7DaypuPZSSlZA_xNcwf3jXjQc1EqcZ98rQUD2i80vkhixqplD9yq34HPfyiHR6d9B4iGDSC0i3uXw
+✓ Inserted user: EkoRecord(fields={id=StringValue(value=Y3CqzMNveMcAhUqQ6ZxkG3f0hRBQCJKmUPtfTVqhK28l0zxWp5ncAwUeqvs06hN-MiP0I4oiRYS2LioDvnRlyg)})
+  User ID: Y3CqzMNveMcAhUqQ6ZxkG3f0hRBQCJKmUPtfTVqhK28l0zxWp5ncAwUeqvs06hN-MiP0I4oiRYS2LioDvnRlyg
 
 === Read ===
-✓ Found user by ID: EkoRecord(fields={email=ObjectValue(value={value=StringValue(value=alice@example.com), type=StringValue(value=String)}), created_at=ObjectValue(value={value=StringValue(value=Sun Nov 08 12:03:30 EST 2026), type=StringValue(value=String)}), age=ObjectValue(value={value=IntegerValue(value=28), type=StringValue(value=Integer)}), metadata=ObjectValue(value={type=StringValue(value=Object), value=ObjectValue(value={key=StringValue(value=value), nested=ObjectValue(value={deep=BooleanValue(value=true)})})}), data=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[IntegerValue(value=104), IntegerValue(value=101), IntegerValue(value=108), IntegerValue(value=108), IntegerValue(value=111), IntegerValue(value=32), IntegerValue(value=119), IntegerValue(value=111), IntegerValue(value=114), IntegerValue(value=108), IntegerValue(value=100)])}), user_id=ObjectValue(value={value=StringValue(value=550e8400-e29b-41d4-a716-446655440000), type=StringValue(value=String)}), active=ObjectValue(value={type=StringValue(value=Boolean), value=BooleanValue(value=true)}), categories=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=electronics), StringValue(value=computers)])}), id=StringValue(value=hUkr-xAuZ7DaypuPZSSlZA_xNcwf3jXjQc1EqcZ98rQUD2i80vkhixqplD9yq34HPfyiHR6d9B4iGDSC0i3uXw), embedding=VectorValue(value=[0.1, 0.2, 0.3, 0.4, 0.5]), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=tag1), StringValue(value=tag2), StringValue(value=tag3)])}), price=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=99.99)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Alice Johnson)})})
+✓ Found user by ID: EkoRecord(fields={created_at=ObjectValue(value={value=StringValue(value=Sat Nov 28 23:21:25 EST 2026), type=StringValue(value=String)}), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)}), email=ObjectValue(value={value=StringValue(value=alice@example.com), type=StringValue(value=String)}), age=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=28)}), user_id=ObjectValue(value={value=StringValue(value=550e8400-e29b-41d4-a716-446655440000), type=StringValue(value=String)}), name=ObjectValue(value={value=StringValue(value=Alice Johnson), type=StringValue(value=String)}), price=ObjectValue(value={value=FloatValue(value=99.99), type=StringValue(value=Float)}), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=tag1), StringValue(value=tag2), StringValue(value=tag3)])}), metadata=ObjectValue(value={type=StringValue(value=Object), value=ObjectValue(value={nested=ObjectValue(value={deep=BooleanValue(value=true)}), key=StringValue(value=value)})}), embedding=VectorValue(value=[0.1, 0.2, 0.3, 0.4, 0.5]), categories=ObjectValue(value={value=ArrayValue(value=[StringValue(value=electronics), StringValue(value=computers)]), type=StringValue(value=Array)}), data=ObjectValue(value={value=ArrayValue(value=[IntegerValue(value=104), IntegerValue(value=101), IntegerValue(value=108), IntegerValue(value=108), IntegerValue(value=111), IntegerValue(value=32), IntegerValue(value=119), IntegerValue(value=111), IntegerValue(value=114), IntegerValue(value=108), IntegerValue(value=100)]), type=StringValue(value=Array)}), id=StringValue(value=Y3CqzMNveMcAhUqQ6ZxkG3f0hRBQCJKmUPtfTVqhK28l0zxWp5ncAwUeqvs06hN-MiP0I4oiRYS2LioDvnRlyg)})
 
 === Extract Field Values (All Types) ===
 Extracted values:
@@ -1961,24 +1982,24 @@ Extracted values:
   age (Integer): 28
   active (Boolean): true
   price (Decimal): 99.99
-  created_at (DateTime): Sun Nov 08 12:03:30 EST 2026
+  created_at (DateTime): Sat Nov 28 23:21:25 EST 2026
   user_id (UUID): 550e8400-e29b-41d4-a716-446655440000
   tags (Array): [tag1, tag2, tag3]
-  metadata (Object): {key=value, nested={deep=true}}
+  metadata (Object): {nested={deep=true}, key=value}
   embedding (Vector): [0.1, 0.2, 0.3, 0.4, 0.5]
   categories (Set): [electronics, computers]
   data (Bytes): 11 bytes
-Record fields: email, created_at, age, metadata, data, user_id, active, categories, id, embedding, tags, price, name
+Record fields: created_at, active, email, age, user_id, name, price, tags, metadata, embedding, categories, data, id
 
 === Update ===
-✓ Updated user: EkoRecord(fields={city=ObjectValue(value={value=StringValue(value=San Francisco), type=StringValue(value=String)}), embedding=VectorValue(value=[0.1, 0.2, 0.3, 0.4, 0.5]), email=ObjectValue(value={value=StringValue(value=alice@example.com), type=StringValue(value=String)}), metadata=ObjectValue(value={value=ObjectValue(value={key=StringValue(value=value), nested=ObjectValue(value={deep=BooleanValue(value=true)})}), type=StringValue(value=Object)}), id=StringValue(value=hUkr-xAuZ7DaypuPZSSlZA_xNcwf3jXjQc1EqcZ98rQUD2i80vkhixqplD9yq34HPfyiHR6d9B4iGDSC0i3uXw), created_at=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Sun Nov 08 12:03:30 EST 2026)}), user_id=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=550e8400-e29b-41d4-a716-446655440000)}), name=ObjectValue(value={value=StringValue(value=Alice Johnson), type=StringValue(value=String)}), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)}), data=ObjectValue(value={value=ArrayValue(value=[IntegerValue(value=104), IntegerValue(value=101), IntegerValue(value=108), IntegerValue(value=108), IntegerValue(value=111), IntegerValue(value=32), IntegerValue(value=119), IntegerValue(value=111), IntegerValue(value=114), IntegerValue(value=108), IntegerValue(value=100)]), type=StringValue(value=Array)}), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=tag1), StringValue(value=tag2), StringValue(value=tag3)])}), categories=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=electronics), StringValue(value=computers)])}), price=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=99.99)}), age=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=29)})})
+✓ Updated user: EkoRecord(fields={id=StringValue(value=Y3CqzMNveMcAhUqQ6ZxkG3f0hRBQCJKmUPtfTVqhK28l0zxWp5ncAwUeqvs06hN-MiP0I4oiRYS2LioDvnRlyg), created_at=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Sat Nov 28 23:21:25 EST 2026)}), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=tag1), StringValue(value=tag2), StringValue(value=tag3)])}), city=ObjectValue(value={value=StringValue(value=San Francisco), type=StringValue(value=String)}), data=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[IntegerValue(value=104), IntegerValue(value=101), IntegerValue(value=108), IntegerValue(value=108), IntegerValue(value=111), IntegerValue(value=32), IntegerValue(value=119), IntegerValue(value=111), IntegerValue(value=114), IntegerValue(value=108), IntegerValue(value=100)])}), email=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=alice@example.com)}), user_id=ObjectValue(value={value=StringValue(value=550e8400-e29b-41d4-a716-446655440000), type=StringValue(value=String)}), embedding=VectorValue(value=[0.1, 0.2, 0.3, 0.4, 0.5]), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)}), categories=ObjectValue(value={value=ArrayValue(value=[StringValue(value=electronics), StringValue(value=computers)]), type=StringValue(value=Array)}), metadata=ObjectValue(value={value=ObjectValue(value={nested=ObjectValue(value={deep=BooleanValue(value=true)}), key=StringValue(value=value)}), type=StringValue(value=Object)}), price=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=99.99)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Alice Johnson)}), age=ObjectValue(value={value=IntegerValue(value=29), type=StringValue(value=Integer)})})
 
 === Query ===
 ✓ Found 1 users matching query
-  - EkoRecord(fields={email=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=alice@example.com)}), age=ObjectValue(value={value=IntegerValue(value=29), type=StringValue(value=Integer)}), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=tag1), StringValue(value=tag2), StringValue(value=tag3)])}), user_id=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=550e8400-e29b-41d4-a716-446655440000)}), metadata=ObjectValue(value={type=StringValue(value=Object), value=ObjectValue(value={key=StringValue(value=value), nested=ObjectValue(value={deep=BooleanValue(value=true)})})}), embedding=VectorValue(value=[0.1, 0.2, 0.3, 0.4, 0.5]), city=ObjectValue(value={value=StringValue(value=San Francisco), type=StringValue(value=String)}), price=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=99.99)}), id=StringValue(value=hUkr-xAuZ7DaypuPZSSlZA_xNcwf3jXjQc1EqcZ98rQUD2i80vkhixqplD9yq34HPfyiHR6d9B4iGDSC0i3uXw), data=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[IntegerValue(value=104), IntegerValue(value=101), IntegerValue(value=108), IntegerValue(value=108), IntegerValue(value=111), IntegerValue(value=32), IntegerValue(value=119), IntegerValue(value=111), IntegerValue(value=114), IntegerValue(value=108), IntegerValue(value=100)])}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Alice Johnson)}), created_at=ObjectValue(value={value=StringValue(value=Sun Nov 08 12:03:30 EST 2026), type=StringValue(value=String)}), active=ObjectValue(value={type=StringValue(value=Boolean), value=BooleanValue(value=true)}), categories=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=electronics), StringValue(value=computers)])})})
+  - EkoRecord(fields={tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=tag1), StringValue(value=tag2), StringValue(value=tag3)])}), email=ObjectValue(value={value=StringValue(value=alice@example.com), type=StringValue(value=String)}), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)}), data=ObjectValue(value={value=ArrayValue(value=[IntegerValue(value=104), IntegerValue(value=101), IntegerValue(value=108), IntegerValue(value=108), IntegerValue(value=111), IntegerValue(value=32), IntegerValue(value=119), IntegerValue(value=111), IntegerValue(value=114), IntegerValue(value=108), IntegerValue(value=100)]), type=StringValue(value=Array)}), embedding=VectorValue(value=[0.1, 0.2, 0.3, 0.4, 0.5]), categories=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=electronics), StringValue(value=computers)])}), id=StringValue(value=Y3CqzMNveMcAhUqQ6ZxkG3f0hRBQCJKmUPtfTVqhK28l0zxWp5ncAwUeqvs06hN-MiP0I4oiRYS2LioDvnRlyg), age=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=29)}), metadata=ObjectValue(value={value=ObjectValue(value={nested=ObjectValue(value={deep=BooleanValue(value=true)}), key=StringValue(value=value)}), type=StringValue(value=Object)}), created_at=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Sat Nov 28 23:21:25 EST 2026)}), price=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=99.99)}), city=ObjectValue(value={value=StringValue(value=San Francisco), type=StringValue(value=String)}), name=ObjectValue(value={value=StringValue(value=Alice Johnson), type=StringValue(value=String)}), user_id=ObjectValue(value={value=StringValue(value=550e8400-e29b-41d4-a716-446655440000), type=StringValue(value=String)})})
 
 === Delete ===
-✓ Deleted user with ID: hUkr-xAuZ7DaypuPZSSlZA_xNcwf3jXjQc1EqcZ98rQUD2i80vkhixqplD9yq34HPfyiHR6d9B4iGDSC0i3uXw
+✓ Deleted user with ID: Y3CqzMNveMcAhUqQ6ZxkG3f0hRBQCJKmUPtfTVqhK28l0zxWp5ncAwUeqvs06hN-MiP0I4oiRYS2LioDvnRlyg
 
 ✓ Confirmed user was deleted
 
@@ -1989,9 +2010,9 @@ Record fields: email, created_at, age, metadata, data, user_id, active, categori
 
 BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientSimpleWebsocket.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -2016,7 +2037,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === Find All via WebSocket ===
 ✓ WebSocket findAll result:
-  {"data":[{"status":{"type":"String","value":"active"},"id":"MCZ7l8_tWML4NAJ_4sTojHq7flsx1DxkaPvmCF2hQWbnbiWHVMm8-51wg2Ah0HPb-EqrdethI8qk1h6Ww2Sazg","name":{"value":"Test User","type":"String"}}]}
+  {"data":[{"name":{"type":"String","value":"Test User"},"id":"xnGEGPZs7EEyayEuFqWYnqSfRt_ZpXZxu_06xjzmxwnylGWGHO307Lrf3OnGILH1TdvamiD9QuzuSSD9PoyaPw","status":{"type":"String","value":"active"}}]}
 
 === Close WebSocket ===
 ✓ WebSocket closed
@@ -2026,11 +2047,11 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === Example Complete ===
 
-BUILD SUCCESSFUL in 8s
+BUILD SUCCESSFUL in 7s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientSwrNative.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -2059,21 +2080,21 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 Example 1: Basic Native SWR
 ────────────────────────────────────────────────────────────────────────────────
 Single function replaces KvGet → If → HttpRequest → KvSet pipeline
-✓ Created native SWR function: github_user_native_kt (SbgUie6NRexixy_XWF_PyR1JRPdv45Bo392qZBZX_99vEtpm3UYCquAb2GYuqtmxhgkwuC3FvO_XJhS8aH7c1Q)
+✓ Created native SWR function: github_user_native_kt (65Xkv67nn6pmqgE9u_LmTd7BrerOVcaybj8oOIIr3n6Ln0fvEmyB5QtpyasxRhRdqLYi0XMjTY07OCrCD5Cwfg)
 
 First call (cache miss - will fetch from GitHub API):
-  Response time: 170ms
+  Response time: 141ms
   Records returned: 1
 
 Second call (cache hit - instant from KV store):
-  Response time: 2ms
-  Speedup: 85.0x faster 🚀
+  Response time: 4ms
+  Speedup: 35.3x faster 🚀
 
 
 Example 2: SWR with Built-in Audit Trail
 ────────────────────────────────────────────────────────────────────────────────
 Optional collection parameter for automatic request logging
-✓ Created SWR function with audit trail: product_swr_audit_kt (5z4sdfTA8yhIuO-JVsw0cYk0ssJDvZbpxvIFX8YjgyCfnhUOKnJ9jW2Ibq4b2vzB1SbwvEkgcIUT6NZnQ0fnwQ)
+✓ Created SWR function with audit trail: product_swr_audit_kt (FsbEvvpowaB8n1zqy8j6dRJUZOCu7DXtMgcs3F1XH3JjLCpn-gFsKQFdaMKvqQD2h4JocCj2FpOfOVLFGJX3CA)
 
 Fetching product (will create audit trail entry):
   ✓ Product fetched and cached
@@ -2084,7 +2105,7 @@ Fetching product (will create audit trail entry):
 Example 3: SWR in Multi-Function Pipeline
 ────────────────────────────────────────────────────────────────────────────────
 Fetch external data → Process → Store in collection
-✓ Created enrichment pipeline: user_enrichment_pipeline_kt (FuhK9Y3nUXGaYu4cLUwRSrGg2Jlz6vZEbam9c1wfKl1vCjaXI1MtFLaHRJSaXYnYIVyQ5S4zW7Uhy_BWgijfyg)
+✓ Created enrichment pipeline: user_enrichment_pipeline_kt (IdLONwUyu5EkGcAFIGMUsYEocUKPP3B9nZrhTHfwgY44tG2x3bjVIiwU0hzQLlnXLL57oUW7husgBBYkCssDjA)
 
 Running pipeline:
   ✓ Data fetched from API (cached 30m)
@@ -2095,7 +2116,7 @@ Running pipeline:
 Example 4: Dynamic TTL Configuration
 ────────────────────────────────────────────────────────────────────────────────
 TTL as parameter - supports duration strings, integers, ISO timestamps
-✓ Created dynamic TTL function: flexible_cache_kt (d5-nEygKh9jrJDVkzShh6CcIreWu7qfv9SpJTeCgGuEcr0KrlWLhb2S5GsJGR1e66qn5jxznoki8qca82cdxFQ)
+✓ Created dynamic TTL function: flexible_cache_kt (GD36QTZRxB8v0ymNT9Nz5mhgCDwAhFAi58qmwXQjlrPokipaXP0XviTh5km5oMpzvyteKnJoLLR2Dtvk4MYE_w)
   ✓ Cached with TTL: 5m (5 minutes)
   ✓ Cached with TTL: 1h (1 hour)
   ✓ Cached with TTL: 30s (30 seconds)
@@ -2119,11 +2140,11 @@ Result:         60% fewer functions, cleaner code, same behavior 🎯
 
 ✅ All examples completed!
 
-BUILD SUCCESSFUL in 10s
+BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientSwrPattern.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -2141,14 +2162,14 @@ Step 1: Setting up cache collection...
 ✓ Cache entry created
 
 Step 2: Create SWR cache lookup function
-✓ Created SWR function: swr_cache_lookup_kt_1794157439364 (ZbgzEr9YR5SyuKF39AQh6xexKBEYQDyWr24I-fp5AYdWD9BmmH6hYeoy48fg1QzxzESIp-6r9J-fgci6jWpB5w)
+✓ Created SWR function: swr_cache_lookup_kt_1795926113171 (lxIwLTvcZNOfXMjTDyUxZ-yz-jG3h6hz23Jj0S15lM4AMI50ils7eFHtarhjFMbRnvbNz_LYEWhNUoTLmFoXPw)
 
 Step 3: First call - Cache lookup
 Found 1 cached entries
 ✓ Cache lookup complete
 
 Step 4: Second call - Fast cache hit
-Response time: 4ms (served from cache)
+Response time: 3ms (served from cache)
 ✓ Lightning fast cache hit
 
 === SWR Pattern Summary ===
@@ -2161,9 +2182,9 @@ Response time: 4ms (served from cache)
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientTransactions.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -2178,11 +2199,11 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Client created
 
 === Setup: Creating Test Accounts ===
-Created Alice: $1000 - ID: z4jLEW2asFekde4_kImU4HRBk5hMvdET28WMNkasutLMleS4srtqPMdlHeEJdaMSvzv2MCg35k-Uc-7MjF0S4w
-Created Bob: $500 - ID: eGiIkU2bPY99QGSsiOLB9MCqgBsdmkXKmjBlIWn__1Nn6YpJ5R8PGm6PTabnGMAh-Koko6urVqWu3Nl0crmDSA
+Created Alice: $1000 - ID: xrolIeKoo9QjG268lxs28R4oIeujVCXdY3LruAcMODENqgrTRPCUqg2IiXrUb9JU54X9KN1Vm20UBEPuBrjgPA
+Created Bob: $500 - ID: g8KiTpUFLQ3ACwfJ1HtxAj82T8cJ8fYq8NH7Xys7lmhN1XiFuiWtWx1aHbKJOsF3GkLTJqVxSxRwnvsG2rMe9w
 
 === Example 1: Begin Transaction ===
-Transaction ID (server-default isolation): 715dd645-7551-4596-a171-349b04bd18d6
+Transaction ID (server-default isolation): 33b3bed9-b451-4e8d-8962-9552902b7bbe
 
 === Example 2: Operations within Transaction ===
 Updated Alice: $1000 → $800
@@ -2198,7 +2219,7 @@ Operations: 2
 ✓ Verified committed balances: Alice=$800, Bob=$700
 
 === Example 5: Rollback Demo ===
-New transaction: acac8e70-942e-4355-ba7f-c1dab967c5a2
+New transaction: 9feb1e10-e37a-40f8-a9f9-70388afcda26
 Updated Bob: $700 → $600 (in transaction)
 Status before rollback: Active
 ✓ Transaction rolled back
@@ -2212,9 +2233,9 @@ Status before rollback: Active
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientUserFunctions.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -2229,7 +2250,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Kotlin Client - User Functions Example ===
 
 === Create User Function ===
-Created user function with ID: YYJ55b1YGUSrBuQJulw5cK07_u-TfyQIGO9DhBUPNblWrAxHDJ3vcsryLIsS7kAlKoOsyGSfT86ihi5ODXMDbQ
+Created user function with ID: 6FwDsDZS2LD_KqdU3rFrKyD2yBIH0E2aUim9AsuW1lZFAqYxgpym3N2qAPtvrtAS4agbjlcjJGdlQhd2PaNkQQ
 
 === Get User Function ===
 Retrieved: "get_active_users_kt" - "Get Active Users (Kotlin)"
@@ -2237,11 +2258,11 @@ Description: "Fetches all users and filters by active status"
 
 === List All User Functions ===
 Found 10 user functions:
-  - "conc_demo_rl_fail_ts_72807_1794156869177": "Rate-limit (fail mode)"
-  - "client_functions_get_active_users_kt": "Get Active Users (Updated)"
-  - "get_active_users_client_ts": "Get Active Users (Updated)"
   - "get_active_users_client_js": "Get Active Users (Updated)"
-  - "conc_demo_rl_skip_ts_75979_1794156993426": "Rate-limit (skip mode)"
+  - "conc_demo_rl_fail_ts_39497_1795925554567": "Rate-limit (fail mode)"
+  - "get_active_users_kt": "Get Active Users (Kotlin)"
+  - "client_functions_get_active_users_kt": "Get Active Users (Updated)"
+  - "conc_demo_rl_fail_ts_50714_1795925672430": "Rate-limit (fail mode)"
 
 === List User Functions by Tag ===
 Found 1 user functions with 'kotlin' tag:
@@ -2257,9 +2278,9 @@ User function deleted successfully
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientWebsocketChatStream.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -2273,23 +2294,23 @@ SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === WebSocket Chat Streaming Example (Kotlin) ===
 
-Created chat session: cW0453pxn3gEc7btY7fpPOV7FEqPCy_8meXjhDupDbaipDrnmOuQ0dfjBFttyM8Cj2flmN3Z-GI2vbRobbh_Ew
+Created chat session: hA1MlS0Tb9THQBIGOfreDhuKFzh1y_oC4CS5Aka1mHlIE2NVbNAAeGLKAFC7mm0xwbPKZ85UwpzEayG4ocANPA
 
 Sending message: 'What is the capital of France?'
 {"__progress":"received"}{"__progress":"generating","model":"gpt-5.6-luna","provider":"openai"}The capital of France is **Paris**.
 
 --- Stream ended ---
-Message ID: tX58WCfN-GUx2mr5l3N6u5LCp74ypzqmNmMVHZEE2uPSjqPUgs9LGfvIKwskoAYB_30woorMUFYeYH_J1EkYwA
-Execution time: 858ms
+Message ID: auYd8qribtntap5Rre5fVhOKSWzy-43nvz4O5POYZYL2hAwAEMyeB87kKJn5iWHbQ5FyuI2qJGNCBkn_iOo__Q
+Execution time: 879ms
 Token usage: {"cached_input_tokens":0,"completion_tokens":13,"prompt_tokens":23,"thinking_tokens":0,"total_tokens":36}
 
 Full response: {"__progress":"received"}{"__progress":"generating","model":"gpt-5.6-luna","provider":"openai"}The capital of France is **Paris**....
 
 BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientWebsocketSubscribe.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -2309,24 +2330,24 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ WebSocket connected
 
 === Subscribing to 'ws_subscribe_example_kt' ===
-✓ Subscribed (subscription_id: sub_ef6d389199e14048bb8a731495f38b6b)
+✓ Subscribed (subscription_id: sub_f385d2f682a14fd3b1088318aeaff288)
 
 === Performing mutations to trigger notifications ===
 Inserting record 1...
-✓ Inserted: "PX16xd3ao_AjQ4mnibP9vwX674Oe4GeKlSpQtB6IEc-QVXJ-PtjDotBPWPMPK1PL1vP_kO4plB6X8JImO8NRCg"
+✓ Inserted: "khCbFhXGP6EHPzCYMr-ykO7q1_ARTSkrMl1hQKOuo2Ig7hPjhy4AFk-CBcSzLrNl2lgNDrZXbLc3DNCNbphB6w"
 
   📡 Notification received:
      Event:      "insert"
      Collection: "ws_subscribe_example_kt"
-     Record IDs: ["PX16xd3ao_AjQ4mnibP9vwX674Oe4GeKlSpQtB6IEc-QVXJ-PtjDotBPWPMPK1PL1vP_kO4plB6X8JImO8NRCg"]
-     Timestamp:  "2026-11-08T17:04:38.068446+00:00"
+     Record IDs: ["khCbFhXGP6EHPzCYMr-ykO7q1_ARTSkrMl1hQKOuo2Ig7hPjhy4AFk-CBcSzLrNl2lgNDrZXbLc3DNCNbphB6w"]
+     Timestamp:  "2026-11-29T04:22:32.122164+00:00"
 
 Inserting record 2...
-✓ Inserted: "puyuDdTy75INFvahV6DDbjm-QKhww9VVEPUcQ9WD7qvLJy3eIG0s0FYLhyeb60rQe9_lt_oIMP7VPJUs7ck_wQ"
+✓ Inserted: "XHizjteg6zyGWgtDoeSzethQRLT4HpNAbAX4agIr5JUXR6YD9gT2I4ttEsFBArYNZmJb4FLmS1fWkWX6XZAm7w"
 
   📡 Notification received:
      Event:      "insert"
-     Record IDs: ["puyuDdTy75INFvahV6DDbjm-QKhww9VVEPUcQ9WD7qvLJy3eIG0s0FYLhyeb60rQe9_lt_oIMP7VPJUs7ck_wQ"]
+     Record IDs: ["XHizjteg6zyGWgtDoeSzethQRLT4HpNAbAX4agIr5JUXR6YD9gT2I4ttEsFBArYNZmJb4FLmS1fWkWX6XZAm7w"]
 
 === Unsubscribing ===
 ✓ Unsubscribed: {"payload":{"data":{"collection":"ws_subscribe_example_kt","found":true,"unsubscribed":true}},"type":"Success"}
@@ -2336,9 +2357,9 @@ Inserting record 2...
 
 BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientWebsocketTtl.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -2353,12 +2374,12 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Kotlin Client - WebSocket TTL Example ===
 
 === Insert Test Data with TTL ===
-✓ Inserted document with TTL: StringValue(value=vRP4J3ku5yRR2miWjsvw04EgGg8eKGC-zzQfJQo6jpjL4wRcIxixb0eTM8iqdJ7n2v7ZE75K4nm_yqFaUYhUhA)
+✓ Inserted document with TTL: StringValue(value=RjniiIRoMT3XuC-xRh-TjvXXLMU3Pbt2nlhWV0XH24KCsduWWTGc0tSt-bveYfzHvnSU69l7zgWU1D2ykNBXzA)
 
 === Query via WebSocket ===
 ✓ WebSocket connected
 ✓ Retrieved data via WebSocket:
-  {"data":[{"id":"vRP4J3ku5yRR2miWjsvw04EgGg8eKGC-zzQfJQo6jpjL4wRcIxixb0eTM8iqdJ7n2v7ZE75K4nm_yqFaUYhUhA","created_at":{"type":"Integer","value":1794157486696},"value":{"type":"Integer","value":42},"name":{"type":"String","value":"WebSocket TTL Test"},"ttl":"2026-11-08T18:04:46.807885Z"}]}
+  {"data":[{"id":"RjniiIRoMT3XuC-xRh-TjvXXLMU3Pbt2nlhWV0XH24KCsduWWTGc0tSt-bveYfzHvnSU69l7zgWU1D2ykNBXzA","name":{"value":"WebSocket TTL Test","type":"String"},"created_at":{"value":1795926160803,"type":"Integer"},"value":{"value":42,"type":"Integer"},"ttl":"2026-11-29T05:22:40.903580Z"}]}
 
 ✓ WebSocket closed
 
@@ -2371,9 +2392,9 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: BypassRippleExample.kt ===
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build
 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :processResources NO-SOURCE
@@ -2388,13 +2409,13 @@ SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 1. Basic insert (ripple enabled):
-   Inserted with ripple: EkoRecord(fields={id=StringValue(value=iCpkWzpHzZ9OVByQooBrl1bYr0UrrG5aZ5wyiojLa911LfFVrhbdRnO5rrhKQsFyUbkzXBCymqhDsxiWzpz_9Q)})
+   Inserted with ripple: EkoRecord(fields={id=StringValue(value=C86bWcsz5vXh85Lu_to9hAZ6vqvAZ28eC7PqLur4YmC8gicMNSP3c_8Mmb5wE8V8hKE6jLJbdLP99NSswYlTIw)})
 
 2. Insert with bypass_ripple:
-   Inserted with bypass_ripple: EkoRecord(fields={id=StringValue(value=gv3xjWkVDcwWdaBXPEib9BepDhnPFCcAL82F4K6krhXPHSTavyZTyPzI0vszua6UgdUPMIXX1q2PKO0sCwTnqQ)})
+   Inserted with bypass_ripple: EkoRecord(fields={id=StringValue(value=zd8NIhaR7ShNFMQPuHKpAiQL8N8hFnDHsiDc5MFViVwV2B18hvmQfEZgGV9Evoufcr8TjdEhB8_NvMIZ9A9tKw)})
 
 3. Update with bypass_ripple:
-   Updated with bypass_ripple: EkoRecord(fields={price=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=150)}), id=StringValue(value=iCpkWzpHzZ9OVByQooBrl1bYr0UrrG5aZ5wyiojLa911LfFVrhbdRnO5rrhKQsFyUbkzXBCymqhDsxiWzpz_9Q), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Product 1)})})
+   Updated with bypass_ripple: EkoRecord(fields={price=ObjectValue(value={value=IntegerValue(value=150), type=StringValue(value=Integer)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Product 1)}), id=StringValue(value=C86bWcsz5vXh85Lu_to9hAZ6vqvAZ28eC7PqLur4YmC8gicMNSP3c_8Mmb5wE8V8hKE6jLJbdLP99NSswYlTIw)})
 
 4. Delete with bypass_ripple:
    Deleted with bypass_ripple
@@ -2403,10 +2424,10 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
    Batch inserted with bypass_ripple: 2 records
 
 6. Upsert with bypass_ripple:
-   Upserted with bypass_ripple: EkoRecord(fields={price=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=500)}), id=StringValue(value=iCpkWzpHzZ9OVByQooBrl1bYr0UrrG5aZ5wyiojLa911LfFVrhbdRnO5rrhKQsFyUbkzXBCymqhDsxiWzpz_9Q), name=ObjectValue(value={value=StringValue(value=Upsert Product), type=StringValue(value=String)})})
+   Upserted with bypass_ripple: EkoRecord(fields={id=StringValue(value=C86bWcsz5vXh85Lu_to9hAZ6vqvAZ28eC7PqLur4YmC8gicMNSP3c_8Mmb5wE8V8hKE6jLJbdLP99NSswYlTIw), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Upsert Product)}), price=ObjectValue(value={value=IntegerValue(value=500), type=StringValue(value=Integer)})})
 
 ✅ All bypass_ripple operations completed successfully!
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.1/userguide/configuration_cache_enabling.html
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
