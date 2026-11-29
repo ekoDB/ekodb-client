@@ -116,6 +116,9 @@ const redirectingData = (status: number, location: string) =>
       : redirect(response, status, location),
   );
 
+/** An address no URL parser reads, carrying user information. */
+const unreadable = "http://someone:hunter2@[::1";
+
 const client = (baseURL: string) =>
   new EkoDBClient({ baseURL, apiKey: API_KEY });
 
@@ -126,17 +129,35 @@ const failure = (work: () => Promise<unknown>): Promise<Error> =>
     (error: Error) => error,
   );
 
+function expectNames(message: string, status: number, target: string) {
+  expect(
+    message.includes(String(status)),
+    `the refusal does not name status ${status}`,
+  ).toBe(true);
+  expect(message.includes(target), "the refusal does not name the target").toBe(
+    true,
+  );
+}
+
+/** Names the kind of a leaked secret only: neither it nor the message is printed. */
+function expectNoLeak(message: string, pathToo = false) {
+  const secrets = {
+    "user name": "someone",
+    password: "hunter2",
+    query: "query-secret",
+    fragment: "fragment-secret",
+    "API key": API_KEY,
+    ...(pathToo ? { path: "/moved" } : {}),
+  };
+  for (const [kind, secret] of Object.entries(secrets))
+    expect(message.includes(secret), `the refusal leaked the ${kind}`).toBe(
+      false,
+    );
+}
+
 function expectRefused(error: Error, status: number, target: Mock) {
-  expect(error.message).toContain(String(status));
-  expect(error.message).toContain(`${target.url}/moved`);
-  for (const secret of [
-    "someone",
-    "hunter2",
-    "query-secret",
-    "fragment-secret",
-    API_KEY,
-  ])
-    expect(error.message).not.toContain(secret);
+  expectNames(error.message, status, `${target.url}/moved`);
+  expectNoLeak(error.message);
 }
 
 /**
@@ -146,20 +167,13 @@ function expectRefused(error: Error, status: number, target: Mock) {
 function expectRefusedAdmin(error: Error, status: number, target: Mock) {
   expect(error).toBeInstanceOf(EkoDBApiError);
   expect((error as EkoDBApiError).status).toBe(status);
-  expect(error.message).toContain(`${target.url}:`);
-  for (const secret of [
-    "/moved",
-    "someone",
-    "hunter2",
-    "query-secret",
-    "fragment-secret",
-    API_KEY,
-  ])
-    expect(error.message).not.toContain(secret);
+  expectNames(error.message, status, `${target.url}:`);
+  expectNoLeak(error.message, true);
 }
 
-function expectNoToken(target: Mock) {
-  expect(target.seen.map((s) => s.authorization).filter(Boolean)).toEqual([]);
+/** Fails when the target was asked at all, printing no request. */
+function expectNothingReceived(target: Mock) {
+  expect(target.seen.length, "the target was asked").toBe(0);
 }
 
 const firstError = (stream: EventStream<any>) =>
@@ -187,7 +201,7 @@ describe("redirects", () => {
 
       const error = await failure(() => client(server.url).listCollections());
 
-      expect(target.seen).toEqual([]);
+      expectNothingReceived(target);
       expectRefused(error, status, target);
       expect(server.hits("/api/auth/token")).toBe(1);
     },
@@ -205,7 +219,7 @@ describe("redirects", () => {
 
       const error = await failure(() => client(server.url).listCollections());
 
-      expect(target.seen).toEqual([]);
+      expectNothingReceived(target);
       expectRefused(error, status, target);
       expect(server.hits("/api/auth/token")).toBe(2);
     },
@@ -224,11 +238,10 @@ describe("redirects", () => {
         `http://${host}:${target.port}/moved`,
       );
 
-      await client(server.url)
-        .listCollections()
-        .catch(() => undefined);
+      const error = await failure(() => client(server.url).listCollections());
 
-      expectNoToken(target);
+      expectNames(error.message, 307, `http://${host}:${target.port}/moved`);
+      expectNothingReceived(target);
     },
   );
 
@@ -248,11 +261,9 @@ describe("redirects", () => {
       ).message,
     ];
 
-    expectNoToken(target);
-    for (const message of messages) {
-      expect(message).toContain("307");
-      expect(message).toContain(`${target.url}/moved`);
-    }
+    for (const message of messages)
+      expectNames(message, 307, `${target.url}/moved`);
+    expectNothingReceived(target);
   });
 
   it.each([307, 308])(
@@ -267,7 +278,7 @@ describe("redirects", () => {
       const error = await failure(() => socket.subscribe("things"));
       socket.close();
 
-      expect(target.seen).toEqual([]);
+      expectNothingReceived(target);
       expectRefused(error, status, target);
       expect(server.hits("/api/ws")).toBe(1);
     },
@@ -287,9 +298,31 @@ describe("redirects", () => {
 
       const error = await failure(() => admin.listApiKeys());
 
-      expect(target.seen).toEqual([]);
-      expectRefused(error, status, target);
+      expectNothingReceived(target);
+      expectRefusedAdmin(error, status, target);
       expect(server.hits("/api/auth/token")).toBe(1);
+    },
+  );
+
+  it.each([307, 308])(
+    "names the origin only when an admin refresh answers %i",
+    async (status) => {
+      const target = await other();
+      const server = await mock((response, path, earlier) => {
+        if (path !== "/api/auth/token") return json(response, {}, 401);
+        if (earlier === 0) return json(response, { token: TOKEN });
+        redirect(response, status, targetWithSecrets(target));
+      });
+      const admin = new EkoDBAdminClient({
+        baseURL: server.url,
+        apiKey: API_KEY,
+      });
+
+      const error = await failure(() => admin.listApiKeys());
+
+      expectNothingReceived(target);
+      expectRefusedAdmin(error, status, target);
+      expect(server.hits("/api/auth/token")).toBe(2);
     },
   );
 
@@ -305,7 +338,7 @@ describe("redirects", () => {
 
       const error = await failure(() => admin.createApiKey());
 
-      expect(target.seen).toEqual([]);
+      expectNothingReceived(target);
       expectRefusedAdmin(error, status, target);
       expect(server.hits("/api/auth/register")).toBe(1);
     },
@@ -369,7 +402,7 @@ describe("redirects", () => {
 
       const error = await failure(() => client(server.url).listCollections());
 
-      expect(target.seen).toEqual([]);
+      expectNothingReceived(target);
       expect(error).toBeInstanceOf(EkoDBApiError);
       expect((error as EkoDBApiError).status).toBe(status);
       expectRefused(error, status, target);
@@ -391,11 +424,28 @@ describe("redirects", () => {
     ];
 
     for (const message of messages) {
-      expect(message).toContain("307");
-      expect(message).toContain(`${server.url}/moved`);
-      expect(message).toContain("the redirect policy follows no redirect");
+      expectNames(message, 307, `${server.url}/moved`);
+      expect(
+        message.includes("the redirect policy follows no redirect"),
+        "the refusal does not say why",
+      ).toBe(true);
     }
     expect(server.hits("/moved")).toBe(0);
+  });
+
+  it("refuses a data redirect from http to https", async () => {
+    let location = "";
+    const server = await mock((response, path) =>
+      path === "/api/auth/token"
+        ? json(response, { token: TOKEN })
+        : redirect(response, 307, location),
+    );
+    location = `https://127.0.0.1:${server.port}/moved`;
+
+    const error = await failure(() => client(server.url).listCollections());
+
+    expectNames(error.message, 307, location);
+    expect(server.hits("/moved"), "followed").toBe(0);
   });
 
   it("stops a redirect loop after ten", async () => {
@@ -403,19 +453,28 @@ describe("redirects", () => {
 
     const error = await failure(() => client(server.url).listCollections());
 
-    expect(error.message).toContain("too many redirects");
+    expect(
+      error.message.includes("too many redirects"),
+      "the refusal does not say the limit was reached",
+    ).toBe(true);
     expect(server.hits("/api/collections")).toBe(11);
   });
 
   it("does not quote a target it cannot read", async () => {
-    const server = await mock((response) =>
-      redirect(response, 307, "http://someone:hunter2@[::1"),
-    );
+    // The user information of this address must not reach the message.
+    const server = await redirectingData(307, unreadable);
 
     const error = await failure(() => client(server.url).listCollections());
 
-    expect(error.message).toContain("an unreadable address");
-    expect(error.message).not.toContain("hunter2");
+    for (const part of [
+      "an unreadable address",
+      "the server named an address that cannot be read",
+    ])
+      expect(
+        error.message.includes(part),
+        `the refusal does not say: ${part}`,
+      ).toBe(true);
+    expectNoLeak(error.message);
   });
 
   it("does not name the key in an admin refusal", async () => {
@@ -431,9 +490,15 @@ describe("redirects", () => {
 
     const error = await failure(() => admin.revokeApiKey("a-key-to-revoke"));
 
-    expect(error.message).toContain("307");
-    expect(error.message).not.toContain("a-key-to-revoke");
-    expect(target.seen).toEqual([]);
+    expect(
+      error.message.includes("307"),
+      "the refusal does not name the status",
+    ).toBe(true);
+    expect(
+      error.message.includes("a-key-to-revoke"),
+      "the refusal leaked the key",
+    ).toBe(false);
+    expectNothingReceived(target);
   });
 
   it("ends a subscription whose reconnect is redirected", async () => {
@@ -486,7 +551,7 @@ describe("redirects", () => {
     expect(reason).toContain("307");
     expect(reason).toContain(`${target.url}/moved`);
     expect(upgrades).toBe(2);
-    expect(target.seen).toEqual([]);
+    expectNothingReceived(target);
   });
 });
 
@@ -494,51 +559,102 @@ describe("redirects", () => {
 describe("redirects a browser hides", () => {
   const hidden = { type: "opaqueredirect", status: 0 } as Response;
   const refused = (_status: number, message: string) => new Error(message);
-  const answer = (url: string) =>
-    ({ type: "basic", status: 200, url }) as Response;
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it.each(["token-exchange", "admin", "never"] as const)(
-    "refuses one under the %s guard without asking again",
-    async (guard) => {
+  it.each(
+    (
+      [
+        "token-exchange",
+        "admin-token-exchange",
+        "admin",
+        "never",
+        "same-origin",
+      ] as const
+    ).flatMap((guard) => [
+      { guard, method: "GET" },
+      { guard, method: "POST" },
+    ]),
+  )(
+    "refuses a $method under the $guard guard after one request",
+    async ({ guard, method }) => {
       const request = vi.fn().mockResolvedValue(hidden);
       vi.stubGlobal("fetch", request);
 
       await expect(
-        fetchGuarded("https://db.example/api", {}, guard, refused),
-      ).rejects.toThrow("Refused to follow a redirect (HTTP 0)");
+        fetchGuarded("https://db.example/api", { method }, guard, refused),
+      ).rejects.toThrow(
+        "Refused to follow a redirect (HTTP 0) to an address this environment hides",
+      );
 
       expect(request).toHaveBeenCalledTimes(1);
     },
   );
 
-  it("takes an answer from the same origin", async () => {
-    const request = vi
+  it("reaches the caller as an API error with status 0", async () => {
+    const request = vi.fn().mockResolvedValue(hidden);
+    vi.stubGlobal("fetch", request);
+
+    const error = await failure(() =>
+      client("https://db.example").listCollections(),
+    );
+
+    expect(error).toBeInstanceOf(EkoDBApiError);
+    expect((error as EkoDBApiError).status).toBe(0);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+});
+
+/** Which spellings of an address are the origin of the request. */
+describe("the origin of a redirect", () => {
+  const refused = (_status: number, message: string) => new Error(message);
+  const answers = (location: string) =>
+    vi
       .fn()
-      .mockResolvedValueOnce(hidden)
-      .mockResolvedValueOnce(answer("https://db.example/moved"));
+      .mockResolvedValueOnce({
+        status: 307,
+        headers: new Headers({ location }),
+        body: null,
+      })
+      .mockResolvedValue({ status: 200 });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ["http://db.example/a", "http://db.example:80/moved"],
+    ["https://db.example:443/a", "https://db.example/moved"],
+    ["https://db.example/a", "https://DB.Example:443/moved"],
+    ["https://db.example/a", "HTTPS://db.example/moved"],
+    ["http://[::1]/a", "http://[::1]:80/moved"],
+    ["http://[::1]:8080/a", "http://[0:0:0:0:0:0:0:1]:8080/moved"],
+    ["https://[2001:db8::a]/a", "https://[2001:DB8::A]:443/moved"],
+  ])("follows %s to %s", async (asked, location) => {
+    const request = answers(location);
     vi.stubGlobal("fetch", request);
 
     await expect(
-      fetchGuarded("https://db.example/api", {}, "same-origin", refused),
+      fetchGuarded(asked, {}, "same-origin", refused),
     ).resolves.toMatchObject({ status: 200 });
 
-    expect(request.mock.calls.map(([, init]) => init.redirect)).toEqual([
-      "manual",
-      "follow",
-    ]);
+    expect(request).toHaveBeenCalledTimes(2);
   });
 
-  it("refuses an answer from another origin", async () => {
-    const request = vi
-      .fn()
-      .mockResolvedValueOnce(hidden)
-      .mockResolvedValueOnce(answer("https://other.example/moved?q=secret"));
+  it.each([
+    ["http://db.example/a", "https://db.example/moved"],
+    ["https://db.example/a", "http://db.example/moved"],
+    ["https://db.example:8443/a", "http://db.example:8443/moved"],
+    ["http://db.example/a", "http://db.example:443/moved"],
+    ["https://db.example/a", "https://db.example:8443/moved"],
+    ["http://[::1]:8080/a", "http://[::2]:8080/moved"],
+    ["https://db.example/a", "https://a.db.example/moved"],
+  ])("refuses %s to %s", async (asked, location) => {
+    const request = answers(location);
     vi.stubGlobal("fetch", request);
 
     await expect(
-      fetchGuarded("https://db.example/api", {}, "same-origin", refused),
-    ).rejects.toThrow("to https://other.example/moved: the redirect leaves");
+      fetchGuarded(asked, {}, "same-origin", refused),
+    ).rejects.toThrow("the redirect leaves the origin of the request");
+
+    expect(request).toHaveBeenCalledTimes(1);
   });
 });

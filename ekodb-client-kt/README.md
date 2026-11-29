@@ -801,8 +801,8 @@ and a WebSocket upgrade is never redirected.
 A refused redirect is an `EkoDBHttpException` with the redirect `statusCode`,
 and it is not retried (the admin client throws `IllegalStateException` naming
 the status). Its message names the target without user information, query or
-fragment; an admin request names the target's origin only, because an admin path
-can hold a key.
+fragment; every `EkoDBAdminClient` refusal, its token exchange included, names
+the target's origin only, because an admin path can hold a key.
 
 ```kotlin
 val client = EkoDBClient.builder()

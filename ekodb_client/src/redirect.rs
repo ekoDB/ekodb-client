@@ -38,6 +38,8 @@ pub enum RedirectPolicy {
 pub(crate) enum Guard {
     /// The token exchange, whose body is the API key.
     TokenExchange,
+    /// The token exchange of an admin client.
+    AdminTokenExchange,
     /// An admin request.
     Admin,
     /// Every other request.
@@ -107,8 +109,8 @@ impl From<&Refused> for Error {
 }
 
 /// A redirect target as an error may show it: no user information, query or
-/// fragment. An admin target is shown as its origin alone, because an admin
-/// path can name a key.
+/// fragment. A target an admin client was given, its token exchange included,
+/// is shown as its origin alone, because an admin path can name a key.
 fn shown(target: &Url, guard: Option<Guard>) -> String {
     if !target.has_host() {
         return format!("a {}: address", target.scheme());
@@ -120,10 +122,17 @@ fn shown(target: &Url, guard: Option<Guard>) -> String {
     }
     shown.set_query(None);
     shown.set_fragment(None);
-    if matches!(guard, Some(Guard::Admin)) {
+    if matches!(guard, Some(Guard::Admin | Guard::AdminTokenExchange)) {
         shown.set_path("");
     }
     shown.to_string()
+}
+
+/// Whether two URLs have the same scheme, host and port. `Url` lowercases the
+/// scheme and a host name, writes an IPv6 address in one form and drops a
+/// default port, so each of those spellings compares equal.
+fn same_origin(a: &Url, b: &Url) -> bool {
+    a.origin() == b.origin()
 }
 
 fn is_redirect(status: u16) -> bool {
@@ -133,17 +142,23 @@ fn is_redirect(status: u16) -> bool {
 /// The redirect policy of a `reqwest` client that sends requests of one kind.
 pub(crate) fn policy(guard: Guard) -> reqwest::redirect::Policy {
     reqwest::redirect::Policy::custom(move |attempt| {
-        let origin = attempt.previous().first().map(Url::origin);
+        let first = attempt.previous().first();
         let reason = match guard {
-            Guard::TokenExchange => Some(Reason::TokenExchange),
+            Guard::TokenExchange | Guard::AdminTokenExchange => Some(Reason::TokenExchange),
             Guard::Admin => Some(Reason::Admin),
             Guard::Data(RedirectPolicy::Never) => Some(Reason::Never),
-            // Every hop is compared with the first URL. `reqwest` removes the
-            // `Authorization` header only when a hop changes host or port from
-            // the one before it, and builds each hop from the original headers,
-            // so a second hop on another origin would carry the token.
+            // Every hop is compared with the first URL, because the libraries
+            // do not keep the token off another origin:
+            // - reqwest 0.12.28 removes `Authorization` only when a hop changes
+            //   host or port from the one before it (`remove_sensitive_headers`
+            //   in its `src/redirect.rs`), so a change of scheme alone keeps it;
+            // - tower-http 0.6.11, whose `FollowRedirect` reqwest follows with,
+            //   builds each hop from a copy of the first request's headers
+            //   (`*req.headers_mut() = this.headers.clone()` in its
+            //   `src/follow_redirect/mod.rs`), so a second hop on another origin
+            //   gets the removed header back.
             Guard::Data(RedirectPolicy::SameOrigin) => {
-                if origin != Some(attempt.url().origin()) {
+                if !first.is_some_and(|first| same_origin(first, attempt.url())) {
                     Some(Reason::OtherOrigin)
                 } else if attempt.previous().len() > MAX_REDIRECTS {
                     Some(Reason::TooMany)
@@ -260,6 +275,31 @@ mod tests {
             shown(&url("mailto:someone@db.example"), None),
             "a mailto: address"
         );
+    }
+
+    #[test]
+    fn same_origin_reads_every_spelling_of_an_origin() {
+        for (a, b, same) in [
+            ("http://db.example", "http://db.example:80/x", true),
+            ("https://db.example:443", "https://db.example", true),
+            ("http://db.example", "http://db.example:443", false),
+            ("https://db.example", "https://db.example:8443", false),
+            ("https://db.example:8443", "http://db.example:8443", false),
+            ("http://db.example", "https://db.example", false),
+            ("https://db.example", "http://db.example", false),
+            ("HTTPS://db.example", "https://db.example", true),
+            ("https://DB.Example", "https://db.example", true),
+            ("http://[::1]", "http://[::1]:80", true),
+            ("http://[0:0:0:0:0:0:0:1]:8080", "http://[::1]:8080", true),
+            ("https://[2001:DB8::A]", "https://[2001:db8::a]:443", true),
+            ("http://[::1]:8080", "http://[::1]:8081", false),
+            ("http://[::1]:8080", "http://[::2]:8080", false),
+            ("https://db.example", "https://a.db.example", false),
+            ("http://127.0.0.1:8081", "http://localhost:8081", false),
+        ] {
+            assert_eq!(same_origin(&url(a), &url(b)), same, "{a} and {b}");
+            assert_eq!(same_origin(&url(b), &url(a)), same, "{b} and {a}");
+        }
     }
 
     #[test]

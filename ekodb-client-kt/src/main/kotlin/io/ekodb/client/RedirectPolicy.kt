@@ -33,13 +33,21 @@ enum class RedirectPolicy {
     NEVER,
 }
 
-/** A request that is never redirected, whatever the client's policy. */
-internal enum class UnredirectedRequest(val reason: String) {
+private const val TOKEN_REASON =
+    "the token exchange is never redirected; set the base URL to the address the server answers on"
+
+/**
+ * A request that is never redirected, whatever the client's policy. A refusal
+ * an admin client raises names the target's origin only ([originOnly]), because
+ * an admin path can name a key.
+ */
+internal enum class UnredirectedRequest(val reason: String, val originOnly: Boolean) {
     /** The token exchange, whose body is the API key. */
-    TOKEN_EXCHANGE(
-        "the token exchange is never redirected; set the base URL to the address the server answers on",
-    ),
-    ADMIN("admin requests are never redirected; set the base URL to the address the server answers on"),
+    TOKEN_EXCHANGE(TOKEN_REASON, false),
+
+    /** The token exchange of an admin client. */
+    ADMIN_TOKEN_EXCHANGE(TOKEN_REASON, true),
+    ADMIN("admin requests are never redirected; set the base URL to the address the server answers on", true),
 }
 
 internal val unredirectedRequest = AttributeKey<UnredirectedRequest>("EkoDBUnredirectedRequest")
@@ -73,14 +81,15 @@ internal val RedirectGuard = createClientPlugin("EkoDBRedirectGuard", ::Redirect
                 webSocket -> "a WebSocket upgrade is never redirected; use the address the server answers on"
                 unredirected != null -> unredirected.reason
                 policy == RedirectPolicy.NEVER -> "the redirect policy follows no redirect"
-                nextUrl == null || !sameOrigin(origin, nextUrl) ->
+                nextUrl == null -> "the server named an address that cannot be read"
+                !sameOrigin(origin, nextUrl) ->
                     "the redirect leaves the origin of the request; " +
                         "set the base URL to the address the server answers on"
                 followed >= MAX_REDIRECTS -> "too many redirects"
                 else -> null
             }
             if (reason != null || next == null) {
-                val target = shownTarget(next, originOnly = unredirected == UnredirectedRequest.ADMIN)
+                val target = shownTarget(next, originOnly = unredirected?.originOnly == true)
                 throw EkoDBHttpException(
                     status,
                     "",

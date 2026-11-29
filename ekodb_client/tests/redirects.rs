@@ -79,7 +79,14 @@ async fn mock<F>(handler: F) -> Mock
 where
     F: Fn(&str, usize) -> Reply + Send + Sync + 'static,
 {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    mock_on("127.0.0.1:0", handler).await
+}
+
+async fn mock_on<F>(address: &str, handler: F) -> Mock
+where
+    F: Fn(&str, usize) -> Reply + Send + Sync + 'static,
+{
+    let listener = TcpListener::bind(address).await.unwrap();
     let mock = Mock {
         port: listener.local_addr().unwrap().port(),
         seen: Arc::new(Mutex::new(Vec::new())),
@@ -163,41 +170,46 @@ fn client(base: &str) -> Client {
         .unwrap()
 }
 
-fn assert_refused(message: &str, status: u16, target: &Mock) {
-    assert!(message.contains(&status.to_string()), "{message}");
-    assert!(
-        message.contains(&format!("http://127.0.0.1:{}/moved", target.port)),
-        "{message}"
-    );
-    for secret in [
-        "someone",
-        "hunter2",
-        "query-secret",
-        "fragment-secret",
-        API_KEY,
-    ] {
-        assert!(!message.contains(secret), "{secret} in {message}");
+/// Fails when a message holds a secret, naming its kind only: neither the
+/// secret nor the message is printed.
+fn assert_no_leak(message: &str, path_too: bool) {
+    let secrets = [
+        ("user name", "someone"),
+        ("password", "hunter2"),
+        ("query", "query-secret"),
+        ("fragment", "fragment-secret"),
+        ("API key", API_KEY),
+    ];
+    for (kind, secret) in secrets {
+        assert!(!message.contains(secret), "the refusal leaked the {kind}");
     }
+    assert!(
+        !path_too || !message.contains("/moved"),
+        "the refusal leaked the path"
+    );
+}
+
+fn assert_names(message: &str, status: u16, target: &str) {
+    assert!(
+        message.contains(&status.to_string()),
+        "the refusal does not name status {status}"
+    );
+    assert!(
+        message.contains(target),
+        "the refusal does not name the target"
+    );
+}
+
+fn assert_refused(message: &str, status: u16, target: &Mock) {
+    assert_names(message, status, &format!("{}/moved", target.url()));
+    assert_no_leak(message, false);
 }
 
 /// An admin refusal names the target's origin and no path: an admin path can
 /// name a key.
 fn assert_refused_admin(message: &str, status: u16, target: &Mock) {
-    assert!(message.contains(&status.to_string()), "{message}");
-    assert!(
-        message.contains(&format!("{}/:", target.url())),
-        "{message}"
-    );
-    for secret in [
-        "/moved",
-        "someone",
-        "hunter2",
-        "query-secret",
-        "fragment-secret",
-        API_KEY,
-    ] {
-        assert!(!message.contains(secret), "{secret} in {message}");
-    }
+    assert_names(message, status, &format!("{}/:", target.url()));
+    assert_no_leak(message, true);
 }
 
 fn target_with_secrets(target: &Mock) -> String {
@@ -216,11 +228,7 @@ async fn token_exchange_never_follows_a_redirect() {
 
         let result = client(&server.url()).list_collections().await;
 
-        assert!(
-            other.seen().is_empty(),
-            "{status}: the second server received {:?}",
-            other.seen()
-        );
+        assert!(other.seen().is_empty(), "{status}: the target was asked");
         assert_refused(&result.err().unwrap().to_string(), status, &other);
         assert_eq!(server.hits("/api/auth/token"), 1, "{status}: retried");
     }
@@ -244,7 +252,7 @@ async fn token_refresh_after_a_401_never_follows_a_redirect() {
 
         let result = client(&server.url()).list_collections().await;
 
-        assert!(other.seen().is_empty(), "{status}: {:?}", other.seen());
+        assert!(other.seen().is_empty(), "{status}: the target was asked");
         assert_refused(&result.err().unwrap().to_string(), status, &other);
         assert_eq!(server.hits("/api/auth/token"), 2, "{status}: retried");
     }
@@ -261,11 +269,11 @@ async fn a_data_request_never_carries_the_token_to_another_port() {
         })
         .await;
 
-        let _ = client(&server.url()).list_collections().await;
+        let result = client(&server.url()).list_collections().await;
 
-        for seen in other.seen() {
-            assert_eq!(seen.authorization(), None, "{status}: {seen:?}");
-        }
+        let message = result.unwrap_err().to_string();
+        assert_names(&message, status, &format!("{}/moved", other.url()));
+        assert_eq!(other.seen().len(), 0, "{status}: the target was asked");
     }
 }
 
@@ -273,17 +281,17 @@ async fn a_data_request_never_carries_the_token_to_another_port() {
 async fn a_data_request_never_carries_the_token_to_another_host() {
     let other = sink().await;
     let location = format!("http://localhost:{}/moved", other.port);
+    let named = location.clone();
     let server = mock(move |path, _| match path {
         "/api/auth/token" => token(),
         _ => redirect(307, location.clone()),
     })
     .await;
 
-    let _ = client(&server.url()).list_collections().await;
+    let result = client(&server.url()).list_collections().await;
 
-    for seen in other.seen() {
-        assert_eq!(seen.authorization(), None, "{seen:?}");
-    }
+    assert_names(&result.unwrap_err().to_string(), 307, &named);
+    assert_eq!(other.seen().len(), 0, "the target was asked");
 }
 
 #[tokio::test]
@@ -300,13 +308,13 @@ async fn a_second_hop_on_the_other_origin_never_gets_the_token_back() {
     })
     .await;
 
-    let _ = client(&server.url())
+    let result = client(&server.url())
         .insert("things", Record::new(), None)
         .await;
 
-    for seen in other.seen() {
-        assert_eq!(seen.authorization(), None, "{seen:?}");
-    }
+    let message = result.unwrap_err().to_string();
+    assert_names(&message, 307, &format!("{}/moved", other.url()));
+    assert_eq!(other.seen().len(), 0, "the target was asked");
 }
 
 #[tokio::test]
@@ -323,13 +331,13 @@ async fn sse_subscribe_never_carries_the_token_across_origins() {
     })
     .await;
 
-    let _ = client(&server.url())
+    let result = client(&server.url())
         .subscribe_sse("things", None, None)
         .await;
 
-    for seen in other.seen() {
-        assert_eq!(seen.authorization(), None, "{seen:?}");
-    }
+    let message = result.err().unwrap().to_string();
+    assert_names(&message, 307, &format!("{}/moved", other.url()));
+    assert_eq!(other.seen().len(), 0, "the target was asked");
 }
 
 #[tokio::test]
@@ -346,7 +354,7 @@ async fn websocket_upgrade_never_follows_a_redirect() {
         let ws = client(&server.url()).connect_ws().await.unwrap();
         let result = ws.subscribe("things", None, None).await;
 
-        assert!(other.seen().is_empty(), "{status}: {:?}", other.seen());
+        assert!(other.seen().is_empty(), "{status}: the target was asked");
         assert_refused(&result.unwrap_err().to_string(), status, &other);
         assert_eq!(server.hits("/api/ws"), 1, "{status}: retried");
     }
@@ -362,10 +370,34 @@ async fn admin_token_exchange_never_follows_a_redirect() {
 
         let result = admin.list_api_keys().await;
 
-        assert!(other.seen().is_empty(), "{status}: {:?}", other.seen());
-        assert_refused(&result.err().unwrap().to_string(), status, &other);
+        assert!(other.seen().is_empty(), "{status}: the target was asked");
+        assert_refused_admin(&result.err().unwrap().to_string(), status, &other);
         assert_eq!(server.hits("/api/auth/token"), 1, "{status}: retried");
     }
+}
+
+/// The exchange an admin client sends again after a 401 is refused the same way.
+#[tokio::test]
+async fn admin_token_refresh_names_the_origin_only() {
+    let other = sink().await;
+    let location = target_with_secrets(&other);
+    let server = mock(move |path, earlier| match (path, earlier) {
+        ("/api/auth/token", 0) => token(),
+        ("/api/auth/token", _) => redirect(307, location.clone()),
+        _ => Reply {
+            status: 401,
+            location: None,
+            body: String::new(),
+        },
+    })
+    .await;
+    let admin = AdminClient::new(&server.url(), API_KEY).unwrap();
+
+    let result = admin.list_api_keys().await;
+
+    assert_refused_admin(&result.err().unwrap().to_string(), 307, &other);
+    assert!(other.seen().is_empty(), "the target was asked");
+    assert_eq!(server.hits("/api/auth/token"), 2, "retried");
 }
 
 #[tokio::test]
@@ -382,7 +414,7 @@ async fn admin_registration_never_re_sends_the_key() {
 
         let result = admin.create_api_key(&CreateApiKeyRequest::default()).await;
 
-        assert!(other.seen().is_empty(), "{status}: {:?}", other.seen());
+        assert!(other.seen().is_empty(), "{status}: the target was asked");
         assert!(server.seen().iter().any(|s| s.body.contains(API_KEY)));
         assert_refused_admin(&result.err().unwrap().to_string(), status, &other);
         assert_eq!(server.hits("/api/auth/register"), 1, "{status}: retried");
@@ -425,11 +457,11 @@ async fn a_redirect_to_another_origin_is_refused_by_name_and_not_retried() {
 
         let error = client(&server.url()).list_collections().await.unwrap_err();
 
-        assert!(other.seen().is_empty(), "{status}: {:?}", other.seen());
+        assert!(other.seen().is_empty(), "{status}: the target was asked");
         assert!(!error.is_retryable(), "{status}");
         assert!(
             matches!(error, ekodb_client::Error::Api { code, .. } if code == status),
-            "{status}: {error:?}"
+            "{status}: not an API error with the redirect status"
         );
         assert_refused(&error.to_string(), status, &other);
         assert_eq!(server.hits("/api/collections"), 1, "{status}: retried");
@@ -459,11 +491,7 @@ async fn the_never_policy_follows_nothing() {
         .to_string();
 
     for message in [data, stream] {
-        assert!(message.contains("307"), "{message}");
-        assert!(
-            message.contains(&format!("{}/moved", server.url())),
-            "{message}"
-        );
+        assert_names(&message, 307, &format!("{}/moved", server.url()));
     }
     assert_eq!(server.hits("/moved"), 0);
 }
@@ -482,7 +510,10 @@ async fn a_redirect_loop_stops_after_ten() {
         .unwrap_err()
         .to_string();
 
-    assert!(message.contains("too many redirects"), "{message}");
+    assert!(
+        message.contains("too many redirects"),
+        "the refusal does not say the limit was reached"
+    );
     assert_eq!(server.hits("/api/collections"), 11);
 }
 
@@ -502,13 +533,22 @@ async fn the_token_request_is_sent_with_its_length() {
     for sent in server.seen() {
         let head = sent.head.to_ascii_lowercase();
         let body = format!("{{\"api_key\":\"{API_KEY}\"}}");
-        assert_eq!(sent.body, body);
+        assert!(
+            sent.body == body,
+            "the token request body is not the API key"
+        );
         assert!(
             head.contains(&format!("content-length: {}", body.len())),
-            "{head}"
+            "the token request is sent without its length"
         );
-        assert!(head.contains("content-type: application/json"), "{head}");
-        assert!(!head.contains("transfer-encoding"), "{head}");
+        assert!(
+            head.contains("content-type: application/json"),
+            "the token request is not typed as JSON"
+        );
+        assert!(
+            !head.contains("transfer-encoding"),
+            "the token request is chunked"
+        );
     }
 }
 
@@ -527,20 +567,22 @@ async fn an_auth_manager_on_a_following_client_never_re_sends_the_key() {
 
         let error = auth.get_token().await.unwrap_err().to_string();
 
-        for seen in other.seen() {
-            assert!(seen.body.is_empty(), "{status}: {seen:?}");
-        }
+        assert!(
+            other.seen().iter().all(|seen| seen.body.is_empty()),
+            "{status}: the target received a body"
+        );
         assert!(
             error.contains(&format!("{}/moved", other.url())),
-            "{status}: {error}"
+            "{status}: the refusal does not name the target"
         );
-        for secret in ["someone", "hunter2", "query-secret", API_KEY] {
-            assert!(!error.contains(secret), "{status}: {error}");
-        }
+        assert_no_leak(&error, false);
         assert_eq!(server.hits("/api/auth/token"), 1, "{status}: retried");
         if status >= 307 {
-            assert!(other.seen().is_empty(), "{status}: {:?}", other.seen());
-            assert!(error.contains(&status.to_string()), "{status}: {error}");
+            assert!(other.seen().is_empty(), "{status}: the target was asked");
+            assert!(
+                error.contains(&status.to_string()),
+                "{status}: the refusal does not name the status"
+            );
         }
     }
 }
@@ -563,7 +605,70 @@ async fn an_admin_refusal_does_not_name_the_key_in_the_path() {
         .unwrap_err()
         .to_string();
 
-    assert!(message.contains("307"), "{message}");
-    assert!(!message.contains("a-key-to-revoke"), "{message}");
-    assert!(other.seen().is_empty(), "{:?}", other.seen());
+    assert!(
+        message.contains("307"),
+        "the refusal does not name the status"
+    );
+    assert!(
+        !message.contains("a-key-to-revoke"),
+        "the refusal leaked the key"
+    );
+    assert!(other.seen().is_empty(), "the target was asked");
+}
+
+/// A server that redirects `/api/collections` to `location`, answered at
+/// `/moved`.
+async fn moved_on<L>(address: &str, location: L) -> Mock
+where
+    L: Fn(u16) -> String + Send + Sync + 'static,
+{
+    let port = Arc::new(Mutex::new(0u16));
+    let known = port.clone();
+    let server = mock_on(address, move |path, _| match path {
+        "/api/auth/token" => token(),
+        "/moved" => ok("{\"collections\":[\"things\"]}"),
+        _ => redirect(307, location(*known.lock().unwrap())),
+    })
+    .await;
+    *port.lock().unwrap() = server.port;
+    server
+}
+
+#[tokio::test]
+async fn a_host_differing_only_in_case_is_the_same_origin() {
+    let server = moved_on("127.0.0.1:0", |port| {
+        format!("http://LOCALHOST:{port}/moved")
+    })
+    .await;
+
+    let sdk = client(&format!("http://localhost:{}", server.port));
+
+    assert_eq!(sdk.list_collections().await.unwrap(), ["things"]);
+}
+
+#[tokio::test]
+async fn an_ipv6_literal_is_compared_as_an_origin() {
+    let server = moved_on("[::1]:0", |port| {
+        format!("http://[0:0:0:0:0:0:0:1]:{port}/moved")
+    })
+    .await;
+
+    let sdk = client(&format!("http://[::1]:{}", server.port));
+
+    assert_eq!(sdk.list_collections().await.unwrap(), ["things"]);
+}
+
+#[tokio::test]
+async fn a_data_redirect_from_http_to_https_is_refused() {
+    let server = moved_on("127.0.0.1:0", |port| {
+        format!("https://127.0.0.1:{port}/moved")
+    })
+    .await;
+
+    let result = client(&server.url()).list_collections().await;
+
+    let message = result.unwrap_err().to_string();
+    let target = format!("https://127.0.0.1:{}/moved", server.port);
+    assert_names(&message, 307, &target);
+    assert_eq!(server.hits("/moved"), 0, "followed");
 }

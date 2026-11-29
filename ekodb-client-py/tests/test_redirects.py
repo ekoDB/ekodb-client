@@ -6,6 +6,7 @@ never for the token exchange. Both mock servers listen on ephemeral ports.
 """
 
 import json
+import socket
 import threading
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,11 +18,21 @@ from ekodb_client.admin import AdminClient
 
 API_KEY = "mock-api-key"
 TOKEN = "mock-bearer-token"
-SECRETS = ("someone", "hunter2", "query-secret", "fragment-secret", API_KEY)
+SECRETS = {
+    "user name": "someone",
+    "password": "hunter2",
+    "query": "query-secret",
+    "fragment": "fragment-secret",
+    "API key": API_KEY,
+}
+
+
+class ServerV6(ThreadingHTTPServer):
+    address_family = socket.AF_INET6
 
 
 @contextmanager
-def serve(answer):
+def serve(answer, host="127.0.0.1"):
     """Serve `answer(path, earlier) -> (status, location, body)`.
 
     Yields `(base_url, seen)`, where `seen` gains one
@@ -55,11 +66,13 @@ def serve(answer):
 
         do_GET = do_POST = do_PUT = do_DELETE = handle_any
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    kind = ServerV6 if ":" in host else ThreadingHTTPServer
+    server = kind((host, 0), Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        yield f"http://127.0.0.1:{server.server_address[1]}", seen
+        named = f"[{host}]" if ":" in host else host
+        yield f"http://{named}:{server.server_address[1]}", seen
     finally:
         server.shutdown()
         server.server_close()
@@ -105,11 +118,31 @@ def client(url, **options):
     )
 
 
+def check(condition, failure):
+    """Fail with `failure` alone: no value or message is printed."""
+    if not condition:
+        pytest.fail(failure, pytrace=False)
+
+
+def assert_names(message, status, target):
+    check(str(status) in message, f"the refusal does not name status {status}")
+    check(target in message, "the refusal does not name the target")
+
+
+def assert_no_leak(message, secrets=SECRETS):
+    for kind, secret in secrets.items():
+        check(secret not in message, f"the refusal leaked the {kind}")
+
+
 def assert_refused(message, status, target):
-    assert str(status) in message
-    assert f"{target}/moved" in message
-    for secret in SECRETS:
-        assert secret not in message
+    assert_names(message, status, f"{target}/moved")
+    assert_no_leak(message)
+
+
+def assert_refused_admin(message, status, target):
+    """An admin refusal names the target's origin and no path."""
+    assert_names(message, status, f"{target}/:")
+    assert_no_leak(message, {**SECRETS, "path": "/moved"})
 
 
 def hits(seen, path):
@@ -125,7 +158,7 @@ async def test_the_token_exchange_never_follows_a_redirect(status):
             with pytest.raises(ApiError) as caught:
                 await client(url).list_collections()
 
-            assert received == []
+            check(received == [], "the target was asked")
             assert caught.value.status == status
             assert caught.value.retryable is False
             assert_refused(str(caught.value), status, target)
@@ -147,7 +180,7 @@ async def test_a_refresh_after_a_401_never_follows_a_redirect(status):
             with pytest.raises(ApiError) as caught:
                 await client(url).list_collections()
 
-            assert received == []
+            check(received == [], "the target was asked")
             assert_refused(str(caught.value), status, target)
             assert hits(seen, "/api/auth/token") == 2
 
@@ -163,9 +196,9 @@ async def test_a_redirect_to_another_origin_is_refused(host):
                 with pytest.raises(ApiError) as caught:
                     await call()
                 assert caught.value.status == 307
-                assert location in str(caught.value)
+                assert_names(str(caught.value), 307, location)
 
-            assert received == []
+            check(received == [], "the target was asked")
             assert hits(seen, "/api/collections") == 1
 
 
@@ -191,8 +224,11 @@ async def test_follow_redirects_false_follows_nothing():
             await client(url, follow_redirects=False).list_collections()
 
         assert caught.value.status == 307
-        assert f"{url}/moved" in str(caught.value)
-        assert "the redirect policy follows no redirect" in str(caught.value)
+        assert_names(str(caught.value), 307, f"{url}/moved")
+        check(
+            "the redirect policy follows no redirect" in str(caught.value),
+            "the refusal does not say why",
+        )
         assert hits(seen, "/moved") == 0
 
 
@@ -205,7 +241,7 @@ async def test_a_websocket_upgrade_never_follows_a_redirect(status):
             with pytest.raises(ApiError) as caught:
                 await socket.subscribe("things")
 
-            assert received == []
+            check(received == [], "the target was asked")
             assert caught.value.status == status
             assert_refused(str(caught.value), status, target)
             assert hits(seen, "/api/ws") == 1
@@ -219,16 +255,70 @@ async def test_an_admin_client_never_re_sends_the_key(status):
         with serve(lambda path, earlier: (status, location, "")) as (url, seen):
             with pytest.raises(RuntimeError) as caught:
                 await AdminClient(url, API_KEY).list_api_keys()
-            assert_refused(str(caught.value), status, target)
+            assert_refused_admin(str(caught.value), status, target)
             assert hits(seen, "/api/auth/token") == 1
+
+        def refreshed(path, earlier):
+            if path != "/api/auth/token":
+                return 401, None, ""
+            return token_reply() if earlier == 0 else (status, location, "")
+
+        with serve(refreshed) as (url, seen):
+            with pytest.raises(RuntimeError) as caught:
+                await AdminClient(url, API_KEY).list_api_keys()
+            assert_refused_admin(str(caught.value), status, target)
+            assert hits(seen, "/api/auth/token") == 2
 
         with redirecting_data(status, location) as (url, seen):
             with pytest.raises(RuntimeError) as caught:
                 await AdminClient(url, API_KEY).create_api_key({})
-            message = str(caught.value)
-            assert str(status) in message and f"{target}/:" in message
-            for secret in (*SECRETS, "/moved"):
-                assert secret not in message
+            assert_refused_admin(str(caught.value), status, target)
             assert hits(seen, "/api/auth/register") == 1
 
-        assert received == []
+        check(received == [], "the target was asked")
+
+
+def moved_to(location):
+    """Redirect `/api/collections` to `location(port)`, answered at `/moved`."""
+    port = []
+
+    def answer(path, earlier):
+        if path == "/api/auth/token":
+            return token_reply()
+        if path == "/moved":
+            return 200, None, json.dumps({"collections": ["things"]})
+        return 307, location(port[0]), ""
+
+    return answer, port
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "host, asked, location",
+    [
+        ("127.0.0.1", "localhost", "http://LOCALHOST:{port}/moved"),
+        ("::1", "[::1]", "http://[0:0:0:0:0:0:0:1]:{port}/moved"),
+    ],
+    ids=["host case", "IPv6 literal"],
+)
+async def test_another_spelling_of_the_origin_is_followed(host, asked, location):
+    answer, port = moved_to(lambda port: location.format(port=port))
+    with serve(answer, host) as (url, seen):
+        port.append(url.rsplit(":", 1)[1])
+
+        sdk = client(f"http://{asked}:{port[0]}")
+
+        assert await sdk.list_collections() == ["things"]
+
+
+@pytest.mark.asyncio
+async def test_a_data_redirect_from_http_to_https_is_refused():
+    answer, port = moved_to(lambda port: f"https://127.0.0.1:{port}/moved")
+    with serve(answer) as (url, seen):
+        port.append(url.rsplit(":", 1)[1])
+
+        with pytest.raises(ApiError) as caught:
+            await client(url).list_collections()
+
+        assert_names(str(caught.value), 307, f"https://127.0.0.1:{port[0]}/moved")
+        assert hits(seen, "/moved") == 0
