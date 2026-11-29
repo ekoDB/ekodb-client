@@ -6,6 +6,57 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- Rust, Python, TypeScript, Kotlin: the token exchange never follows a redirect.
+  It sends the API key in its body. Rust, Python and TypeScript re-sent that
+  body to the target of a 307 or 308 answer, and followed a 301, 302 or 303,
+  accepting a token from the answer. **A server or proxy that redirects the
+  token route (for example `http` to `https`) now yields an error, and the base
+  URL must be corrected.** `AuthManager` in Rust sends the key as a body that
+  cannot be replayed, so it is not re-sent even through a caller's HTTP client
+  that follows redirects. Kotlin's own client did not re-send it; a client
+  passed to `httpClient(...)` that follows redirects of a `POST` did, for the
+  token exchange and for the admin client's key registration (#438).
+- Rust, Python: a second redirect no longer carries the bearer token to another
+  origin. Data requests and `subscribe_sse` dropped the `Authorization` header
+  on the first redirect to another host or port, and sent it again on the next
+  one (#438).
+
+### Added
+
+- A redirect policy for the other requests: Rust
+  `ClientBuilder::redirect_policy` with `RedirectPolicy::SameOrigin` (the
+  default) or `RedirectPolicy::Never`; Python
+  `Client.new(follow_redirects=...)`; TypeScript `ClientConfig.redirectPolicy`,
+  `"same-origin"` or `"never"`; Kotlin `redirectPolicy(...)` with
+  `RedirectPolicy.SAME_ORIGIN` or `RedirectPolicy.NEVER` (#438).
+
+### Changed
+
+- Rust, Python, TypeScript, Kotlin: a redirect that leaves the origin (scheme,
+  host and port) of the request is now refused; before, it was followed. Same
+  origin redirects are followed up to 10 times (TypeScript and Kotlin allowed
+  more). Kotlin now also follows a same-origin 307 or 308 of a request other
+  than `GET` or `HEAD`, and a 301, 302 or 303 of a `POST` as a `GET` (#438).
+- A refused redirect is an error naming the status and the target without user
+  information, query or fragment, and is not retried: Rust `Error::Api`, Python
+  `ApiError`, TypeScript `EkoDBApiError`, Kotlin `EkoDBHttpException`. An admin
+  client names the target's origin only for its requests. A WebSocket upgrade
+  answered with a redirect reports the same; a TypeScript subscription whose
+  reconnect is redirected reports it and closes instead of dialing again (#438).
+- Rust: `Error::Http` is no longer built with `#[from]`; the conversion from
+  `reqwest::Error` is unchanged apart from a refused redirect becoming
+  `Error::Api` (#438).
+
+### Fixed
+
+- Kotlin: a request answered with a redirect it did not follow, such as a `POST`
+  or a stream, no longer reads as a success; it is the refused-redirect error.
+  The WebSocket upgrade followed redirects and now follows none (#438).
+
 ## [0.34.0] - 2026-11-24
 
 ### Added
