@@ -1,7 +1,7 @@
 //! Authentication management for ekoDB client
 
 use crate::error::{Error, Result};
-use crate::redirect;
+use crate::redirect::{self, Guard};
 use reqwest::header::{CONTENT_LENGTH, CONTENT_TYPE};
 use reqwest::{Body, Client};
 use serde_json::{Value, json};
@@ -13,6 +13,8 @@ pub struct AuthManager {
     api_key: String,
     base_url: Url,
     client: Client,
+    /// Which token exchange this is, which decides what a refusal shows.
+    guard: Guard,
     /// Cached token + Unix timestamp when it expires (seconds since epoch).
     /// The token is proactively refreshed 60s before expiry.
     cached_token: RwLock<Option<(String, u64)>>,
@@ -34,8 +36,16 @@ impl AuthManager {
             api_key,
             base_url,
             client,
+            guard: Guard::TokenExchange,
             cached_token: RwLock::new(None),
         }
+    }
+
+    /// Make this the manager of an admin client, whose refusals name a redirect
+    /// target's origin only.
+    pub(crate) fn for_admin(mut self) -> Self {
+        self.guard = Guard::AdminTokenExchange;
+        self
     }
 
     /// Get a valid authentication token.
@@ -83,7 +93,7 @@ impl AuthManager {
             .send()
             .await?;
 
-        if let Some(refused) = redirect::token_answer(&response, &token_url) {
+        if let Some(refused) = redirect::token_answer(&response, &token_url, self.guard) {
             return Err(refused);
         }
 

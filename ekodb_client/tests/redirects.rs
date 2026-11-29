@@ -362,7 +362,8 @@ async fn websocket_upgrade_never_follows_a_redirect() {
 
 #[tokio::test]
 async fn admin_token_exchange_never_follows_a_redirect() {
-    for status in [307, 308] {
+    // 307 and 308 are refused from the answer, 301 to 303 by the policy.
+    for status in [301, 302, 303, 307, 308] {
         let other = sink().await;
         let location = target_with_secrets(&other);
         let server = mock(move |_, _| redirect(status, location.clone())).await;
@@ -379,25 +380,27 @@ async fn admin_token_exchange_never_follows_a_redirect() {
 /// The exchange an admin client sends again after a 401 is refused the same way.
 #[tokio::test]
 async fn admin_token_refresh_names_the_origin_only() {
-    let other = sink().await;
-    let location = target_with_secrets(&other);
-    let server = mock(move |path, earlier| match (path, earlier) {
-        ("/api/auth/token", 0) => token(),
-        ("/api/auth/token", _) => redirect(307, location.clone()),
-        _ => Reply {
-            status: 401,
-            location: None,
-            body: String::new(),
-        },
-    })
-    .await;
-    let admin = AdminClient::new(&server.url(), API_KEY).unwrap();
+    for status in [302, 307] {
+        let other = sink().await;
+        let location = target_with_secrets(&other);
+        let server = mock(move |path, earlier| match (path, earlier) {
+            ("/api/auth/token", 0) => token(),
+            ("/api/auth/token", _) => redirect(status, location.clone()),
+            _ => Reply {
+                status: 401,
+                location: None,
+                body: String::new(),
+            },
+        })
+        .await;
+        let admin = AdminClient::new(&server.url(), API_KEY).unwrap();
 
-    let result = admin.list_api_keys().await;
+        let result = admin.list_api_keys().await;
 
-    assert_refused_admin(&result.err().unwrap().to_string(), 307, &other);
-    assert!(other.seen().is_empty(), "the target was asked");
-    assert_eq!(server.hits("/api/auth/token"), 2, "retried");
+        assert_refused_admin(&result.err().unwrap().to_string(), status, &other);
+        assert!(other.seen().is_empty(), "{status}: the target was asked");
+        assert_eq!(server.hits("/api/auth/token"), 2, "{status}: retried");
+    }
 }
 
 #[tokio::test]

@@ -195,10 +195,19 @@ pub(crate) fn refusal(error: &reqwest::Error) -> Option<&Refused> {
 
 /// The error for an answer to the token exchange that is a redirect the HTTP
 /// client left unfollowed, or that came from another URL because it followed
-/// one. [`Client`](crate::Client) and [`AdminClient`](crate::admin::AdminClient)
-/// never reach this: their HTTP client refuses first. It covers an
-/// [`AuthManager`](crate::AuthManager) built on a caller's own HTTP client.
-pub(crate) fn token_answer(response: &reqwest::Response, sent_to: &Url) -> Option<Error> {
+/// one.
+///
+/// A 307 or 308 reaches this from every client: `reqwest` cannot replay the
+/// streamed body, so it returns the answer without asking the redirect policy.
+/// A 301, 302 or 303 is refused by the policy of
+/// [`Client`](crate::Client) and [`AdminClient`](crate::admin::AdminClient),
+/// and reaches this only through an [`AuthManager`](crate::AuthManager) built
+/// on a caller's own HTTP client.
+pub(crate) fn token_answer(
+    response: &reqwest::Response,
+    sent_to: &Url,
+    guard: Guard,
+) -> Option<Error> {
     let status = response.status().as_u16();
     if is_redirect(status) {
         let location = response.headers().get(reqwest::header::LOCATION)?;
@@ -210,16 +219,17 @@ pub(crate) fn token_answer(response: &reqwest::Response, sent_to: &Url) -> Optio
             status,
             target: target.map_or_else(
                 || "an unreadable address".to_string(),
-                |target| shown(&target, None),
+                |target| shown(&target, Some(guard)),
             ),
             reason: Reason::TokenExchange,
         };
         return Some(Error::from(&refused));
     }
-    let answered = shown(response.url(), None);
-    (answered != shown(sent_to, None)).then(|| {
+    // Compared with their paths, whatever the guard shows.
+    (shown(response.url(), None) != shown(sent_to, None)).then(|| {
         Error::Authentication(format!(
-            "Refused the answer to a redirected token exchange, which came from {answered}: {}",
+            "Refused the answer to a redirected token exchange, which came from {}: {}",
+            shown(response.url(), Some(guard)),
             Reason::TokenExchange.text()
         ))
     })
