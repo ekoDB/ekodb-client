@@ -9,9 +9,10 @@ use ekodb_client::{
     CreateChatSessionRequest, DistinctValuesQuery as RustDistinctValuesQuery, FieldSearchOptions,
     FieldType, GetMessagesQuery, GetMessagesResponse, ListSessionsQuery, ListSessionsResponse,
     Query as RustQuery, RateLimitInfo as RustRateLimitInfo,
-    RawCompletionRequest as RustRawCompletionRequest, Record as RustRecord, SchemaConstraintUpdate,
-    SearchQuery as RustSearchQuery, SerializationFormat as RustSerializationFormat,
-    UpdateSessionRequest, UserFunction as RustUserFunction, WebSocketClient as RustWebSocketClient,
+    RawCompletionRequest as RustRawCompletionRequest, Record as RustRecord, RedirectPolicy,
+    SchemaConstraintUpdate, SearchQuery as RustSearchQuery,
+    SerializationFormat as RustSerializationFormat, UpdateSessionRequest,
+    UserFunction as RustUserFunction, WebSocketClient as RustWebSocketClient,
 };
 use pyo3::create_exception;
 use pyo3::exceptions::{PyException, PyRuntimeError, PyValueError};
@@ -206,11 +207,18 @@ impl Client {
     ///             SerializationFormat.MessagePack. Pass SerializationFormat.Json
     ///             to send JSON on those routes too; every other route always
     ///             uses JSON.
+    ///     follow_redirects: Follow up to 10 redirects that stay on the origin
+    ///             (scheme, host and port) of the request (default: True). A
+    ///             redirect that leaves the origin is refused either way; False
+    ///             refuses every redirect. The token exchange never follows
+    ///             one, and neither does a WebSocket upgrade. A refused
+    ///             redirect raises ApiError with the redirect status and is not
+    ///             retried.
     ///
     /// Returns:
     ///     A new Client instance
     #[staticmethod]
-    #[pyo3(signature = (base_url, api_key, should_retry=true, max_retries=3, timeout_secs=30, format=None, schema_cache=false, schema_cache_ttl_secs=None, schema_cache_max=None))]
+    #[pyo3(signature = (base_url, api_key, should_retry=true, max_retries=3, timeout_secs=30, format=None, schema_cache=false, schema_cache_ttl_secs=None, schema_cache_max=None, follow_redirects=true))]
     fn new(
         base_url: String,
         api_key: String,
@@ -221,6 +229,7 @@ impl Client {
         schema_cache: bool,
         schema_cache_ttl_secs: Option<u64>,
         schema_cache_max: Option<usize>,
+        follow_redirects: bool,
     ) -> PyResult<Self> {
         let mut builder = RustClient::builder()
             .base_url(&base_url)
@@ -242,6 +251,10 @@ impl Client {
         }
         if let Some(max) = schema_cache_max {
             builder = builder.schema_cache_max(max);
+        }
+
+        if !follow_redirects {
+            builder = builder.redirect_policy(RedirectPolicy::Never);
         }
 
         let client = builder

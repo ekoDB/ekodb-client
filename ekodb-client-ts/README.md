@@ -236,6 +236,45 @@ const joinResults = await client.find("users", multiQuery);
 - `new EkoDBClient(config: ClientConfig | string, apiKey?: string)` - Create
   client with config object or legacy (baseURL, apiKey) signature
 
+#### Redirects
+
+The token exchange sends the API key in its request body, so the client never
+follows a redirect of it. A server or proxy that redirects the token route (for
+example `http` to `https`) yields an error: set the `baseURL` to the address the
+server answers on.
+
+`ClientConfig.redirectPolicy` says what happens to a redirect of any other
+request:
+
+| Policy                    | Behaviour                                                                                                                           |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `"same-origin"` (default) | Follows up to 10 redirects that stay on the origin (scheme, host and port) of the request. A redirect leaving the origin is refused |
+| `"never"`                 | Follows no redirect                                                                                                                 |
+
+The `EkoDBAdminClient` never follows a redirect, and a WebSocket upgrade is
+never redirected: a subscription whose reconnect is redirected reports the error
+and closes.
+
+A refused redirect is an `EkoDBApiError` with the redirect `status` (the stream
+calls report it as their error event), and it is not retried. Its message names
+the target without user information, query or fragment; an admin request names
+the target's origin only, because an admin path can hold a key.
+
+A browser hides a redirect's status and target from the page. There the `status`
+is `0`, and under `"same-origin"` the browser follows the redirect itself,
+without sending `Authorization` to another origin; the client refuses an answer
+that came from another origin, after the browser has sent the request there.
+
+```typescript
+try {
+  await client.listCollections();
+} catch (error) {
+  if (error instanceof EkoDBApiError && error.status === 308) {
+    console.error(`fix the baseURL: ${error.message}`);
+  }
+}
+```
+
 #### Configuration
 
 - `init(): Promise<void>` - Initialize and get auth token

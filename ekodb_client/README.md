@@ -106,6 +106,45 @@ let client = Client::builder()
     .build()?;
 ```
 
+### Redirects
+
+The token exchange sends the API key in its request body, so the client never
+follows a redirect of it. A server or proxy that redirects the token route (for
+example `http` to `https`) yields an error: set the base URL to the address the
+server answers on.
+
+`ClientBuilder::redirect_policy` says what happens to a redirect of any other
+request:
+
+| Policy                                 | Behaviour                                                                                                                           |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `RedirectPolicy::SameOrigin` (default) | Follows up to 10 redirects that stay on the origin (scheme, host and port) of the request. A redirect leaving the origin is refused |
+| `RedirectPolicy::Never`                | Follows no redirect                                                                                                                 |
+
+The `AdminClient` never follows a redirect, and a WebSocket upgrade is never
+redirected.
+
+A refused redirect is `Error::Api` with the redirect status, and it is not
+retried. Its message names the target without user information, query or
+fragment; an admin request names the target's origin only, because an admin path
+can hold a key.
+
+```rust
+use ekodb_client::{Client, Error, RedirectPolicy};
+
+let client = Client::builder()
+    .base_url("https://your-instance.example.com")
+    .api_key("your-api-key")
+    .redirect_policy(RedirectPolicy::Never)
+    .build()?;
+
+if let Err(Error::Api { code: 301 | 302 | 303 | 307 | 308, message }) =
+    client.list_collections().await
+{
+    eprintln!("fix the base URL: {message}");
+}
+```
+
 ## Examples
 
 ### CRUD Operations

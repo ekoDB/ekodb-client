@@ -9,6 +9,7 @@ use crate::chat::{
 use crate::client::RateLimitInfo;
 use crate::error::{Error, Result};
 use crate::health::{HealthStatus, parse_health_status};
+use crate::redirect::{self, Guard, RedirectPolicy};
 use crate::retry::RetryPolicy;
 use crate::schema::{CollectionMetadata, Schema, SchemaConstraintUpdate};
 use crate::search::{DistinctValuesQuery, DistinctValuesResponse, SearchQuery, SearchResponse};
@@ -49,6 +50,7 @@ impl HttpClient {
         max_retries: u32,
         should_retry: bool,
         format: SerializationFormat,
+        redirect_policy: RedirectPolicy,
     ) -> Result<Self> {
         // Use connect_timeout (not timeout) so streaming responses (SSE, WebSocket)
         // aren't killed mid-stream. The overall timeout would kill the entire request
@@ -57,6 +59,7 @@ impl HttpClient {
         let client = ReqwestClient::builder()
             .connect_timeout(timeout)
             .gzip(true) // Enable automatic gzip decompression
+            .redirect(redirect::policy(Guard::Data(redirect_policy)))
             .build()
             .map_err(|e| Error::Connection(e.to_string()))?;
 
@@ -4127,6 +4130,7 @@ mod tests {
             max_retries,
             should_retry,
             SerializationFormat::Json,
+            RedirectPolicy::default(),
         )
         .expect("client builds")
     }
@@ -4157,6 +4161,7 @@ mod tests {
             1,
             true,
             SerializationFormat::Json,
+            RedirectPolicy::default(),
         )
         .expect("client builds");
 
@@ -4207,6 +4212,7 @@ mod tests {
             0,
             false,
             SerializationFormat::Json,
+            RedirectPolicy::default(),
         )
         .expect("client builds");
 
@@ -4255,6 +4261,7 @@ mod tests {
             3,
             true,
             SerializationFormat::Json,
+            RedirectPolicy::default(),
         )
         .expect("client builds")
     }
@@ -4737,6 +4744,7 @@ mod tests {
             0,
             false,
             SerializationFormat::MessagePack,
+            RedirectPolicy::default(),
         )
         .expect("client builds");
 

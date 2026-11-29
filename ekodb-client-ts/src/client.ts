@@ -13,6 +13,12 @@ import {
   SchemaConstraintUpdate,
 } from "./schema";
 import { UserFunction, FunctionResult } from "./functions";
+import {
+  fetchGuarded,
+  upgradeRefusal,
+  type RedirectGuard,
+  type RedirectPolicy,
+} from "./redirect";
 
 export interface Record {
   [key: string]: any;
@@ -68,6 +74,12 @@ export interface ClientConfig {
    * Go clients.
    */
   timeout?: number;
+  /**
+   * Which redirects are followed (default: `"same-origin"`). The token exchange
+   * never follows one, and neither does a WebSocket upgrade. A refused redirect
+   * is an {@link EkoDBApiError} with the redirect status, and is never retried.
+   */
+  redirectPolicy?: RedirectPolicy;
 }
 
 /** The server's schedule summary, from {@link EkoDBClient.getScheduleStats}. */
@@ -107,6 +119,20 @@ export class EkoDBApiError extends Error {
     this.name = "EkoDBApiError";
   }
 }
+
+/**
+ * The error for a redirect the client did not follow. It names the target
+ * without its user information, query or fragment, and nothing else the server
+ * sent, so a client that redacts errors keeps it.
+ */
+class RedirectRefusedError extends EkoDBApiError {
+  constructor(status: number, message: string) {
+    super(status, "", message);
+  }
+}
+
+const redirectRefused = (status: number, message: string) =>
+  new RedirectRefusedError(status, message);
 
 /**
  * The message of the {@link EkoDBApiError} `countDocuments` throws when the
@@ -758,6 +784,7 @@ export class EkoDBClient {
   private maxRetries: number;
   private format: SerializationFormat;
   private requestTimeoutMs: number;
+  private redirectPolicy: RedirectPolicy;
   private rateLimitInfo: RateLimitInfo | null = null;
 
   constructor(config: string | ClientConfig, apiKey?: string) {
@@ -771,6 +798,7 @@ export class EkoDBClient {
       this.maxRetries = 3;
       this.format = SerializationFormat.MessagePack; // Default to MessagePack for 2-3x performance
       this.requestTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS;
+      this.redirectPolicy = "same-origin";
     } else {
       this.baseURL = stripTrailingSlashes(config.baseURL);
       this.apiKey = config.apiKey;
@@ -778,7 +806,16 @@ export class EkoDBClient {
       this.maxRetries = config.maxRetries ?? 3;
       this.format = config.format ?? SerializationFormat.MessagePack; // Default to MessagePack for 2-3x performance
       this.requestTimeoutMs = config.timeout ?? DEFAULT_REQUEST_TIMEOUT_MS;
+      this.redirectPolicy = config.redirectPolicy ?? "same-origin";
     }
+  }
+
+  /** Send a request that carries the bearer token, under the redirect policy. */
+  private fetchData(url: string, init: RequestInit): Promise<Response> {
+    const guard: RedirectGuard = this.redactErrors
+      ? "admin"
+      : this.redirectPolicy;
+    return fetchGuarded(url, init, guard, redirectRefused);
   }
 
   /**
@@ -809,13 +846,18 @@ export class EkoDBClient {
    */
   async refreshToken(): Promise<void> {
     try {
-      const response = await fetch(`${this.baseURL}/api/auth/token`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ api_key: this.apiKey }),
-        signal: AbortSignal.timeout(this.requestTimeoutMs),
-        ...(this.redactErrors ? { redirect: "error" as const } : {}),
-      });
+      // The body is the API key: no redirect is followed, whatever the policy.
+      const response = await fetchGuarded(
+        `${this.baseURL}/api/auth/token`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ api_key: this.apiKey }),
+          signal: AbortSignal.timeout(this.requestTimeoutMs),
+        },
+        "token-exchange",
+        redirectRefused,
+      );
 
       if (!response.ok) {
         if (this.redactErrors)
@@ -846,6 +888,7 @@ export class EkoDBClient {
       const expiry = this.extractJWTExpiry(result.token);
       this.tokenExpiry = expiry ?? Math.floor(Date.now() / 1000) + 3600; // fallback: 1 hour
     } catch (error) {
+      if (error instanceof RedirectRefusedError) throw error;
       if (this.redactErrors) {
         // Keep the status for branching; never the body or any cause, which
         // can echo the credential.
@@ -1055,7 +1098,6 @@ export class EkoDBClient {
       // hanging the caller. A fresh signal per attempt is correct here because
       // makeRequest recurses on retry, rebuilding `options` each time.
       signal: AbortSignal.timeout(this.requestTimeoutMs),
-      ...(this.redactErrors ? { redirect: "error" as const } : {}),
     };
 
     if (data) {
@@ -1065,7 +1107,7 @@ export class EkoDBClient {
     }
 
     try {
-      const response = await fetch(`${this.baseURL}${path}`, options);
+      const response = await this.fetchData(`${this.baseURL}${path}`, options);
 
       // Extract rate limit info from successful responses
       if (response.ok) {
@@ -1182,6 +1224,8 @@ export class EkoDBClient {
         );
       throw new EkoDBApiError(response.status, text);
     } catch (error) {
+      // A refused redirect is the server's answer: it is not sent again.
+      if (error instanceof RedirectRefusedError) throw error;
       // A fired request-timeout (AbortSignal.timeout) surfaces as a DOMException
       // named "TimeoutError" (or "AbortError" in some runtimes). Convert it to a
       // clear error and do NOT retry — retrying would multiply the wait beyond
@@ -2513,7 +2557,7 @@ export class EkoDBClient {
     let token = await this.getToken();
     const url = `${this.baseURL}/api/chat/complete/stream`;
 
-    const response = await fetch(url, {
+    const response = await this.fetchData(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -2568,7 +2612,7 @@ export class EkoDBClient {
     let token = await this.getToken();
     const url = `${this.baseURL}/api/chat/complete/stream`;
 
-    const response = await fetch(url, {
+    const response = await this.fetchData(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -2703,7 +2747,7 @@ export class EkoDBClient {
         }
         const url = `${this.baseURL}/api/chat/${encodeURIComponent(chatId)}/messages/stream`;
 
-        const response = await fetch(url, {
+        const response = await this.fetchData(url, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -3912,7 +3956,7 @@ export class EkoDBClient {
           );
         if (params.length > 0) url += `?${params.join("&")}`;
 
-        const response = await fetch(url, {
+        const response = await this.fetchData(url, {
           method: "GET",
           headers: {
             Accept: "text/event-stream",
@@ -4585,11 +4629,25 @@ export class WebSocketClient {
       headers: {
         Authorization: `Bearer ${token}`,
       },
+      followRedirects: false,
     });
 
+    const socket = this.ws;
     await new Promise<void>((resolve, reject) => {
-      this.ws.on("open", () => resolve());
-      this.ws.on("error", (err: Error) => reject(err));
+      socket.on("open", () => resolve());
+      socket.on("error", (err: Error) => reject(err));
+      // Listening here takes over from `ws`'s own error for a refused upgrade,
+      // which does not say where a redirect pointed.
+      socket.on("unexpected-response", (_request: unknown, response: any) => {
+        const status: number = response.statusCode;
+        const message = upgradeRefusal(url, status, response.headers.location);
+        reject(
+          message === undefined
+            ? new Error(`Unexpected server response: ${status}`)
+            : redirectRefused(status, message),
+        );
+        socket.terminate();
+      });
     });
 
     // Negotiate the wire format before the dispatcher starts so the Welcome is
@@ -4757,12 +4815,7 @@ export class WebSocketClient {
       ) {
         // Give up: tear down subscriptions and notify consumers.
         this.reconnecting = false;
-        for (const [, stream] of this.subscriptions) {
-          stream.emit("error", "WebSocket reconnect failed");
-          stream.close();
-        }
-        this.subscriptions.clear();
-        this.subscriptionParams.clear();
+        this.abandonSubscriptions("WebSocket reconnect failed");
         return;
       }
 
@@ -4799,7 +4852,14 @@ export class WebSocketClient {
         this.reconnectAttempts = 0;
         this.reconnecting = false;
         await this.resubscribeAll();
-      } catch {
+      } catch (error) {
+        // A refused redirect is the server's answer: dialing again would only
+        // be redirected again.
+        if (error instanceof RedirectRefusedError) {
+          this.reconnecting = false;
+          this.abandonSubscriptions(error.message);
+          return;
+        }
         // Connect failed — schedule the next attempt WITHOUT recursive await so
         // a prolonged outage can't build an unbounded promise chain.
         setTimeout(() => void attempt(), 0);
@@ -4807,6 +4867,16 @@ export class WebSocketClient {
     };
 
     void attempt();
+  }
+
+  /** End every subscription with `reason` when a reconnect cannot succeed. */
+  private abandonSubscriptions(reason: string): void {
+    for (const [, stream] of this.subscriptions) {
+      stream.emit("error", reason);
+      stream.close();
+    }
+    this.subscriptions.clear();
+    this.subscriptionParams.clear();
   }
 
   /** Re-send Subscribe frames for every tracked subscription after a reconnect. */

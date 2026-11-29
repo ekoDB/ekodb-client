@@ -1,0 +1,138 @@
+package io.ekodb.client
+
+import io.ktor.client.plugins.api.Send
+import io.ktor.client.plugins.api.createClientPlugin
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.setBody
+import io.ktor.client.utils.EmptyContent
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.Url
+import io.ktor.http.isWebsocket
+import io.ktor.http.takeFrom
+import io.ktor.util.AttributeKey
+import java.net.URI
+
+/**
+ * What the client does when a server answers a request with a redirect. Set it
+ * with [EkoDBClient.Builder.redirectPolicy].
+ *
+ * Whatever the policy, the token exchange and the admin client never follow a
+ * redirect, and a WebSocket upgrade is never redirected. A refused redirect is
+ * an [EkoDBHttpException] carrying the redirect status, whose message names the
+ * target without its user information, query or fragment. It is never retried.
+ */
+enum class RedirectPolicy {
+    /**
+     * Follow up to 10 redirects that stay on the origin (scheme, host and port)
+     * of the request. A redirect that leaves the origin is refused. The default.
+     */
+    SAME_ORIGIN,
+
+    /** Follow no redirect. */
+    NEVER,
+}
+
+/** A request that is never redirected, whatever the client's policy. */
+internal enum class UnredirectedRequest(val reason: String) {
+    /** The token exchange, whose body is the API key. */
+    TOKEN_EXCHANGE(
+        "the token exchange is never redirected; set the base URL to the address the server answers on",
+    ),
+    ADMIN("admin requests are never redirected; set the base URL to the address the server answers on"),
+}
+
+internal val unredirectedRequest = AttributeKey<UnredirectedRequest>("EkoDBUnredirectedRequest")
+
+private const val MAX_REDIRECTS = 10
+private val redirectStatuses = setOf(301, 302, 303, 307, 308)
+
+internal class RedirectGuardConfig {
+    var policy: RedirectPolicy = RedirectPolicy.SAME_ORIGIN
+}
+
+/**
+ * Reads every redirect before anything else can follow it, and follows only one
+ * that stays on the origin of the request. It is installed after the plugins a
+ * caller's client brings, so it sits closest to the engine.
+ */
+internal val RedirectGuard = createClientPlugin("EkoDBRedirectGuard", ::RedirectGuardConfig) {
+    val policy = pluginConfig.policy
+    on(Send) { request ->
+        val unredirected = request.attributes.getOrNull(unredirectedRequest)
+        val webSocket = request.url.protocol.isWebsocket()
+        val origin = request.url.build()
+        var call = proceed(request)
+        var followed = 0
+        while (call.response.status.value in redirectStatuses) {
+            val status = call.response.status.value
+            val location = call.response.headers[HttpHeaders.Location] ?: break
+            val next = resolveLocation(request.url.buildString(), location)
+            val nextUrl = next?.let { runCatching { Url(it.toString()) }.getOrNull() }
+            val reason = when {
+                webSocket -> "a WebSocket upgrade is never redirected; use the address the server answers on"
+                unredirected != null -> unredirected.reason
+                policy == RedirectPolicy.NEVER -> "the redirect policy follows no redirect"
+                nextUrl == null || !sameOrigin(origin, nextUrl) ->
+                    "the redirect leaves the origin of the request; " +
+                        "set the base URL to the address the server answers on"
+                followed >= MAX_REDIRECTS -> "too many redirects"
+                else -> null
+            }
+            if (reason != null || next == null) {
+                val target = shownTarget(next, originOnly = unredirected == UnredirectedRequest.ADMIN)
+                throw EkoDBHttpException(
+                    status,
+                    "",
+                    "Refused to follow a redirect (HTTP $status) to $target: $reason",
+                )
+            }
+            redirect(request, next, status)
+            call = proceed(request)
+            followed++
+        }
+        call
+    }
+}
+
+/** The URL a `Location` header names, or null when it cannot be read. */
+private fun resolveLocation(base: String, location: String): URI? =
+    runCatching { URI(base).resolve(URI(location)) }.getOrNull()
+
+private fun sameOrigin(a: Url, b: Url): Boolean =
+    a.protocol.name.equals(b.protocol.name, ignoreCase = true) &&
+        a.host.equals(b.host, ignoreCase = true) &&
+        a.port == b.port
+
+/**
+ * A redirect target as an error may show it: no user information, query or
+ * fragment. An admin target is shown as its origin alone, because an admin path
+ * can name a key.
+ */
+private fun shownTarget(target: URI?, originOnly: Boolean): String {
+    if (target == null) return "an unreadable address"
+    val authority = target.rawAuthority?.substringAfterLast('@') ?: return "a ${target.scheme}: address"
+    val path = if (originOnly) "" else target.rawPath.orEmpty()
+    return "${target.scheme}://$authority$path"
+}
+
+/** Turn a request into the one a followed redirect sends. */
+private fun redirect(request: HttpRequestBuilder, target: URI, status: Int) {
+    request.url.parameters.clear()
+    request.url.fragment = ""
+    val authority = target.rawAuthority.substringAfterLast('@')
+    val query = target.rawQuery?.let { "?$it" }.orEmpty()
+    request.url.takeFrom("${target.scheme}://$authority${target.rawPath.orEmpty()}$query")
+    request.url.user = null
+    request.url.password = null
+    val method = request.method
+    val becomesGet =
+        (status == 303 && method != HttpMethod.Get && method != HttpMethod.Head) ||
+            ((status == 301 || status == 302) && method == HttpMethod.Post)
+    if (becomesGet) {
+        request.method = HttpMethod.Get
+        request.setBody(EmptyContent)
+        request.headers.remove(HttpHeaders.ContentType)
+        request.headers.remove(HttpHeaders.ContentLength)
+    }
+}

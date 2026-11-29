@@ -15,6 +15,26 @@ maintained in the separate `ekodb-client-go` repository.
 
 ## Status: Core and stored-function contract parity
 
+### Redirect handling (unreleased)
+
+No SDK follows a redirect of the token exchange, whose body is the API key, or
+of an admin request, and none redirects a WebSocket upgrade. Every other request
+has a redirect policy: follow up to 10 redirects on the origin (scheme, host and
+port) of the request, which is the default, or follow none. A refused redirect
+is an error carrying the status and the target without user information, query
+or fragment, and is not retried. Each row is tested against local mock servers
+on ephemeral ports.
+
+| SDK                   | Policy                                               | Refused redirect                                       | Tests                                     |
+| --------------------- | ---------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------- |
+| Rust                  | `ClientBuilder::redirect_policy(RedirectPolicy::..)` | `Error::Api`                                           | `ekodb_client/tests/redirects.rs`         |
+| Python                | `Client.new(follow_redirects=True)`                  | `ApiError` (`AdminClient`: `RuntimeError`)             | `ekodb-client-py/tests/test_redirects.py` |
+| TypeScript/JavaScript | `ClientConfig.redirectPolicy`                        | `EkoDBApiError`; a browser hides the status and target | `ekodb-client-ts/src/redirects.test.ts`   |
+| Kotlin                | `Builder.redirectPolicy(RedirectPolicy..)`           | `EkoDBHttpException` (admin: `IllegalStateException`)  | `RedirectTest.kt`                         |
+| Go                    | `ClientConfig.RedirectPolicy` (in `ekodb-client-go`) | `*HTTPError`                                           | `redirects_test.go`                       |
+
+The Go behaviour ships in a separate pull request in `ekodb-client-go`.
+
 ### Stored-function parameter metadata (unreleased)
 
 Parameter definitions carry `required`, `default`, and `description`. A raw HTTP

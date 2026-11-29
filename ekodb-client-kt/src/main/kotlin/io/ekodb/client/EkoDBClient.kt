@@ -123,7 +123,8 @@ class EkoDBClient private constructor(
     schemaCacheEnabled: Boolean = false,
     schemaCacheTtlMs: Long = 300_000,
     schemaCacheMax: Int = 100,
-    injectedClient: HttpClient? = null // Optional caller-supplied engine and plugins
+    injectedClient: HttpClient? = null, // Optional caller-supplied engine and plugins
+    redirectPolicy: RedirectPolicy = RedirectPolicy.SAME_ORIGIN
 ) {
     // Schema cache for primary_key_alias resolution (parity with the other
     // clients). Always created; a no-op when disabled. Shared with every
@@ -149,7 +150,11 @@ class EkoDBClient private constructor(
         }
     }
 
+    // Redirects are read by [RedirectGuard], never by Ktor's own following. It
+    // is installed last, so it sits inside any redirect plugin a caller brought.
     private val client: HttpClient = injectedClient?.config {
+        followRedirects = false
+        install(RedirectGuard) { policy = redirectPolicy }
         if (format == SerializationFormat.MESSAGEPACK) {
             // Added to the caller's own content negotiation, which keeps its JSON converter.
             install(ContentNegotiation) { register(MessagePackContentType, MessagePackConverter()) }
@@ -161,6 +166,9 @@ class EkoDBClient private constructor(
             socketTimeoutMillis = timeout * 1000
         }
     } ?: HttpClient(CIO) {
+        followRedirects = false
+        install(RedirectGuard) { policy = redirectPolicy }
+
         install(ContentNegotiation) {
             json(Json {
                 prettyPrint = true
@@ -217,6 +225,7 @@ class EkoDBClient private constructor(
                 check(token.isNotEmpty())
                 val response = client.request("$baseUrl$path") {
                     this.method = method
+                    attributes.put(unredirectedRequest, UnredirectedRequest.ADMIN)
                     bearerAuth(token)
                     contentType(ContentType.Application.Json)
                     accept(ContentType.Application.Json)
@@ -232,6 +241,10 @@ class EkoDBClient private constructor(
             }
         } catch (error: AdminStatusFailure) {
             throw IllegalStateException("Admin request failed (HTTP ${error.status})")
+        } catch (error: EkoDBHttpException) {
+            // Only a refused redirect raises one here. Its message holds the
+            // status and the target, and nothing else the server sent.
+            throw IllegalStateException(error.message)
         } catch (error: kotlinx.coroutines.CancellationException) {
             throw error
         } catch (_: Exception) {
@@ -283,6 +296,8 @@ class EkoDBClient private constructor(
 
         // Exchange API key for JWT token
         val response = client.post("$baseUrl/api/auth/token") {
+            // The body is the API key: no redirect is followed, whatever the policy.
+            attributes.put(unredirectedRequest, UnredirectedRequest.TOKEN_EXCHANGE)
             contentType(getContentTypeForRequest())
             header("Accept", getContentTypeForRequest().toString())
             setBody(buildJsonObject {
@@ -2424,6 +2439,7 @@ class EkoDBClient private constructor(
         private var schemaCacheTtlMs: Long = 300_000
         private var schemaCacheMax: Int = 100
         private var httpClient: HttpClient? = null
+        private var redirectPolicy: RedirectPolicy = RedirectPolicy.SAME_ORIGIN
 
         // Requests are built as "$baseUrl/api/...", so a trailing slash would make "//api/...".
         fun baseUrl(url: String) = apply { this.baseUrl = url.trimEnd('/') }
@@ -2455,12 +2471,20 @@ class EkoDBClient private constructor(
         fun format(format: SerializationFormat) = apply { this.format = format }
 
         /**
+         * What happens when a server answers with a redirect (default
+         * [RedirectPolicy.SAME_ORIGIN]). The token exchange never follows one,
+         * and neither does a WebSocket upgrade.
+         */
+        fun redirectPolicy(policy: RedirectPolicy) = apply { this.redirectPolicy = policy }
+
+        /**
          * Use a caller-supplied HTTP client, including its engine and transport
          * plugins. The builder timeout is applied to a configured copy of this
          * client. Configure content negotiation, compression, logging, and
          * WebSockets on the supplied client; the defaults used by the built-in
-         * CIO client are not installed on it. Close the original supplied
-         * client separately.
+         * CIO client are not installed on it. [redirectPolicy] replaces its
+         * redirect handling; leave redirects an engine follows by itself, below
+         * Ktor, turned off. Close the original supplied client separately.
          */
         fun httpClient(client: HttpClient) = apply { this.httpClient = client }
 
@@ -2468,7 +2492,7 @@ class EkoDBClient private constructor(
             require(apiKey.isNotEmpty()) { "API key is required" }
             return EkoDBClient(
                 baseUrl, apiKey, timeout, maxRetries, format,
-                schemaCacheEnabled, schemaCacheTtlMs, schemaCacheMax, httpClient
+                schemaCacheEnabled, schemaCacheTtlMs, schemaCacheMax, httpClient, redirectPolicy
             )
         }
     }

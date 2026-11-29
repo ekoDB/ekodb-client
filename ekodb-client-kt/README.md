@@ -777,6 +777,41 @@ the original supplied client separately when finished.
 send these options as query parameters. Omitted options leave the server
 defaults in effect.
 
+### Redirects
+
+The token exchange sends the API key in its request body, so the client never
+follows a redirect of it. A server or proxy that redirects the token route (for
+example `http` to `https`) yields an error: set the base URL to the address the
+server answers on.
+
+`redirectPolicy(...)` on the builder says what happens to a redirect of any
+other request:
+
+| Policy                                 | Behaviour                                                                                                                           |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `RedirectPolicy.SAME_ORIGIN` (default) | Follows up to 10 redirects that stay on the origin (scheme, host and port) of the request. A redirect leaving the origin is refused |
+| `RedirectPolicy.NEVER`                 | Follows no redirect                                                                                                                 |
+
+The policy replaces the redirect handling of a client passed to
+`httpClient(...)`. Redirects an engine follows by itself, below Ktor (for
+example OkHttp's `followRedirects` when it is turned on), are outside the
+client's reach: leave them off. The `EkoDBAdminClient` never follows a redirect,
+and a WebSocket upgrade is never redirected.
+
+A refused redirect is an `EkoDBHttpException` with the redirect `statusCode`,
+and it is not retried (the admin client throws `IllegalStateException` naming
+the status). Its message names the target without user information, query or
+fragment; an admin request names the target's origin only, because an admin path
+can hold a key.
+
+```kotlin
+val client = EkoDBClient.builder()
+    .baseUrl("https://your-instance.example.com")
+    .apiKey("your-api-key")
+    .redirectPolicy(RedirectPolicy.NEVER)
+    .build()
+```
+
 ### Error Handling
 
 The unreleased client exposes terminal HTTP errors as `EkoDBHttpException`. Use

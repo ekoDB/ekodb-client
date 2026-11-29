@@ -51,6 +51,7 @@ mod join;
 pub mod options;
 mod query;
 mod query_builder;
+mod redirect;
 pub mod retry;
 pub mod schema;
 pub mod schema_cache;
@@ -84,6 +85,7 @@ pub use health::{
 };
 pub use join::JoinConfig;
 pub use query_builder::{QueryBuilder, SortOrder};
+pub use redirect::RedirectPolicy;
 pub use schema::{
     CollectionMetadata, DistanceMetric, FieldTypeSchema, IndexConfig, Schema,
     SchemaConstraintUpdate, VectorIndexAlgorithm,

@@ -569,7 +569,7 @@ impl WebSocketClient {
 
         let (ws_stream, _) = connect_async(request)
             .await
-            .map_err(|e| Error::WebSocket(e.to_string()))?;
+            .map_err(|e| crate::redirect::websocket_error(e, &url))?;
 
         let (mut write, mut read) = ws_stream.split();
 
