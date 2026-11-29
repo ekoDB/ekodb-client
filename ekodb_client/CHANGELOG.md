@@ -25,6 +25,9 @@ and this project adheres to
   Docker is not running: it starts Docker where it can, and otherwise stops.
   `make deploy-client-py` now runs the Rust tests and asks for confirmation, as
   the other publishers do (#444).
+- `check-publish-ready.sh` reports whether Docker is running and no longer
+  requires `maturin` on `PATH`; the Docker check does not wait when there is no
+  Colima or Docker Desktop to start (#444).
 
 ## [0.36.0] - 2026-11-29
 
