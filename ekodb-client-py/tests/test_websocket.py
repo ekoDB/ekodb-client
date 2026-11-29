@@ -55,7 +55,7 @@ class TestClientChatToolMethods:
     def test_client_has_submit_chat_tool_keepalive(self):
         # Keepalive is a liveness ping (not a result) that resets the
         # server's per-tool wait deadline for an in-flight SSE chat
-        # stream (ekoDB#530); mirrors submit_chat_tool_result.
+        # stream; mirrors submit_chat_tool_result.
         assert hasattr(Client, "submit_chat_tool_keepalive")
 
 

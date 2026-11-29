@@ -2222,7 +2222,7 @@ impl Client {
     ///
     /// This is a liveness ping, NOT a result: it resets the server's
     /// per-tool wait deadline so a long-running client tool isn't timed
-    /// out before it can submit its result (ekoDB#530).
+    /// out before it can submit its result.
     #[pyo3(signature = (chat_id, call_id))]
     fn submit_chat_tool_keepalive<'py>(
         &self,

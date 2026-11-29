@@ -2152,7 +2152,7 @@ class EkoDBClient private constructor(
      * This is a liveness ping, NOT a result: it resets the server's
      * `client_tool_timeout_secs` (default 60s) wait deadline without counting
      * as a result, so slow confirmations or long-running client tools don't get
-     * the turn timed out mid-response (ekoDB#530). Posts to the same
+     * the turn timed out mid-response. Posts to the same
      * `/tool-result` endpoint as [submitChatToolResult] with `keepalive: true`.
      */
     suspend fun submitChatToolKeepalive(chatId: String, callId: String) {
