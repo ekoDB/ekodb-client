@@ -18,6 +18,13 @@ and this project adheres to
   were built where `pip` is not on `PATH`: it installs and runs `maturin` and
   `twine` from the repository's `.venv`, and no longer passes the PyPI token as
   a command argument or overrides `~/.pypirc` with an empty one (#444).
+- `make deploy-all` and `make deploy-client-py` published Python two different
+  ways, and only the second used `.venv`. There is now one publisher,
+  `scripts/publish-python.sh`, with the build features of
+  `make deploy-client-py`. It no longer publishes without the Linux wheel when
+  Docker is not running: it starts Docker where it can, and otherwise stops.
+  `make deploy-client-py` now runs the Rust tests and asks for confirmation, as
+  the other publishers do (#444).
 
 ## [0.36.0] - 2026-11-29
 
