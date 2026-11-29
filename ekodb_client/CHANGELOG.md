@@ -23,6 +23,10 @@ and this project adheres to
   request. In a browser, TypeScript already refuses every redirect, with status
   `0`. A Kotlin client passed to `httpClient(...)` whose engine is told to
   follow redirects itself, below Ktor, is outside the client's reach (#438).
+- Kotlin: a WebSocket opened with an `http` or `https` address followed a
+  same-origin redirect of its opening request, and sent the bearer token to the
+  target. It is now refused like any other redirect of a WebSocket upgrade
+  (#438).
 
 ### Added
 
@@ -33,7 +37,8 @@ and this project adheres to
   expire or has expired, or nothing when there is none. Rust, Python and Kotlin
   clear the cache before `refresh_token` / `refreshToken` asks, so a failed one
   leaves none; TypeScript keeps the old token after a failed refresh until
-  `clearTokenCache()`. When the client asks for a token is unchanged (#438).
+  `clearTokenCache()`. The token exchange, and when the client requests a token,
+  are unchanged (#438).
 
 ## [0.35.0] - 2026-11-29
 
