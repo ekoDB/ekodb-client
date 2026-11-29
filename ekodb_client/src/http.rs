@@ -34,8 +34,9 @@ struct UpdateWithActionBody {
 }
 
 /// The `reqwest` clients that send the data requests: one for `GET` and one
-/// for every other method, because only a `GET` may follow a 301, 302 or 303
-/// and a redirect policy is not told the method of the request it answers.
+/// for `POST`, `PUT`, `PATCH` and `DELETE`, because only a `GET` or `HEAD` may
+/// follow a 301, 302 or 303 and a redirect policy is not told the method of the
+/// request it answers. No data request is a `HEAD`.
 struct DataClient {
     gets: ReqwestClient,
     others: ReqwestClient,

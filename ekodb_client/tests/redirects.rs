@@ -725,6 +725,10 @@ async fn changing_requests(sdk: &Client) -> Vec<(&'static str, Result<()>)> {
     ]
 }
 
+/// The reason of a refused redirect that would change the request.
+const WOULD_CHANGE: &str = "the redirect would change the request to a GET without its body; \
+     the server or a proxy in front of it must answer this address without that redirect";
+
 /// A server that answers every request but the token exchange with a redirect
 /// to `/moved` on its own origin.
 async fn moved_within(status: u16) -> Mock {
@@ -752,7 +756,7 @@ async fn a_redirect_that_would_change_the_request_is_refused() {
             let message = error.to_string();
             assert_names(&message, status, &format!("{}/moved", server.url()));
             assert!(
-                message.contains("the redirect would change the request"),
+                message.ends_with(WOULD_CHANGE),
                 "{status} {name}: the refusal does not say why"
             );
         }
@@ -846,4 +850,28 @@ async fn an_auth_manager_reads_its_cached_token_without_a_request() {
     auth.clear_cache().await;
     assert_eq!(auth.cached_token().await, None);
     assert_eq!(server.seen().len(), 1, "asked to read the token");
+}
+
+/// An `http` address is not a WebSocket address: no upgrade is sent to it, so
+/// there is no redirect to follow.
+#[tokio::test]
+async fn a_websocket_opened_with_an_http_address_sends_nothing() {
+    for status in [301, 302, 303, 307, 308] {
+        let server = moved_within(status).await;
+
+        let ws = client(&server.url())
+            .websocket(&server.url())
+            .await
+            .unwrap();
+        let result = ws.subscribe("things", None, None).await;
+
+        let message = result.err().unwrap().to_string();
+        assert!(
+            message.contains("URL scheme not supported"),
+            "{status}: the failure does not name the scheme"
+        );
+        // Only the token exchange reached the server.
+        let paths: Vec<_> = server.seen().into_iter().map(|s| s.path).collect();
+        assert_eq!(paths, ["/api/auth/token"], "{status}");
+    }
 }

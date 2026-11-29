@@ -6,7 +6,6 @@ import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.Url
-import io.ktor.http.isWebsocket
 import io.ktor.http.takeFrom
 import io.ktor.util.AttributeKey
 import java.net.URI
@@ -51,6 +50,13 @@ internal enum class UnredirectedRequest(val reason: String, val originOnly: Bool
     /** The token exchange of an admin client. */
     ADMIN_TOKEN_EXCHANGE(TOKEN_REASON, true),
     ADMIN("admin requests are never redirected; set the base URL to the address the server answers on", true),
+
+    /**
+     * A WebSocket upgrade, which carries the bearer token. [WebSocketClient]
+     * marks it, because an upgrade to an http or https address keeps that scheme
+     * when it is sent.
+     */
+    WEBSOCKET_UPGRADE("a WebSocket upgrade is never redirected; use the address the server answers on", false),
 }
 
 internal val unredirectedRequest = AttributeKey<UnredirectedRequest>("EkoDBUnredirectedRequest")
@@ -76,7 +82,6 @@ internal val RedirectGuard = createClientPlugin("EkoDBRedirectGuard", ::Redirect
     val policy = pluginConfig.policy
     on(Send) { request ->
         val unredirected = request.attributes.getOrNull(unredirectedRequest)
-        val webSocket = request.url.protocol.isWebsocket()
         val origin = request.url.build()
         var call = proceed(request)
         var followed = 0
@@ -86,7 +91,6 @@ internal val RedirectGuard = createClientPlugin("EkoDBRedirectGuard", ::Redirect
             val next = resolveLocation(request.url.buildString(), location)
             val nextUrl = next?.let { runCatching { Url(it.toString()) }.getOrNull() }
             val reason = when {
-                webSocket -> "a WebSocket upgrade is never redirected; use the address the server answers on"
                 unredirected != null -> unredirected.reason
                 policy == RedirectPolicy.NEVER -> "the redirect policy follows no redirect"
                 nextUrl == null -> "the server named an address that cannot be read"
@@ -94,8 +98,8 @@ internal val RedirectGuard = createClientPlugin("EkoDBRedirectGuard", ::Redirect
                     "the redirect leaves the origin of the request; " +
                         "set the base URL to the address the server answers on"
                 status in changingStatuses && request.method !in unchangedMethods ->
-                    "the redirect would change the request; " +
-                        "set the base URL to the address the server answers on"
+                    "the redirect would change the request to a GET without its body; " +
+                        "the server or a proxy in front of it must answer this address without that redirect"
                 followed >= MAX_REDIRECTS -> "too many redirects"
                 else -> null
             }

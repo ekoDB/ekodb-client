@@ -43,7 +43,7 @@ const reasons = {
   origin:
     "the redirect leaves the origin of the request; set the base URL to the address the server answers on",
   change:
-    "the redirect would change the request; set the base URL to the address the server answers on",
+    "the redirect would change the request to a GET without its body; the server or a proxy in front of it must answer this address without that redirect",
   count: "too many redirects",
   unreadable: "the server named an address that cannot be read",
   hidden:

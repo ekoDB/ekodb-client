@@ -291,7 +291,7 @@ try:
     await client.list_collections()
 except ApiError as error:
     if error.status in (301, 302, 303, 307, 308):
-        print(f"fix the base URL: {error.message}")
+        print(f"redirect refused: {error.message}")
 ```
 
 #### `await client.cached_token() -> str | None`

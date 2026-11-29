@@ -35,6 +35,11 @@ import kotlin.test.assertTrue
 private const val API_KEY = "mock-api-key"
 private const val TOKEN = "mock-bearer-token"
 
+/** The reason of a refused redirect that would change the request. */
+private const val WOULD_CHANGE =
+    "the redirect would change the request to a GET without its body; " +
+        "the server or a proxy in front of it must answer this address without that redirect"
+
 /** Redirect handling at the HTTP and WebSocket boundary, against local mock servers on ephemeral ports. */
 class RedirectTest {
     private data class Seen(val method: String, val path: String, val authorization: String?, val body: String)
@@ -244,6 +249,27 @@ class RedirectTest {
         }
     }
 
+    /** An upgrade is an upgrade whatever scheme the address was given with. */
+    @Test
+    fun `a websocket opened with an http address is never redirected`() {
+        for (status in listOf(301, 302, 303, 307, 308)) {
+            for (supplied in listOf(false, true)) {
+                val server = movedWithin(status)
+                val builder = EkoDBClient.builder().baseUrl(server.url).apiKey(API_KEY)
+                if (supplied) builder.httpClient(eagerClient())
+
+                val message = failure { builder.build().websocket(server.url).connect() }
+
+                val label = "$status supplied=$supplied"
+                assertEquals(0, server.hits("/moved"), "$label: the target was asked")
+                assertTrue(status.toString() in message, "$label: the refusal does not name the status")
+                assertTrue("${server.url}/moved" in message, "$label: the refusal does not name the target")
+                assertTrue("a WebSocket upgrade is never redirected" in message, "$label: the refusal does not say why")
+                assertEquals(1, server.hits("/api/ws"), "$label retried")
+            }
+        }
+    }
+
     @Test
     fun `the admin token exchange never follows a redirect`() {
         for (status in listOf(307, 308)) {
@@ -364,7 +390,7 @@ class RedirectTest {
                     val label = "$status $name supplied=$supplied"
                     assertTrue(status.toString() in message, "$label: the refusal does not name the status")
                     assertTrue("${server.url}/moved" in message, "$label: the refusal does not name the target")
-                    assertTrue("the redirect would change the request" in message, "$label: the refusal does not say why")
+                    assertTrue(WOULD_CHANGE in message, "$label: the refusal does not say why")
                 }
 
                 assertEquals(0, server.hits("/moved"), "$status supplied=$supplied: the target was asked")
