@@ -67,6 +67,10 @@ and this project adheres to
 - Update the TypeScript lockfile dependencies `ws` to 8.23.0 (#400) and `vitest`
   to 5.1.1 (#431), and the Python development dependency `ruff` to 0.17.6
   (#432).
+- Examples: `make test-examples` was run against a live server with the redirect
+  handling and the dependency updates, and the committed transcripts
+  (`examples/test-examples.md`, the per-language files and
+  `test-examples-rag.md`) record that run (#438).
 
 ### Fixed
 
