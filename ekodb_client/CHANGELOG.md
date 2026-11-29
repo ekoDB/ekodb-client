@@ -69,6 +69,8 @@ and this project adheres to
   of `EkoDBClient` are replaced by `protected originOnlyRefusals: boolean`. A
   subclass that wants redirect refusals to name an origin only sets it to `true`
   (#438).
+- The committed example transcripts are refreshed from a `make test-examples`
+  run of this change, in all the client languages (#438).
 
 ### Added
 
