@@ -49,6 +49,12 @@ fi
 EOF
     stub "$BIN/docker" <<'EOF'
 echo "docker $*" >>"$STATE/calls"
+[ -f "$STATE/docker-down" ] && [ "$1" = info ] && exit 1
+[ -f "$STATE/docker-build-fails" ] && [ "$1" = run ] && exit 1
+exit 0
+EOF
+    stub "$BIN/sleep" <<'EOF'
+exit 0
 EOF
     stub "$BIN/open" <<'EOF'
 echo "open $*" >>"$STATE/calls"
@@ -117,7 +123,7 @@ PUBLISHING='npm publish|cargo publish|twine upload'
 EXTRA=()
 
 reset
-for tool in npm node cargo docker open pip python3; do
+for tool in npm node cargo docker open pip python3 sleep; do
     run '' bash -c "command -v $tool"
     if [ "$OUTPUT" != "$BIN/$tool" ]; then
         echo "FAIL the $tool stub does not resolve first ($OUTPUT); stopping."
@@ -226,6 +232,39 @@ EXTRA=()
 run 'y' bash scripts/publish-python.sh
 check "Python publish with a configuration file: uploads" called 'venv-python -m twine upload '
 check "Python publish with a configuration file: passes no credentials" not_called 'upload .*(-p |user=__token__)'
+
+reset
+EXTRA=(MATURIN_PYPI_TOKEN=pypi-fixture)
+run 'y' bash scripts/publish-python.sh
+check "Python publish: the Linux wheel is built with rustls" \
+    called 'docker run .*maturin build --release --manylinux 2_28 --no-default-features --features rustls'
+check "Python publish: the macOS wheel and sdist are built with rustls" \
+    called 'venv-python -m maturin build --release --no-default-features --features rustls --sdist'
+
+# No release goes out without its Linux wheel.
+reset
+EXTRA=(MATURIN_PYPI_TOKEN=pypi-fixture CARGO_REGISTRY_TOKEN=fixture)
+: >"$STATE/docker-down"
+run 'y' bash scripts/publish-all.sh --rust --python
+check "Docker not running: the run fails" failed
+check "Docker not running: says so" says "Docker: not running"
+check "Docker not running: nothing published" not_called "$PUBLISHING"
+
+reset
+: >"$STATE/docker-build-fails"
+run 'y' bash scripts/publish-python.sh
+check "Linux build fails: the publish fails" failed
+check "Linux build fails: nothing uploaded" not_called 'twine upload'
+EXTRA=()
+
+# One Python publisher: each make target runs the script that deploy-all runs.
+# make only prints its commands here.
+for target in deploy-client-py deploy-client-py-simple; do
+    OUTPUT="$(make -n -C "$SOURCE/.." "$target" 2>&1)"
+    check "make $target runs publish-python.sh" says "scripts/publish-python.sh"
+    check "make $target has no publish steps of its own" \
+        bash -c '[[ "$1" != *"twine upload"* && "$1" != *"maturin build"* ]]' _ "$OUTPUT"
+done
 
 if [ "$FAILURES" -ne 0 ]; then
     echo "Publish preflight tests: $FAILURES failed."

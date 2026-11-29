@@ -24,6 +24,10 @@ login command, so missing Sonatype credentials stop the run. When
 npm's login is verified. A crates.io or PyPI token is only checked to be
 present; an expired one fails at the upload.
 
+The Python publish also needs Docker for the Linux wheel: it is started where
+that can be done, and without it nothing is published. `make deploy-client-py`
+and `make deploy-all` run the same script.
+
 ### Rust (crates.io)
 
 - Install Rust: https://rustup.rs/
