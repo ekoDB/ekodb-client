@@ -1,4 +1,5 @@
 //! API-key administration, separate from data CRUD. Returned records contain secrets.
+use crate::redirect::{self, Guard};
 use crate::{AuthManager, Error, Result};
 use reqwest::{Client as HttpClient, Method, StatusCode};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -304,15 +305,18 @@ impl AdminClient {
         {
             return Err(Error::InvalidConfig("Invalid admin configuration".into()));
         }
-        let http = HttpClient::builder()
-            .timeout(timeout)
-            .redirect(reqwest::redirect::Policy::none())
-            .build()
-            .map_err(|_| safe_error())?;
+        let client = |guard| {
+            HttpClient::builder()
+                .timeout(timeout)
+                .redirect(redirect::policy(guard))
+                .build()
+                .map_err(|_| safe_error())
+        };
+        let http = client(Guard::Admin)?;
         let auth = Arc::new(AuthManager::new(
             api_key.into(),
             base_url.clone(),
-            http.clone(),
+            client(Guard::TokenExchange)?,
         ));
         Ok(Self {
             http,
@@ -334,11 +338,7 @@ impl AdminClient {
         read_delete_body: bool,
     ) -> Result<Value> {
         let url = self.base_url.join(path).map_err(|_| safe_error())?;
-        let mut token = self
-            .auth
-            .get_token()
-            .await
-            .map_err(|_| Error::Authentication("Admin authentication failed".into()))?;
+        let mut token = self.auth.get_token().await.map_err(authentication_error)?;
         for attempt in 0..2 {
             if token.trim().is_empty() {
                 return Err(Error::Authentication(
@@ -353,14 +353,17 @@ impl AdminClient {
             if let Some(value) = &body {
                 request = request.json(value);
             }
-            let response = request.send().await.map_err(|_| safe_error())?;
+            let response = request
+                .send()
+                .await
+                .map_err(|error| redirect::refusal(&error).map_or_else(safe_error, Error::from))?;
             let status = response.status();
             if status == StatusCode::UNAUTHORIZED && attempt == 0 {
                 token = self
                     .auth
                     .refresh_token()
                     .await
-                    .map_err(|_| Error::Authentication("Admin authentication failed".into()))?;
+                    .map_err(authentication_error)?;
                 continue;
             }
             if !status.is_success() {
@@ -772,6 +775,15 @@ fn supported_version(version: &str) -> bool {
     ) {
         (Some(current), Some(minimum)) => current >= minimum,
         _ => false,
+    }
+}
+/// A failed token exchange without any server text. A refused redirect keeps
+/// its status and its target: it is the only [`Error::Api`] the exchange
+/// returns.
+fn authentication_error(error: Error) -> Error {
+    match error {
+        refused @ Error::Api { .. } => refused,
+        _ => Error::Authentication("Admin authentication failed".into()),
     }
 }
 fn safe_error() -> Error {

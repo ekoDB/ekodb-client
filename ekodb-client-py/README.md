@@ -237,7 +237,7 @@ results = await client.find("users", query)
 
 ### Client
 
-#### `Client.new(base_url: str, api_key: str, should_retry: bool = True, max_retries: int = 3, timeout_secs: int = 30, format: SerializationFormat | None = None) -> Client`
+#### `Client.new(base_url: str, api_key: str, should_retry: bool = True, max_retries: int = 3, timeout_secs: int = 30, format: SerializationFormat | None = None, schema_cache: bool = False, schema_cache_ttl_secs: int | None = None, schema_cache_max: int | None = None, follow_redirects: bool = True) -> Client`
 
 Create a new ekoDB client.
 
@@ -252,10 +252,40 @@ Create a new ekoDB client.
   update, delete and their batch forms). Default:
   `SerializationFormat.MessagePack`; pass `SerializationFormat.Json` to send
   JSON there too. Every other route always uses JSON.
+- `schema_cache`, `schema_cache_ttl_secs`, `schema_cache_max`: The in-memory
+  schema cache used to resolve record ids (default: off)
+- `follow_redirects`: Follow redirects that stay on the origin of the request
+  (default: True). See [Redirects](#redirects)
 
 **Returns:**
 
 - A new `Client` instance
+
+#### Redirects
+
+The token exchange sends the API key in its request body, so the client never
+follows a redirect of it. A server or proxy that redirects the token route (for
+example `http` to `https`) yields an error: set the base URL to the address the
+server answers on.
+
+With `follow_redirects=True` a redirect of any other request is followed, up to
+10 times, while it stays on the origin (scheme, host and port) of the request; a
+redirect leaving the origin is refused. With `follow_redirects=False` every
+redirect is refused. The `AdminClient` never follows one, and a WebSocket
+upgrade is never redirected.
+
+A refused redirect raises `ApiError` with the redirect status, and it is not
+retried (the `AdminClient` raises `RuntimeError` naming the status). The message
+names the target without user information, query or fragment; an admin request
+names the target's origin only, because an admin path can hold a key.
+
+```python
+try:
+    await client.list_collections()
+except ApiError as error:
+    if error.status in (301, 302, 303, 307, 308):
+        print(f"fix the base URL: {error.message}")
+```
 
 ### RateLimitInfo
 

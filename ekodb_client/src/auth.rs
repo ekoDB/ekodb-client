@@ -1,7 +1,9 @@
 //! Authentication management for ekoDB client
 
 use crate::error::{Error, Result};
-use reqwest::Client;
+use crate::redirect;
+use reqwest::header::{CONTENT_LENGTH, CONTENT_TYPE};
+use reqwest::{Body, Client};
 use serde_json::{Value, json};
 use tokio::sync::RwLock;
 use url::Url;
@@ -17,6 +19,16 @@ pub struct AuthManager {
 }
 
 impl AuthManager {
+    /// Create a manager that exchanges `api_key` for tokens at `base_url`,
+    /// sending through `client`.
+    ///
+    /// The exchange is never redirected, whatever `client` is set to do: its
+    /// body is sent once and cannot be replayed to a redirect target, and a
+    /// redirected answer is refused. A client that follows redirects still
+    /// requests the target of a 301, 302 or 303, without the key; build it with
+    /// `reqwest::redirect::Policy::none()` to stop that request too.
+    /// [`Client`](crate::Client) and [`AdminClient`](crate::admin::AdminClient)
+    /// follow none.
     pub fn new(api_key: String, base_url: Url, client: Client) -> Self {
         Self {
             api_key,
@@ -57,12 +69,23 @@ impl AuthManager {
     /// Fetch a fresh token from the server and cache it.
     async fn fetch_new_token(&self) -> Result<String> {
         let token_url = self.base_url.join("/api/auth/token")?;
+        // A body streamed once cannot be replayed, so no HTTP client can send
+        // the key again to the target of a 307 or 308.
+        let body = serde_json::to_vec(&json!({ "api_key": self.api_key }))?;
+        let length = body.len();
+        let body = futures_util::stream::once(async move { Ok::<_, std::io::Error>(body) });
         let response = self
             .client
-            .post(token_url)
-            .json(&json!({ "api_key": self.api_key }))
+            .post(token_url.clone())
+            .header(CONTENT_TYPE, "application/json")
+            .header(CONTENT_LENGTH, length)
+            .body(Body::wrap_stream(body))
             .send()
             .await?;
+
+        if let Some(refused) = redirect::token_answer(&response, &token_url) {
+            return Err(refused);
+        }
 
         if !response.status().is_success() {
             let status = response.status();

@@ -136,7 +136,7 @@ describe("admin wire contract", () => {
     request.mockResolvedValueOnce(response({ error: "new-secret" }, 307));
     await expect(admin().createApiKey()).rejects.toThrow("HTTP 307");
     expect(
-      request.mock.calls.every(([, options]) => options?.redirect === "error"),
+      request.mock.calls.every(([, options]) => options?.redirect === "manual"),
     ).toBe(true);
   });
   it("registers a non-admin key with exact JSON and both credentials", async () => {
@@ -168,7 +168,7 @@ describe("admin wire contract", () => {
         Accept: "application/json",
         "Content-Type": "application/json",
       },
-      redirect: "error",
+      redirect: "manual",
     });
     expect(JSON.parse(options!.body as string)).toEqual({
       api_key: "admin-secret",

@@ -10,7 +10,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 pub enum Error {
     /// HTTP request failed
     #[error("HTTP request failed: {0}")]
-    Http(#[from] reqwest::Error),
+    Http(#[source] reqwest::Error),
 
     /// API returned an error response
     #[error("API error ({code}): {message}")]
@@ -95,6 +95,17 @@ pub enum Error {
     /// Tool execution failed (server returned success=false)
     #[error("Tool execution failed: {0}")]
     ToolExecution(String),
+}
+
+impl From<reqwest::Error> for Error {
+    /// A refused redirect becomes [`Error::Api`] with the redirect status;
+    /// every other failure is [`Error::Http`].
+    fn from(error: reqwest::Error) -> Self {
+        match crate::redirect::refusal(&error) {
+            Some(refused) => refused.into(),
+            None => Error::Http(error),
+        }
+    }
 }
 
 impl Error {

@@ -15,6 +15,7 @@ export {
   HealthUnknown,
 } from "./client";
 export type { HealthState, ScheduleStats } from "./client";
+export type { RedirectPolicy } from "./redirect";
 export { QueryBuilder, SortOrder } from "./query-builder";
 export { queryExpression, assertQueryExpression } from "./query-expression";
 export type {

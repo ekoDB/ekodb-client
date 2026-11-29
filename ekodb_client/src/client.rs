@@ -3,6 +3,7 @@
 use crate::auth::AuthManager;
 use crate::error::{Error, Result};
 use crate::http::HttpClient;
+use crate::redirect::{self, Guard, RedirectPolicy};
 use crate::schema::{CollectionMetadata, Schema, SchemaConstraintUpdate};
 use crate::search::{DistinctValuesQuery, DistinctValuesResponse, SearchQuery, SearchResponse};
 use crate::types::{FieldType, Query, Record};
@@ -49,6 +50,8 @@ pub struct Client {
     schema_cache: Arc<crate::schema_cache::SchemaCache>,
     /// Base URL stored for WS URL derivation in connect_ws()
     base_url: String,
+    /// Applied to the HTTP client of each SSE subscription.
+    redirect_policy: RedirectPolicy,
 }
 
 impl Client {
@@ -3472,14 +3475,16 @@ impl Client {
 
         let url = parsed_url.to_string();
 
-        let client = reqwest::Client::new();
+        // No timeout: the subscription stays open.
+        let client = reqwest::Client::builder()
+            .redirect(redirect::policy(Guard::Data(self.redirect_policy)))
+            .build()?;
         let response = client
             .get(&url)
             .header("Authorization", format!("Bearer {}", token))
             .header("Accept", "text/event-stream")
             .send()
-            .await
-            .map_err(Error::Http)?;
+            .await?;
 
         if !response.status().is_success() {
             return Err(Error::Api {
@@ -3593,6 +3598,7 @@ pub struct ClientBuilder {
     schema_cache_enabled: bool,
     schema_cache_ttl: Option<Duration>,
     schema_cache_max: Option<usize>,
+    redirect_policy: RedirectPolicy,
 }
 
 impl ClientBuilder {
@@ -3737,6 +3743,30 @@ impl ClientBuilder {
         self
     }
 
+    /// Set what the client does when a server answers with a redirect.
+    ///
+    /// The token exchange never follows one, whatever is set here, and neither
+    /// does a WebSocket upgrade.
+    ///
+    /// Default: [`RedirectPolicy::SameOrigin`]
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use ekodb_client::{Client, RedirectPolicy};
+    ///
+    /// let client = Client::builder()
+    ///     .base_url("https://api.ekodb.net")
+    ///     .api_key("your-api-key")
+    ///     .redirect_policy(RedirectPolicy::Never)
+    ///     .build()?;
+    /// # Ok::<(), ekodb_client::Error>(())
+    /// ```
+    pub fn redirect_policy(mut self, policy: RedirectPolicy) -> Self {
+        self.redirect_policy = policy;
+        self
+    }
+
     /// Build the client
     ///
     /// # Errors
@@ -3768,10 +3798,15 @@ impl ClientBuilder {
             max_retries as u32,
             should_retry,
             format,
+            self.redirect_policy,
         )?;
 
-        // Create reqwest client for auth
-        let reqwest_client = reqwest::Client::builder().timeout(timeout).build()?;
+        // Create reqwest client for auth. It follows no redirect: the token
+        // exchange sends the API key in its body.
+        let reqwest_client = reqwest::Client::builder()
+            .timeout(timeout)
+            .redirect(redirect::policy(Guard::TokenExchange))
+            .build()?;
 
         // Create auth manager with API key
         let auth = AuthManager::new(api_key, base_url, reqwest_client);
@@ -3788,6 +3823,7 @@ impl ClientBuilder {
             auth: Arc::new(auth),
             schema_cache: Arc::new(schema_cache),
             base_url: base_url_str,
+            redirect_policy: self.redirect_policy,
         })
     }
 }
