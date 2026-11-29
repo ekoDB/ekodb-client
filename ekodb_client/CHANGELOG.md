@@ -17,9 +17,11 @@ and this project adheres to
   token route (for example `http` to `https`) now yields an error, and the base
   URL must be corrected.** `AuthManager` in Rust sends the key as a body that
   cannot be replayed, so it is not re-sent even through a caller's HTTP client
-  that follows redirects. Kotlin's own client did not re-send it; a client
-  passed to `httpClient(...)` that follows redirects of a `POST` did, for the
-  token exchange and for the admin client's key registration (#438).
+  that follows redirects. Such a client still requests the target of a 301, 302
+  or 303, without the key, and that answer is refused. Kotlin's own client did
+  not re-send it; a client passed to `httpClient(...)` that follows redirects of
+  a `POST` did, for the token exchange and for the admin client's key
+  registration (#438).
 - Rust, Python: a second redirect no longer carries the bearer token to another
   origin. Data requests and `subscribe_sse` dropped the `Authorization` header
   on the first redirect to another host or port, and sent it again on the next
