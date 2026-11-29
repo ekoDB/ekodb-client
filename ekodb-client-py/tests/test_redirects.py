@@ -267,12 +267,28 @@ async def test_a_websocket_opened_with_an_http_address_sends_nothing(status):
 @pytest.mark.parametrize("to", TARGETS)
 @pytest.mark.parametrize("status", STATUSES)
 async def test_a_health_probe_follows_no_redirect(status, to):
-    with redirecting(status, to, "token exchange") as (url, seen, received, _):
-        health = await client(url).health_status()
+    with redirecting(status, to, "token exchange") as (url, seen, received, target):
+        sdk = client(url)
+        with pytest.raises(ApiError) as caught:
+            await sdk.health()
+        snapshot = await sdk.health_status()
 
-        assert health.reachable is False
+        assert caught.value.status == status
+        assert_refusal(str(caught.value), status, f"{target}/moved", "health")
+        assert snapshot.reachable is False
         check("/moved" not in seen, "the target was asked")
         check(received == [], "the other origin was asked")
+        # One probe each.
+        check(len(seen) == 2, "sent again")
+
+
+@pytest.mark.asyncio
+async def test_a_failed_health_probe_is_not_a_refusal():
+    with serve(lambda path, earlier: (500, None, "")) as (url, _):
+        sdk = client(url)
+
+        assert await sdk.health() is False
+        assert (await sdk.health_status()).reachable is False
 
 
 # One request path of the admin client each: which request is redirected, and the

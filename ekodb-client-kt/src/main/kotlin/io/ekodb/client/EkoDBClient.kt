@@ -88,6 +88,9 @@ data class HealthStatus(
     }
 }
 
+/** The health snapshot of a server that could not be reached. */
+private fun unreachableHealth() = HealthStatus(false, HealthState.UNKNOWN, false, null)
+
 /**
  * Interprets a parsed /api/health body per the shared health contract. A
  * missing/non-string `status` on a reachable body fails safe to `"degraded"`; a
@@ -97,7 +100,7 @@ data class HealthStatus(
  */
 fun parseHealthStatus(body: JsonObject?): HealthStatus {
     if (body == null) {
-        return HealthStatus(false, HealthState.UNKNOWN, false, null)
+        return unreachableHealth()
     }
     // Safe casts (as? JsonPrimitive) so a malformed (non-primitive) field
     // degrades gracefully; isString ensures only a real string status is kept.
@@ -1043,10 +1046,15 @@ class EkoDBClient private constructor(
     }
 
     /**
-     * Health check - verify the ekoDB server is responding
+     * Health check - verify the ekoDB server is responding. A server that
+     * reports `degraded` is responding.
+     *
+     * @return false when the server cannot be reached
+     * @throws EkoDBHttpException when the probe is answered with a redirect,
+     * which is not followed. It carries the status and names the target.
      */
     suspend fun health(): Boolean {
-        return healthStatus().reachable
+        return probeHealth().reachable
     }
 
     /**
@@ -1054,19 +1062,33 @@ class EkoDBClient private constructor(
      * A reachable server that reports `degraded` yields `reachable = true`
      * (the server returns HTTP 200 while degraded on purpose, so it must not be
      * treated as down); an unreachable server yields
-     * `{ reachable = false, status = UNKNOWN }`.
+     * `{ reachable = false, status = UNKNOWN }`. It does not throw for such a
+     * server, a refused redirect included; use [health] to learn of a refused
+     * redirect.
      */
     suspend fun healthStatus(): HealthStatus {
         return try {
+            probeHealth()
+        } catch (e: EkoDBHttpException) {
+            unreachableHealth()
+        }
+    }
+
+    /** One health probe. Of its failures only a refused redirect is thrown. */
+    private suspend fun probeHealth(): HealthStatus {
+        return try {
             val response = client.get("$baseUrl/api/health")
             if (!response.status.isSuccess()) {
-                HealthStatus(false, HealthState.UNKNOWN, false, null)
+                unreachableHealth()
             } else {
                 val body: JsonObject = response.body()
                 parseHealthStatus(body)
             }
+        } catch (refused: EkoDBHttpException) {
+            // Thrown here only for a redirect.
+            throw refused
         } catch (e: Exception) {
-            HealthStatus(false, HealthState.UNKNOWN, false, null)
+            unreachableHealth()
         }
     }
 

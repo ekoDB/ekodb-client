@@ -73,24 +73,34 @@ impl HttpClient {
         })
     }
 
-    /// Structured, degraded-tolerant health snapshot. An unreachable/unparseable
-    /// probe yields `{ reachable: false, status: Unknown }` rather than an error.
+    /// Structured, degraded-tolerant health snapshot. It never fails: an
+    /// unreachable or unparseable probe, a refused redirect included, yields
+    /// `{ reachable: false, status: Unknown }`.
     pub async fn health_status(&self) -> HealthStatus {
+        self.probe_health()
+            .await
+            .unwrap_or_else(|_| HealthStatus::unreachable())
+    }
+
+    /// One health probe. Of its failures only a refused redirect is an error.
+    pub(crate) async fn probe_health(&self) -> Result<HealthStatus> {
         let url = match self.base_url.join("/api/health") {
             Ok(u) => u,
-            Err(_) => return HealthStatus::unreachable(),
+            Err(_) => return Ok(HealthStatus::unreachable()),
         };
         let response = match self.client.get(url).send().await {
             Ok(r) => r,
-            Err(_) => return HealthStatus::unreachable(),
+            // The one API error a send reports: a refused redirect.
+            Err(refused @ Error::Api { .. }) => return Err(refused),
+            Err(_) => return Ok(HealthStatus::unreachable()),
         };
         if !response.status().is_success() {
-            return HealthStatus::unreachable();
+            return Ok(HealthStatus::unreachable());
         }
-        match response.json::<serde_json::Value>().await {
+        Ok(match response.json::<serde_json::Value>().await {
             Ok(body) => parse_health_status(&body),
             Err(_) => HealthStatus::unreachable(),
-        }
+        })
     }
 
     /// Check if a path should use JSON instead of MessagePack

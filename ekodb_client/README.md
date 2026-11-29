@@ -117,8 +117,9 @@ The error is `Error::Api` with the redirect status, and it is not retried. Its
 message names the target without user information, query or fragment, and says
 `redirects are not followed; use an address the server answers without a redirect`.
 Every `AdminClient` refusal names the target's origin only, because an admin
-path can hold a key. `health_status()` reports a redirected probe as not
-reachable.
+path can hold a key. `health()` returns it for a redirected probe.
+`health_status()` never fails: it reports that server, like one it cannot reach,
+as not reachable.
 
 The server that answered with the redirect received the request and may already
 have acted on it, so do not assume a refused write was not applied.

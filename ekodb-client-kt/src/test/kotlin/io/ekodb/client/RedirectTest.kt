@@ -345,13 +345,29 @@ class RedirectTest {
                 for (supplied in listOf(false, true)) {
                     val case = "$status $to supplied=$supplied"
                     val fixture = redirecting(status, to, At.TOKEN_EXCHANGE)
+                    val sdk = client(fixture.server.url, supplied)
 
-                    assertFalse(client(fixture.server.url, supplied).healthStatus().reachable, case)
+                    val error = thrown { sdk.health() }
+                    val snapshot = sdk.healthStatus()
 
-                    assertNotFollowed(fixture, At.TOKEN_EXCHANGE, case)
+                    assertHttpRefusal(error, status, "${fixture.target}/moved", case)
+                    assertFalse(snapshot.reachable, case)
+                    assertEquals(0, fixture.server.hits("/moved"), "$case: the target was asked")
+                    assertEquals(0, fixture.other.seen.size, "$case: the other origin was asked")
+                    // One probe each.
+                    assertEquals(2, fixture.server.seen.size, "$case: sent again")
                 }
             }
         }
+    }
+
+    @Test
+    fun `a failed health probe is not a refusal`() = runBlocking<Unit> {
+        val server = mock { _, _ -> Reply(500) }
+        val sdk = client(server.url)
+
+        assertFalse(sdk.health())
+        assertFalse(sdk.healthStatus().reachable)
     }
 
     @Test

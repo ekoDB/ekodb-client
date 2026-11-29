@@ -123,6 +123,14 @@ class RedirectRefusedError extends EkoDBApiError {
 const redirectRefused = (status: number, message: string) =>
   new RedirectRefusedError(status, message);
 
+/** The health snapshot of a server that could not be reached. */
+const unreachableHealth = () =>
+  new HealthStatus({
+    reachable: false,
+    status: HealthUnknown,
+    integrityOk: false,
+  });
+
 /**
  * The message of the {@link EkoDBApiError} `countDocuments` throws when the
  * server has no `POST /api/count` route: an ekoDB server older than 0.84.0.
@@ -348,11 +356,7 @@ export class HealthStatus {
  */
 export function parseHealthStatus(body: any): HealthStatus {
   if (body === null || typeof body !== "object" || Array.isArray(body)) {
-    return new HealthStatus({
-      reachable: false,
-      status: HealthUnknown,
-      integrityOk: false,
-    });
+    return unreachableHealth();
   }
   // Default to degraded; a non-empty string status is kept verbatim (matches
   // the Go client). A missing/non-string status fails safe to degraded.
@@ -2426,21 +2430,35 @@ export class EkoDBClient {
    * Health check - reports whether the ekoDB server is reachable.
    *
    * Returns `true` whenever the server responds (INCLUDING when it reports
-   * `degraded`) and `false` only when it is unreachable. The ekoDB server
-   * returns HTTP 200 while degraded on purpose, so gating on `status === "ok"`
-   * would treat a degraded-but-serving server as down. Use {@link healthStatus}
-   * for the ok/degraded distinction.
+   * `degraded`) and `false` when it is unreachable. The ekoDB server returns
+   * HTTP 200 while degraded on purpose, so gating on `status === "ok"` would
+   * treat a degraded-but-serving server as down. Use {@link healthStatus} for
+   * the ok/degraded distinction.
+   *
+   * @throws {EkoDBApiError} when the probe or its token exchange is answered
+   * with a redirect, which is not followed. The error carries the status and
+   * names the target.
    */
   async health(): Promise<boolean> {
-    return (await this.healthStatus()).reachable;
+    return (await this.probeHealth()).reachable;
   }
 
   /**
    * Structured, degraded-tolerant health. Returns a {@link HealthStatus}
-   * snapshot; an unreachable server yields `{ reachable: false, status:
-   * "unknown" }` rather than throwing.
+   * snapshot and never throws: a server that cannot be reached, a refused
+   * redirect included, yields `{ reachable: false, status: "unknown" }`. Use
+   * {@link health} to learn of a refused redirect.
    */
   async healthStatus(): Promise<HealthStatus> {
+    try {
+      return await this.probeHealth();
+    } catch {
+      return unreachableHealth();
+    }
+  }
+
+  /** One health probe. Of its failures only a refused redirect is thrown. */
+  private async probeHealth(): Promise<HealthStatus> {
     try {
       const body = await this.makeRequest<any>(
         "GET",
@@ -2450,12 +2468,9 @@ export class EkoDBClient {
         true,
       );
       return parseHealthStatus(body);
-    } catch {
-      return new HealthStatus({
-        reachable: false,
-        status: HealthUnknown,
-        integrityOk: false,
-      });
+    } catch (error) {
+      if (error instanceof RedirectRefusedError) throw error;
+      return unreachableHealth();
     }
   }
 

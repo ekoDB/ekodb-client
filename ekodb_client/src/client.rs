@@ -65,11 +65,18 @@ impl Client {
     }
 
     /// Health check — reports whether the server is reachable (tolerates a
-    /// `degraded` HTTP 200). Derived from [`health_status`](Self::health_status)
-    /// so the two never disagree; use `health_status` for the ok/degraded
-    /// distinction.
+    /// `degraded` HTTP 200). It probes as
+    /// [`health_status`](Self::health_status) does; use that one for the
+    /// ok/degraded distinction.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Api`](crate::Error::Api), with the status and the target, when
+    /// the probe is answered with a redirect, which is not followed;
+    /// [`Error::Connection`](crate::Error::Connection) when the server cannot
+    /// be reached.
     pub async fn health(&self) -> Result<()> {
-        if self.health_status().await.reachable {
+        if self.http.probe_health().await?.reachable {
             Ok(())
         } else {
             Err(crate::error::Error::Connection(
@@ -78,7 +85,10 @@ impl Client {
         }
     }
 
-    /// Structured, degraded-tolerant health snapshot.
+    /// Structured, degraded-tolerant health snapshot. It never fails: a server
+    /// that cannot be reached, a refused redirect included, is a snapshot with
+    /// `reachable: false`. Use [`health`](Self::health) to learn of a refused
+    /// redirect.
     pub async fn health_status(&self) -> crate::health::HealthStatus {
         self.http.health_status().await
     }
