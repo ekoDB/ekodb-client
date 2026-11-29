@@ -57,6 +57,16 @@ and this project adheres to
 - Rust: `Error::Http` is no longer built with `#[from]`; the conversion from
   `reqwest::Error` is unchanged apart from a refused redirect becoming
   `Error::Api` (#438).
+- Update the Rust lockfile dependencies `url` to 2.5.9 (#433) and `regex` to
+  1.13.2 (#434), and the development dependency `env_logger` to 0.11.12 (#435),
+  which moves its `jiff` dependency to 1.0.3.
+- Update Kotlin `kotlinx-serialization-json` to 1.13.0 (#403), with the Gradle
+  verification hashes of its artifacts, and the Gradle wrapper to 9.9.2 (#436).
+  The standalone Kotlin examples move to the same two versions; their wrapper
+  was at 9.8.1.
+- Update the TypeScript lockfile dependencies `ws` to 8.23.0 (#400) and `vitest`
+  to 5.1.1 (#431), and the Python development dependency `ruff` to 0.17.6
+  (#432).
 
 ### Fixed
 
