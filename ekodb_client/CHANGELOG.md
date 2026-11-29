@@ -10,23 +10,39 @@ and this project adheres to
 
 ### Security
 
-- Rust, Python, TypeScript, Kotlin: under the default same-origin policy, a 301,
-  302 or 303 answering anything other than `GET` or `HEAD` is now refused.
-  Before, the client followed it: a 301 or 302 of a `POST`, and a 303 of any
-  such method, as a `GET` without the body; a 301 or 302 of a `PUT`, `PATCH` or
-  `DELETE` with its method and body. A find or a search is a `POST`, so this
-  covers reads too. The server received the refused request and may already have
-  acted on it, so do not assume a refused write was not applied. A same-origin
-  307 or 308 is still followed with the method and body, and a redirect of a
-  `GET` or `HEAD` is still followed. The refusal is the same error as for other
-  refused redirects, names the status and says the redirect would change the
-  request. In a browser, TypeScript already refuses every redirect, with status
-  `0`. A Kotlin client passed to `httpClient(...)` whose engine is told to
-  follow redirects itself, below Ktor, is outside the client's reach (#438).
+- **Breaking.** Rust, Python, TypeScript, Kotlin: no request follows a redirect
+  any more, on the same origin either. This covers the token exchange, every
+  data, stream and admin request, a resend or retry, the health probe and the
+  WebSocket upgrade. A 301, 302, 303, 307, 308 or any other 3xx answer is an
+  error naming the status, the target without user information, query or
+  fragment (an admin client: the origin only) and
+  `redirects are not followed; use an address the server answers without a redirect`:
+  Rust `Error::Api`, Python `ApiError` (`AdminClient`: `RuntimeError`),
+  TypeScript `EkoDBApiError` (status `0` in a browser, which hides it), Kotlin
+  `EkoDBHttpException` (admin: `IllegalStateException`). It is not retried. A
+  server or proxy that redirects must be addressed where it answers. The server
+  that answered with the redirect received the request and may already have
+  acted on it, so do not assume a refused write was not applied (#438).
 - Kotlin: a WebSocket opened with an `http` or `https` address followed a
   same-origin redirect of its opening request, and sent the bearer token to the
-  target. It is now refused like any other redirect of a WebSocket upgrade
-  (#438).
+  target. A `WebSocketClient` constructed with a caller's own `HttpClient`
+  followed what that client followed, and a caller's `HttpRequestRetry` plugin
+  could send a refused request again. All are now refused once (#438).
+
+### Removed
+
+- **Breaking.** The redirect policy released in 0.35.0: Rust `RedirectPolicy`
+  and `ClientBuilder::redirect_policy`, Python
+  `Client.new(follow_redirects=...)`, TypeScript `ClientConfig.redirectPolicy`
+  and the `RedirectPolicy` type, Kotlin `RedirectPolicy`,
+  `Builder.redirectPolicy(...)` and the constructor parameter. Remove the
+  option; there is nothing to replace it with (#438).
+
+### Changed
+
+- **Breaking.** Rust: `AuthManager::new` takes a `reqwest::ClientBuilder`
+  instead of a `reqwest::Client`, replaces its redirect handling and returns a
+  `Result`, because a built client may follow redirects (#438).
 
 ### Added
 
