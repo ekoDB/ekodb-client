@@ -27,7 +27,18 @@ and this project adheres to
   same-origin redirect of its opening request, and sent the bearer token to the
   target. A `WebSocketClient` constructed with a caller's own `HttpClient`
   followed what that client followed, and a caller's `HttpRequestRetry` plugin
-  could send a refused request again. All are now refused once (#438).
+  could send a refused request again. All are now refused once. Two things on a
+  caller's own client stay outside this: redirects its engine follows by itself,
+  below Ktor, when the caller turns that on, and a plugin of the caller's that
+  sends a failed request again (#438).
+- TypeScript: an answer a redirect already brought is refused. A `fetch` put in
+  place of the platform's may follow although the client asks it not to; when
+  its answer reports `redirected`, or a `url` other than the one requested, the
+  call, the token exchange and `health()` included, fails with the refusal,
+  status `0`, and is not retried. It cannot un-send the first request, and what
+  the replacement sent after it has gone too. A replacement that reports neither
+  is not detected. An answer from another address is refused however it came
+  about, a platform that rewrites an `http` address to `https` included (#438).
 
 ### Removed
 
@@ -43,6 +54,21 @@ and this project adheres to
 - **Breaking.** Rust: `AuthManager::new` takes a `reqwest::ClientBuilder`
   instead of a `reqwest::Client`, replaces its redirect handling and returns a
   `Result`, because a built client may follow redirects (#438).
+- **Breaking.** Rust, Python, TypeScript, Kotlin: `health()` returns the refusal
+  of a redirected probe (TypeScript: or of its token exchange), with the status,
+  the target and the reason: Rust `Error::Api`, Python `ApiError`, TypeScript
+  `EkoDBApiError`, Kotlin `EkoDBHttpException`. Before, a refused redirect was
+  `Error::Connection` in Rust and `false` in the others, which a server that
+  cannot be reached still is. `health_status()` / `healthStatus()` does not
+  raise: it reports such a server as not reachable (#438).
+- Rust: `Error::Http` is `#[from]` again, so converting a `reqwest::Error`
+  always gives `Error::Http`. 0.35.0 gave `Error::Api` there for its own
+  redirect refusal; a redirect is now `Error::Api` from the request itself
+  (#438).
+- **Breaking.** TypeScript: the protected members `adminGuard` and `tokenGuard`
+  of `EkoDBClient` are replaced by `protected originOnlyRefusals: boolean`. A
+  subclass that wants redirect refusals to name an origin only sets it to `true`
+  (#438).
 
 ### Added
 
