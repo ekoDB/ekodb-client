@@ -31,13 +31,10 @@ fi
 VERSION=$(grep '^version = ' Cargo.toml | head -1 | cut -d'"' -f2)
 echo "📦 Current version: $VERSION"
 
-# Check if already logged in to crates.io
+# Check cargo and the crates.io login before building anything
 echo ""
-echo "🔐 Checking crates.io authentication..."
-if ! cargo login --help &> /dev/null; then
-    echo "❌ Error: cargo not found"
-    exit 1
-fi
+source "$SCRIPT_DIR/publish-preflight.sh"
+preflight_crates || exit 1
 
 # Run tests before publishing
 echo ""

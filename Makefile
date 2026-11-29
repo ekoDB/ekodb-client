@@ -1628,6 +1628,7 @@ test-example-env:
 	@bash scripts/test-load-root-env.sh
 	@bash scripts/test-scrub-paths.sh
 	@bash scripts/test-run-with-timeout.sh
+	@bash scripts/test-publish-preflight.sh
 	@bash scripts/test-script-modes.sh --self-test
 	@bash scripts/test-script-modes.sh
 
