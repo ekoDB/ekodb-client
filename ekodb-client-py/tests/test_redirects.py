@@ -18,13 +18,6 @@ from ekodb_client.admin import AdminClient
 
 API_KEY = "mock-api-key"
 TOKEN = "mock-bearer-token"
-SECRETS = {
-    "user name": "someone",
-    "password": "hunter2",
-    "query": "query-secret",
-    "fragment": "fragment-secret",
-    "API key": API_KEY,
-}
 
 
 class ServerV6(ThreadingHTTPServer):
@@ -129,9 +122,14 @@ def assert_names(message, status, target):
     check(target in message, "the refusal does not name the target")
 
 
-def assert_no_leak(message, secrets=SECRETS):
-    for kind, secret in secrets.items():
-        check(secret not in message, f"the refusal leaked the {kind}")
+def assert_no_leak(message, path_too=False):
+    """Fail naming the kind of a leak; every failure text is a literal."""
+    check("someone" not in message, "the refusal leaked the user name")
+    check("hunter2" not in message, "the refusal leaked the user information")
+    check("query-secret" not in message, "the refusal leaked the query")
+    check("fragment-secret" not in message, "the refusal leaked the fragment")
+    check(API_KEY not in message, "the refusal leaked the API key")
+    check(not path_too or "/moved" not in message, "the refusal leaked the path")
 
 
 def assert_refused(message, status, target):
@@ -142,7 +140,7 @@ def assert_refused(message, status, target):
 def assert_refused_admin(message, status, target):
     """An admin refusal names the target's origin and no path."""
     assert_names(message, status, f"{target}/:")
-    assert_no_leak(message, {**SECRETS, "path": "/moved"})
+    assert_no_leak(message, path_too=True)
 
 
 def hits(seen, path):
