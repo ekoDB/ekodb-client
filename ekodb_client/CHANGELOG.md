@@ -43,10 +43,15 @@ and this project adheres to
   than `GET` or `HEAD`, and a 301, 302 or 303 of a `POST` as a `GET` (#438).
 - A refused redirect is an error naming the status and the target without user
   information, query or fragment, and is not retried: Rust `Error::Api`, Python
-  `ApiError`, TypeScript `EkoDBApiError`, Kotlin `EkoDBHttpException`. An admin
-  client names the target's origin only for its requests. A WebSocket upgrade
-  answered with a redirect reports the same; a TypeScript subscription whose
-  reconnect is redirected reports it and closes instead of dialing again (#438).
+  `ApiError` (the `AdminClient` raises `RuntimeError`), TypeScript
+  `EkoDBApiError`, Kotlin `EkoDBHttpException` (the admin client throws
+  `IllegalStateException`). Every refusal of an admin client, its token exchange
+  included, names the target's origin only. A WebSocket upgrade answered with a
+  redirect reports the same; a TypeScript subscription whose reconnect is
+  redirected reports it and closes instead of dialing again (#438).
+- TypeScript in a browser: **every redirect is now refused**, with status `0`
+  and no second request, because the page cannot see where it points. Before,
+  the browser followed it (#438).
 - Rust: `Error::Http` is no longer built with `#[from]`; the conversion from
   `reqwest::Error` is unchanged apart from a refused redirect becoming
   `Error::Api` (#438).
