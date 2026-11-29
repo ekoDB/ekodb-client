@@ -171,18 +171,25 @@ fn client(base: &str) -> Client {
 }
 
 /// Fails when a message holds a secret, naming its kind only: neither the
-/// secret nor the message is printed.
+/// secret nor the message is printed. Every failure text is a literal.
 fn assert_no_leak(message: &str, path_too: bool) {
-    let secrets = [
-        ("user name", "someone"),
-        ("password", "hunter2"),
-        ("query", "query-secret"),
-        ("fragment", "fragment-secret"),
-        ("API key", API_KEY),
-    ];
-    for (kind, secret) in secrets {
-        assert!(!message.contains(secret), "the refusal leaked the {kind}");
-    }
+    assert!(
+        !message.contains("someone"),
+        "the refusal leaked the user name"
+    );
+    assert!(
+        !message.contains("hunter2"),
+        "the refusal leaked the user information"
+    );
+    assert!(
+        !message.contains("query-secret"),
+        "the refusal leaked the query"
+    );
+    assert!(
+        !message.contains("fragment-secret"),
+        "the refusal leaked the fragment"
+    );
+    assert!(!message.contains(API_KEY), "the refusal leaked the API key");
     assert!(
         !path_too || !message.contains("/moved"),
         "the refusal leaked the path"
