@@ -95,6 +95,34 @@ if [ "$PUBLISH_ALL" = true ]; then
     PUBLISH_KOTLIN=true
 fi
 
+# Check every selected registry first, so that a missing login or tool stops the
+# run before any package is built or published. Every check runs, so one run
+# reports, or asks for, everything that is missing.
+echo ""
+echo "════════════════════════════════════════"
+echo "Checking tools and logins"
+echo "════════════════════════════════════════"
+source "$SCRIPT_DIR/publish-preflight.sh"
+MISSING=0
+if [ "$PUBLISH_RUST" = true ]; then
+    preflight_crates || MISSING=1
+fi
+if [ "$PUBLISH_PYTHON" = true ]; then
+    preflight_python_tools "$REPO_ROOT" || MISSING=1
+    preflight_pypi || MISSING=1
+fi
+if [ "$PUBLISH_TYPESCRIPT" = true ]; then
+    preflight_npm || MISSING=1
+fi
+if [ "$PUBLISH_KOTLIN" = true ]; then
+    preflight_kotlin || MISSING=1
+fi
+if [ "$MISSING" -ne 0 ]; then
+    echo ""
+    echo "❌ Nothing was published. Fix the items marked ❌ above and run this again."
+    exit 1
+fi
+
 # Track success/failure
 FAILED_PACKAGES=()
 

@@ -31,44 +31,12 @@ fi
 VERSION=$(grep '^version = ' Cargo.toml | head -1 | cut -d'"' -f2)
 echo "📦 Current version: $VERSION"
 
-# Check if maturin is installed
-if ! command -v maturin &> /dev/null; then
-    echo ""
-    echo "❌ Error: maturin not found"
-    echo "Install with: pip install maturin"
-    exit 1
-fi
-
-echo "✅ maturin installed ($(maturin --version))"
-
-# Check PyPI credentials
+# Check the tools and the PyPI credentials before building anything
 echo ""
-echo "🔐 Checking PyPI authentication..."
-if [ -n "$MATURIN_PYPI_TOKEN" ]; then
-    echo "✅ MATURIN_PYPI_TOKEN environment variable is set"
-elif [ -f "$HOME/.pypirc" ]; then
-    echo "✅ Found ~/.pypirc configuration file"
-else
-    echo "⚠️  PyPI credentials not configured"
-    echo ""
-    echo "Please set up authentication using ONE of these methods:"
-    echo ""
-    echo "Method 1 (Recommended): Environment variable"
-    echo "  export MATURIN_PYPI_TOKEN=pypi-..."
-    echo "  Get token from: https://pypi.org/manage/account/token/"
-    echo ""
-    echo "Method 2: Configuration file"
-    echo "  Create ~/.pypirc with:"
-    echo "  [pypi]"
-    echo "  username = __token__"
-    echo "  password = pypi-..."
-    echo ""
-    read -p "Continue anyway? (y/N): " -n 1 -r
-    echo
-    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-        exit 1
-    fi
-fi
+source "$SCRIPT_DIR/publish-preflight.sh"
+preflight_python_tools "$REPO_ROOT" || exit 1
+preflight_pypi || exit 1
+VENV_PY="$REPO_ROOT/.venv/bin/python"
 echo ""
 
 # Run Rust tests
@@ -159,7 +127,7 @@ fi
 # Build for macOS (current platform) + source distribution
 echo ""
 echo "🍎 Building for macOS + source distribution..."
-maturin build --release --sdist
+"$VENV_PY" -m maturin build --release --sdist
 echo "✅ macOS wheel and source distribution built"
 
 # List built wheels
@@ -198,11 +166,14 @@ fi
 # Publish to PyPI using twine (uploads all wheels)
 echo ""
 echo "🚀 Publishing all wheels to PyPI..."
-if ! command -v twine &> /dev/null; then
-    echo "📦 Installing twine..."
-    pip install twine
+if [ -n "${MATURIN_PYPI_TOKEN:-}" ]; then
+    # Passed in the environment, so that the token is not a process argument.
+    TWINE_USERNAME=__token__ TWINE_PASSWORD="$MATURIN_PYPI_TOKEN" \
+        "$VENV_PY" -m twine upload --skip-existing target/wheels/*
+else
+    # twine reads ~/.pypirc
+    "$VENV_PY" -m twine upload --skip-existing target/wheels/*
 fi
-twine upload --skip-existing target/wheels/* -u __token__ -p "$MATURIN_PYPI_TOKEN"
 
 echo ""
 echo "✅ Successfully published ekodb-client v$VERSION to PyPI!"

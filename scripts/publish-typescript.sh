@@ -33,23 +33,10 @@ PACKAGE_NAME=$(node -p "require('./package.json').name")
 echo "📦 Package: $PACKAGE_NAME"
 echo "📦 Current version: $VERSION"
 
-# Check if npm is installed
-if ! command -v npm &> /dev/null; then
-    echo "❌ Error: npm not found"
-    exit 1
-fi
-
-# Check npm authentication
+# Check npm and its login before building anything
 echo ""
-echo "🔐 Checking npm authentication..."
-if ! npm whoami &> /dev/null; then
-    echo "❌ Error: Not logged in to npm"
-    echo "Please run: npm login"
-    exit 1
-fi
-
-NPM_USER=$(npm whoami)
-echo "✅ Logged in as: $NPM_USER"
+source "$SCRIPT_DIR/publish-preflight.sh"
+preflight_npm || exit 1
 
 # Install dependencies
 echo ""

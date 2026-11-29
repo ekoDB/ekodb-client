@@ -11,6 +11,19 @@ respective package registries.
 - Update version numbers in package manifests
 - Update CHANGELOG.md with release notes
 
+### What is checked before publishing
+
+Before anything is built or published, `publish-all.sh` and the Rust, Python and
+TypeScript scripts check the tools and credentials of each registry selected
+(`publish-preflight.sh`). At a terminal a missing login is asked for:
+`npm login`, `cargo login`, or the PyPI token, which is kept for that run only.
+Without a terminal the script stops and says what to run. Maven Central has no
+login command, so missing Sonatype credentials stop the run. When
+`publish-all.sh` is missing anything, it publishes nothing.
+
+npm's login is verified. A crates.io or PyPI token is only checked to be
+present; an expired one fails at the upload.
+
 ### Rust (crates.io)
 
 - Install Rust: https://rustup.rs/
@@ -25,7 +38,7 @@ respective package registries.
 
 ### Python (PyPI)
 
-- Install maturin: `pip install maturin`
+- The script installs `maturin` and `twine` into the repository's `.venv`
 - Create PyPI API token: https://pypi.org/manage/account/token/
 - Set token: `export MATURIN_PYPI_TOKEN=pypi-...`
 - Or create `~/.pypirc`:
@@ -34,7 +47,7 @@ respective package registries.
   username = __token__
   password = pypi-...
   ```
-- **Note:** Maturin handles both building and publishing - no need for twine!
+- Maturin builds the wheels and twine uploads them
 
 ### TypeScript (npm)
 

@@ -11,6 +11,7 @@ package registries.
 | `publish-rust.sh`        | Publish Rust client to crates.io                  |
 | `publish-python.sh`      | Publish Python client to PyPI                     |
 | `publish-typescript.sh`  | Publish TypeScript client to npm                  |
+| `publish-preflight.sh`   | Tool and login checks the publish scripts run     |
 | `check-publish-ready.sh` | Verify all packages are ready to publish          |
 | `PUBLISHING.md`          | Comprehensive publishing guide                    |
 | `QUICK_PUBLISH.md`       | Quick reference for publishing                    |
@@ -55,7 +56,8 @@ cd ekodb-client-go && ./publish.sh
 ## 🔑 Authentication Required
 
 Before first publish, set up authentication. All scripts automatically load
-tokens from `.env` if it exists.
+tokens from `.env` if it exists. A missing login is asked for before anything is
+built ([what is checked](PUBLISHING.md#what-is-checked-before-publishing)).
 
 ### Option 1: Use .env file (Recommended)
 

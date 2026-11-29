@@ -1,0 +1,228 @@
+#!/usr/bin/env bash
+# Runs the publish scripts against stubbed tools in a fixture repository. Nothing
+# real is built or published: PATH holds the stubs and the system directories
+# only, and every stub is checked to resolve first.
+set -uo pipefail
+
+SOURCE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(mktemp -d "${TMPDIR:-/tmp}/ekodb-publish-test.XXXXXX")"
+trap 'rm -rf "$ROOT"' EXIT HUP INT TERM
+
+REPO="$ROOT/repo"
+BIN="$ROOT/bin"
+STATE="$ROOT/state"
+LOG="$STATE/calls"
+FAILURES=0
+
+stub() { # stub PATH <<body
+    { printf '#!/bin/bash\n'; cat; } >"$1"
+    chmod 755 "$1"
+}
+
+reset() {
+    rm -rf "$REPO" "$BIN" "$STATE" "$ROOT/home"
+    mkdir -p "$REPO/scripts" "$REPO/ekodb_client" "$REPO/ekodb-client-py" \
+        "$REPO/ekodb-client-ts" "$REPO/.venv/bin" "$BIN" "$STATE" "$ROOT/home"
+    cp "$SOURCE"/publish-*.sh "$REPO/scripts/"
+    printf 'version = "1.2.3"\n' >"$REPO/ekodb_client/Cargo.toml"
+    printf 'version = "1.2.3"\n' >"$REPO/ekodb-client-py/Cargo.toml"
+    printf '{"name":"@ekodb/fixture","version":"1.2.3"}\n' >"$REPO/ekodb-client-ts/package.json"
+    : >"$LOG"
+
+    stub "$BIN/npm" <<'EOF'
+echo "npm $*" >>"$STATE/calls"
+case "$1" in
+    whoami) [ -f "$STATE/npm-user" ] && cat "$STATE/npm-user" || exit 1 ;;
+    login) [ -f "$STATE/npm-login-fails" ] && exit 1; echo someone >"$STATE/npm-user" ;;
+    run) mkdir -p dist ;;
+esac
+EOF
+    stub "$BIN/node" <<'EOF'
+case "$2" in *version*) echo 1.2.3 ;; *) echo @ekodb/fixture ;; esac
+EOF
+    stub "$BIN/cargo" <<'EOF'
+echo "cargo $*" >>"$STATE/calls"
+if [ "$1" = login ] && [ "${2:-}" != --help ]; then
+    [ -f "$STATE/cargo-login-fails" ] && exit 1
+    mkdir -p "$CARGO_HOME" && : >"$CARGO_HOME/credentials.toml"
+fi
+EOF
+    stub "$BIN/docker" <<'EOF'
+echo "docker $*" >>"$STATE/calls"
+EOF
+    stub "$BIN/open" <<'EOF'
+echo "open $*" >>"$STATE/calls"
+EOF
+    stub "$BIN/pip" <<'EOF'
+echo "bare-pip $*" >>"$STATE/calls"
+exit 127
+EOF
+    # The system python3 only makes the throwaway wheel-test environment here.
+    stub "$BIN/python3" <<'EOF'
+echo "python3 $*" >>"$STATE/calls"
+if [ "$1 $2" = "-m venv" ]; then
+    mkdir -p "$3/bin"
+    printf 'deactivate() { :; }\npip() { :; }\npython() { :; }\n' >"$3/bin/activate"
+fi
+EOF
+    stub "$REPO/.venv/bin/python" <<'EOF'
+echo "venv-python $* user=${TWINE_USERNAME:-} password=${TWINE_PASSWORD:+set}" >>"$STATE/calls"
+[ -f "$STATE/pip-fails" ] && [ "$2" = pip ] && exit 1
+if [ "$2 ${3:-}" = "maturin build" ]; then
+    mkdir -p target/wheels && : >target/wheels/fixture-macos.whl
+fi
+exit 0
+EOF
+}
+
+# run ANSWERS COMMAND...: run COMMAND in the fixture with only stubbed tools.
+run() {
+    local answers="$1"
+    shift
+    OUTPUT="$(cd "$REPO" && printf '%s' "$answers" | env -i HOME="$ROOT/home" \
+        CARGO_HOME="$ROOT/home/cargo" STATE="$STATE" TMPDIR="$ROOT" \
+        PATH="$BIN:/usr/bin:/bin" ${EXTRA[@]+"${EXTRA[@]}"} "$@" 2>&1)"
+    STATUS=$?
+}
+
+# at_terminal ANSWERS COMMAND: call preflight functions as if a person were there.
+at_terminal() {
+    run "$1" bash -c 'source scripts/publish-preflight.sh
+        preflight_has_terminal() { return 0; }
+        '"$2"
+}
+
+ok() { printf 'ok   %s\n' "$1"; }
+bad() {
+    printf 'FAIL %s\n%s\n--- calls\n%s\n' "$1" "$OUTPUT" "$(cat "$LOG")"
+    FAILURES=$((FAILURES + 1))
+}
+check() { # check NAME TEST...
+    local name="$1"
+    shift
+    if "$@"; then ok "$name"; else bad "$name"; fi
+}
+called() { grep -qE -- "$1" "$LOG"; }
+not_called() { ! grep -qE -- "$1" "$LOG"; }
+says() { [[ "$OUTPUT" == *"$1"* ]]; }
+status() { [ "$STATUS" -eq "$1" ]; }
+failed() { [ "$STATUS" -ne 0 ]; }
+
+PUBLISHING='npm publish|cargo publish|twine upload'
+EXTRA=()
+
+reset
+for tool in npm node cargo docker open pip python3; do
+    run '' bash -c "command -v $tool"
+    if [ "$OUTPUT" != "$BIN/$tool" ]; then
+        echo "FAIL the $tool stub does not resolve first ($OUTPUT); stopping."
+        exit 1
+    fi
+done
+ok "every stub resolves first"
+
+# A missing login stops the whole run before anything is built or published.
+reset
+EXTRA=(MATURIN_PYPI_TOKEN=pypi-fixture CARGO_REGISTRY_TOKEN=fixture)
+run 'y' bash scripts/publish-all.sh --rust --python --typescript
+check "no terminal, npm logged out: the run fails" failed
+check "no terminal, npm logged out: says how to log in" says "npm login"
+check "no terminal, npm logged out: says nothing was published" says "Nothing was published"
+check "no terminal, npm logged out: nothing published" not_called "$PUBLISHING"
+check "no terminal, npm logged out: nothing built or tested" not_called 'cargo (test|build|package)|maturin build'
+check "no terminal: never starts a login" not_called 'npm login'
+
+# Every missing login is reported in one run.
+reset
+EXTRA=()
+run '' bash scripts/publish-all.sh --rust --python --typescript
+check "all missing: npm reported" says "npm login"
+check "all missing: crates.io reported" says "cargo login"
+check "all missing: PyPI reported" says "MATURIN_PYPI_TOKEN"
+
+# At a terminal the login is asked for.
+reset
+at_terminal '' 'preflight_npm'
+check "npm at a terminal: succeeds" status 0
+check "npm at a terminal: runs npm login" called '^npm login'
+
+reset
+: >"$STATE/npm-login-fails"
+at_terminal '' 'preflight_npm'
+check "npm login fails: preflight fails" failed
+
+reset
+echo someone >"$STATE/npm-user"
+at_terminal '' 'preflight_npm'
+check "npm already logged in: succeeds" status 0
+check "npm already logged in: no login" not_called 'npm login'
+
+reset
+at_terminal '' 'preflight_crates'
+check "crates.io at a terminal: succeeds" status 0
+check "crates.io at a terminal: runs cargo login" called '^cargo login$'
+
+reset
+: >"$STATE/cargo-login-fails"
+at_terminal '' 'preflight_crates'
+check "cargo login fails: preflight fails" failed
+
+reset
+EXTRA=(CARGO_REGISTRY_TOKEN=fixture)
+at_terminal '' 'preflight_crates'
+check "crates.io token set: succeeds" status 0
+check "crates.io token set: no login" not_called '^cargo login$'
+EXTRA=()
+
+reset
+at_terminal $'pypi-typed\n' 'preflight_pypi && bash -c "printf token=%s \"\${MATURIN_PYPI_TOKEN:+exported}\""'
+check "PyPI token typed at the terminal: accepted and exported" says "token=exported"
+check "PyPI token is never printed" bash -c '[[ "$1" != *pypi-typed* ]]' _ "$OUTPUT"
+
+reset
+at_terminal $'nonsense\n' 'preflight_pypi'
+check "PyPI answer that is no token: refused" failed
+
+reset
+: >"$ROOT/home/.pypirc"
+run '' bash -c 'source scripts/publish-preflight.sh; preflight_pypi'
+check "PyPI configuration file: accepted" status 0
+
+reset
+: >"$STATE/pip-fails"
+run '' bash -c 'source scripts/publish-preflight.sh; preflight_python_tools "$PWD"'
+check "Python tools cannot be installed: preflight fails" failed
+
+reset
+run '' bash -c 'source scripts/publish-preflight.sh; preflight_kotlin'
+check "Sonatype credentials missing: preflight fails" failed
+check "Sonatype credentials missing: names them" says "OSSRH_USERNAME"
+
+reset
+EXTRA=(OSSRH_USERNAME=someone)
+run '' bash -c 'source scripts/publish-preflight.sh; preflight_kotlin'
+check "Sonatype credentials set: succeeds" status 0
+
+# The Python publish never calls bare pip, and uses the repository's .venv.
+reset
+EXTRA=(MATURIN_PYPI_TOKEN=pypi-fixture)
+run 'y' bash scripts/publish-python.sh
+check "Python publish: succeeds" status 0
+check "Python publish: no bare pip" not_called 'bare-pip'
+check "Python publish: installs tools into .venv" called 'venv-python -m pip install .*maturin.*twine'
+check "Python publish: builds with the .venv maturin" called 'venv-python -m maturin build'
+check "Python publish: uploads with the .venv twine" called 'venv-python -m twine upload .*user=__token__ password=set'
+check "Python publish: the token is no argument" not_called 'pypi-fixture'
+
+reset
+EXTRA=()
+: >"$ROOT/home/.pypirc"
+run 'y' bash scripts/publish-python.sh
+check "Python publish with a configuration file: uploads" called 'venv-python -m twine upload '
+check "Python publish with a configuration file: passes no credentials" not_called 'upload .*(-p |user=__token__)'
+
+if [ "$FAILURES" -ne 0 ]; then
+    echo "Publish preflight tests: $FAILURES failed."
+    exit 1
+fi
+echo "Publish preflight tests passed."
