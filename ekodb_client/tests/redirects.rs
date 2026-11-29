@@ -527,16 +527,31 @@ async fn an_auth_manager_follows_no_redirect_whatever_its_builder_says() {
 async fn a_health_probe_follows_no_redirect() {
     for status in STATUSES {
         for to in TARGETS {
+            let case = format!("{status} {to:?}");
             let (server, other) = redirecting(status, to, At::TokenExchange).await;
             let sdk = client(&server.url());
 
-            assert!(!sdk.health_status().await.reachable, "{status} {to:?}");
-            assert!(sdk.health().await.is_err(), "{status} {to:?}");
+            let result = sdk.health().await;
+            let snapshot = sdk.health_status().await;
 
-            assert_eq!(server.hits("/moved"), 0, "{status} {to:?}");
-            assert_eq!(other.requests(), 0, "{status} {to:?}");
+            let target = named(&server, &other, to, false);
+            assert_refusal(result, status, &target, &case);
+            assert!(!snapshot.reachable, "{case}");
+            assert_eq!(server.hits("/moved"), 0, "{case}");
+            assert_eq!(other.requests(), 0, "{case}");
+            // One probe each.
+            assert_eq!(server.requests(), 2, "{case}: sent again");
         }
     }
+}
+
+#[tokio::test]
+async fn a_failed_health_probe_is_not_a_refusal() {
+    let server = mock(|_, _, _| answer(500)).await;
+    let sdk = client(&server.url());
+
+    assert!(matches!(sdk.health().await, Err(Error::Connection(_))));
+    assert!(!sdk.health_status().await.reachable);
 }
 
 #[tokio::test]

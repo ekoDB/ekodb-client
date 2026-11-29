@@ -310,14 +310,41 @@ describe("redirects", () => {
   it.each(cases)(
     "are not followed by a health probe ($status, $to)",
     async ({ status, to }) => {
-      const fixture = await redirecting(status, to, "token exchange");
+      for (const [at, requests] of [
+        // health() and healthStatus() each ask for a token.
+        ["token exchange", 2],
+        // The second probe reuses the token.
+        ["request", 3],
+      ] as const) {
+        const fixture = await redirecting(status, to, at);
+        const sdk = client(fixture.server.url);
 
-      const health = await client(fixture.server.url).healthStatus();
+        const error = await failure(() => sdk.health());
+        const snapshot = await sdk.healthStatus();
 
-      expect(health.reachable).toBe(false);
-      expectNotFollowed(fixture, "token exchange", "health");
+        expectRefusal(error.message, status, `${fixture.target}/moved`, at);
+        expectApiError(error, status, at);
+        expect(snapshot.reachable).toBe(false);
+        expect(fixture.server.hits("/moved"), `${at}: asked`).toBe(0);
+        expect(fixture.other.seen.length, `${at}: asked`).toBe(0);
+        expect(fixture.server.seen.length, `${at}: sent again`).toBe(requests);
+      }
     },
   );
+
+  it("do not make a failed health probe a refusal", async () => {
+    const server = await mock((response, path) =>
+      path === "/api/auth/token"
+        ? json(response, { token: TOKEN })
+        : json(response, {}, 500),
+    );
+    const sdk = client(server.url);
+
+    await expect(sdk.health()).resolves.toBe(false);
+    await expect(sdk.healthStatus()).resolves.toMatchObject({
+      reachable: false,
+    });
+  });
 
   it.each(cases)(
     "are not followed by an admin request ($status, $to)",
@@ -513,6 +540,178 @@ describe("redirects a browser hides", () => {
     expect(error.message).toContain(refused);
     expectApiError(error, 0, "token exchange");
     expect(request).toHaveBeenCalledTimes(1);
+  });
+});
+
+/**
+ * A `fetch` the caller put in place of the global one may follow a redirect
+ * although the client asks it not to. The answer it brings back is refused.
+ */
+describe("a fetch that follows redirects", () => {
+  const realFetch = globalThis.fetch;
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** Replaces `fetch` by one that follows, and counts what it is asked. */
+  function followingFetch() {
+    const request = vi.fn((url: string, init: RequestInit) =>
+      realFetch(url, { ...init, redirect: "follow" }),
+    );
+    vi.stubGlobal("fetch", request);
+    return request;
+  }
+
+  /** A server that redirects the request `at` names to a target that accepts it. */
+  async function movedFor(at: "token exchange" | "request", other?: Mock) {
+    return mock((response, path) => {
+      if (path === "/moved")
+        return json(response, { token: "stolen", collections: [] });
+      if (at === "request" && path === "/api/auth/token")
+        return json(response, { token: TOKEN });
+      redirect(
+        response,
+        307,
+        `${other?.url ?? ""}/moved?q=query-secret#fragment-secret`,
+      );
+    });
+  }
+
+  const probes: Record<string, (sdk: EkoDBClient) => Promise<Error>> = {
+    ...CALLS,
+    health: (sdk) => failure(() => sdk.health()),
+  };
+
+  it.each(Object.keys(probes))("has its answer to %s refused", async (name) => {
+    for (const at of ["token exchange", "request"] as const)
+      for (const elsewhere of [false, true]) {
+        const request = followingFetch();
+        const other = elsewhere
+          ? await mock((response) => json(response, { collections: [] }))
+          : undefined;
+        const server = await movedFor(at, other);
+
+        const error = await probes[name](client(server.url));
+
+        const label = `${name} ${at} elsewhere=${elsewhere}`;
+        const target = `${other?.url ?? server.url}/moved`;
+        expectRefusal(error.message, 0, target, label);
+        expectApiError(error, 0, name);
+        // The one that was answered by the target, and no other after it.
+        expect(request.mock.calls.length, `${label}: sent again`).toBe(
+          at === "request" ? 2 : 1,
+        );
+      }
+  });
+
+  it("has its answer to an admin request refused, naming the origin", async () => {
+    const request = followingFetch();
+    const server = await movedFor("request");
+    const admin = new EkoDBAdminClient({
+      baseURL: server.url,
+      apiKey: API_KEY,
+    });
+
+    const error = await failure(() => admin.listApiKeys());
+
+    expectRefusal(error.message, 0, server.url, "admin");
+    expect(error.message.includes("/moved"), "the path leaked").toBe(false);
+    expect(request.mock.calls.length, "sent again").toBe(2);
+  });
+
+  it.each([
+    {
+      reported: "redirected, with no address",
+      answer: { redirected: true, url: "" },
+      target: "an address this environment hides",
+    },
+    {
+      reported: "only another address",
+      answer: {
+        redirected: false,
+        url: "https://someone:hunter2@elsewhere.example/moved?q=query-secret",
+      },
+      target: "https://elsewhere.example/moved",
+    },
+  ])("is refused when it reports $reported", async ({ answer, target }) => {
+    const request = vi.fn().mockResolvedValue({
+      ...answer,
+      type: "basic",
+      status: 200,
+      headers: new Headers(),
+      body: null,
+    });
+    vi.stubGlobal("fetch", request);
+
+    const error = await failure(() =>
+      client("https://db.example").listCollections(),
+    );
+
+    expectRefusal(error.message, 0, target, "reported");
+    expectApiError(error, 0, "reported");
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+});
+
+/** An answer that no redirect brought is never refused. */
+describe("a fetch that only instruments", () => {
+  const realFetch = globalThis.fetch;
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  const listing = () =>
+    mock((response, path) =>
+      path === "/api/auth/token"
+        ? json(response, { token: TOKEN })
+        : json(response, { collections: ["things"] }),
+    );
+
+  it.each([
+    {
+      name: "hands on the answer",
+      wrap: (response: Response) => response,
+    },
+    {
+      name: "rebuilds the answer, which then has no address",
+      wrap: (response: Response) => new Response(response.body, response),
+    },
+  ])("$name", async ({ wrap }) => {
+    const request = vi.fn(async (url: string, init: RequestInit) =>
+      wrap(await realFetch(url, init)),
+    );
+    vi.stubGlobal("fetch", request);
+    const server = await listing();
+
+    await expect(client(server.url).listCollections()).resolves.toEqual([
+      "things",
+    ]);
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it("is not needed for an address written another way", async () => {
+    const server = await listing();
+    const sdk = client(`http://LOCALHOST:${server.port}`);
+
+    await expect(sdk.listCollections()).resolves.toEqual(["things"]);
+  });
+
+  it("answers a relative base URL with the address it resolves to", async () => {
+    vi.stubGlobal("location", { href: "https://app.example/page" });
+    const request = vi.fn(async (url: string) => {
+      const answer = new Response(
+        JSON.stringify(
+          url.endsWith("/api/auth/token")
+            ? { token: TOKEN }
+            : { collections: ["things"] },
+        ),
+      );
+      Object.defineProperty(answer, "url", {
+        value: new URL(url, "https://app.example/page").href,
+      });
+      return answer;
+    });
+    vi.stubGlobal("fetch", request);
+
+    await expect(client("/db").listCollections()).resolves.toEqual(["things"]);
   });
 });
 

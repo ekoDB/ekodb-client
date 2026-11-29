@@ -24,10 +24,14 @@ client's refusal names the target's origin only) and the reason
 `redirects are not followed; use an address the server answers without a redirect`,
 and it is not retried. The redirect policy option of 0.35.0 is removed. A
 browser hides a redirect's status and target, so TypeScript reports status 0
-there. A Kotlin caller who turns redirect following on in the HTTP engine
-itself, below Ktor, is outside this, as is a caller's own plugin that sends a
-failed request again. Each row is tested against local mock servers on ephemeral
-ports.
+there. `health()` returns the refusal of a redirected probe in each SDK;
+`health_status` / `healthStatus` does not raise and reports that server as not
+reachable. TypeScript also refuses an answer a replaced `fetch` brings back from
+a redirect it followed, when the answer reports `redirected` or another `url`;
+it cannot un-send the first request. A Kotlin caller who turns redirect
+following on in the HTTP engine itself, below Ktor, is outside this, as is a
+caller's own plugin that sends a failed request again. Each row is tested
+against local mock servers on ephemeral ports.
 
 | SDK                   | Error                                                 | Tests                                     |
 | --------------------- | ----------------------------------------------------- | ----------------------------------------- |

@@ -249,13 +249,22 @@ reconnect is redirected reports it and closes. Its message names the target
 without user information, query or fragment, and says
 `redirects are not followed; use an address the server answers without a redirect`.
 Every `EkoDBAdminClient` refusal names the target's origin only, because an
-admin path can hold a key. `healthStatus()` reports a redirected probe as not
-reachable.
+admin path can hold a key. `health()` throws it for a redirected probe or token
+exchange. `healthStatus()` never throws: it reports that server, like one it
+cannot reach, as not reachable.
 
 A browser hides a redirect's status and target from the page, so there the error
-has `status` `0` and names no target. The client asks `fetch` not to follow
-(`redirect: "manual"`); a `fetch` replacement that ignores that setting follows
-before the client sees the answer.
+has `status` `0` and names no target.
+
+The client asks `fetch` not to follow (`redirect: "manual"`). A `fetch` you put
+in place of the platform's may ignore that setting and follow. The client then
+refuses the answer, with `status` `0`, when it reports `redirected`, or a `url`
+other than the one requested; the token exchange and `health()` are refused the
+same way, and nothing is retried. It cannot un-send the first request, and what
+the replacement sent after it has gone too. A replacement that reports neither
+is not detected. An answer from another address is refused however it came
+about, a platform that rewrites an `http` address to `https` included, so
+configure the address that answers.
 
 The server that answered with the redirect received the request and may already
 have acted on it, so do not assume a refused write was not applied.

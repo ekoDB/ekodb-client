@@ -1083,18 +1083,25 @@ impl Client {
     ///
     /// Returns:
     ///     True if the server is reachable, False otherwise
+    ///
+    /// Raises:
+    ///     ApiError: when the probe is answered with a redirect, which is not
+    ///         followed. `status` is the redirect's status and the message
+    ///         names the target.
     fn health<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let client = self.inner.clone();
 
         future_into_py::<_, Py<PyAny>>(py, async move {
-            let result = client.health().await;
+            let reachable = match client.health().await {
+                Ok(()) => true,
+                // The one API error a health probe reports: a refused redirect.
+                Err(refused @ ekodb_client::Error::Api { .. }) => {
+                    return Err(map_client_err("Health check failed", refused));
+                }
+                Err(_) => false,
+            };
 
-            Python::attach(|py| {
-                Ok(PyBool::new(py, result.is_ok())
-                    .as_borrowed()
-                    .to_owned()
-                    .into())
-            })
+            Python::attach(|py| Ok(PyBool::new(py, reachable).as_borrowed().to_owned().into()))
         })
     }
 
@@ -1105,7 +1112,8 @@ impl Client {
     ///     A reachable server that reports "degraded" has reachable=True (it is
     ///     NOT treated as down); an unreachable server yields reachable=False,
     ///     status="unknown". Use .to_dict() for a safe summary that excludes the
-    ///     internal .detail body.
+    ///     internal .detail body. It never raises for such a server, a refused
+    ///     redirect included; health() raises for a refused redirect.
     fn health_status<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let client = self.inner.clone();
 

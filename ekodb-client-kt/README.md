@@ -790,8 +790,9 @@ Its message names the target without user information, query or fragment, and
 says
 `redirects are not followed; use an address the server answers without a redirect`.
 Every `EkoDBAdminClient` refusal names the target's origin only, because an
-admin path can hold a key. `healthStatus()` reports a redirected probe as not
-reachable.
+admin path can hold a key. `health()` throws it for a redirected probe.
+`healthStatus()` does not throw for that server, or for one it cannot reach, and
+reports it as not reachable.
 
 A client passed to `httpClient(...)`, to `EkoDBAdminClient` or to a
 `WebSocketClient` you construct is copied so that it follows no redirect, and a
