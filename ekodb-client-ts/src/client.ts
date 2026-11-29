@@ -71,9 +71,12 @@ export interface ClientConfig {
   timeout?: number;
   /**
    * Which redirects are followed (default: `"same-origin"`). The token exchange
-   * never follows one, and neither does a WebSocket upgrade. A refused redirect
-   * is an {@link EkoDBApiError} with the redirect status, and is never retried.
-   * A browser hides where a redirect points, so every redirect is refused there,
+   * never follows one, and neither does a WebSocket upgrade. By default a 301,
+   * 302 or 303 answering anything other than `GET` or `HEAD` is not followed
+   * either: the server received the request and may already have acted on it,
+   * so do not assume a refused write was not applied. A refused redirect is an
+   * {@link EkoDBApiError} with the redirect status, and is never retried. A
+   * browser hides where a redirect points, so every redirect is refused there,
    * with status 0.
    */
   redirectPolicy?: RedirectPolicy;
@@ -927,6 +930,20 @@ export class EkoDBClient {
       // No token yet — fetch one
       await this.refreshToken();
     }
+    return this.token;
+  }
+
+  /**
+   * The cached token, or `null` when there is none. It never contacts the
+   * server.
+   *
+   * The token is returned as cached, even when it is about to expire or has
+   * expired: {@link getToken} is what refreshes it. There is none before the
+   * first exchange and after {@link clearTokenCache}. A failed
+   * {@link refreshToken}, the one a request runs after a 401 included, does not
+   * clear the cache, so the token cached before it is still returned.
+   */
+  getCachedToken(): string | null {
     return this.token;
   }
 

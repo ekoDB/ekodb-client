@@ -1,6 +1,6 @@
 # Client Library Parity Matrix
 
-**Last Updated:** November 24, 2026
+**Last Updated:** November 29, 2026
 
 **Published client version:** See the
 [latest release](https://github.com/ekoDB/ekodb-client/releases/latest). The
@@ -20,10 +20,15 @@ maintained in the separate `ekodb-client-go` repository.
 No SDK follows a redirect of the token exchange, whose body is the API key, or
 of an admin request, and none redirects a WebSocket upgrade. Every other request
 has a redirect policy: follow up to 10 redirects on the origin (scheme, host and
-port) of the request, which is the default, or follow none. A refused redirect
-is an error carrying the status and the target without user information, query
-or fragment, and is not retried; an admin client's refusal names the target's
-origin only. Each row is tested against local mock servers on ephemeral ports.
+port) of the request, which is the default, or follow none. Under the default, a
+301, 302 or 303 answering anything other than `GET` or `HEAD` is refused too,
+because it would change the request. A refused redirect is an error carrying the
+status and the target without user information, query or fragment, and is not
+retried; an admin client's refusal names the target's origin only. A browser
+hides a redirect's status and target, so TypeScript refuses every redirect there
+with status 0. A Kotlin caller who turns redirect following on in the HTTP
+engine itself, below Ktor, is outside this. Each row is tested against local
+mock servers on ephemeral ports.
 
 | SDK                   | Policy                                               | Refused redirect                                        | Tests                                     |
 | --------------------- | ---------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------- |
@@ -33,7 +38,21 @@ origin only. Each row is tested against local mock servers on ephemeral ports.
 | Kotlin                | `Builder.redirectPolicy(RedirectPolicy..)`           | `EkoDBHttpException` (admin: `IllegalStateException`)   | `RedirectTest.kt`                         |
 | Go                    | `ClientConfig.RedirectPolicy` (in `ekodb-client-go`) | `*HTTPError`                                            | `redirects_test.go`                       |
 
-The Go behaviour ships in a separate pull request in `ekodb-client-go`.
+For Go, the rule about 301, 302 and 303 ships in a separate pull request in
+`ekodb-client-go`.
+
+### Cached token (unreleased)
+
+Each SDK reads the token it holds, or nothing, without contacting the server.
+The token is returned as cached, even when it is about to expire or has expired.
+The Go accessor ships in a separate pull request in `ekodb-client-go`.
+
+| SDK                   | Accessor                                            | After a failed refresh                   | Tests                                     |
+| --------------------- | --------------------------------------------------- | ---------------------------------------- | ----------------------------------------- |
+| Rust                  | `Client::cached_token`, `AuthManager::cached_token` | none after `refresh_token`, which clears | `ekodb_client/tests/redirects.rs`         |
+| Python                | `await client.cached_token()`                       | none after `refresh_token`, which clears | `ekodb-client-py/tests/test_redirects.py` |
+| TypeScript/JavaScript | `getCachedToken()`                                  | the old token, until `clearTokenCache`   | `ekodb-client-ts/src/redirects.test.ts`   |
+| Kotlin                | `getCachedToken()`                                  | none after `refreshToken`, which clears  | `RedirectTest.kt`                         |
 
 ### Stored-function parameter metadata (unreleased)
 

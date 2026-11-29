@@ -274,6 +274,12 @@ redirect leaving the origin is refused. With `follow_redirects=False` every
 redirect is refused. The `AdminClient` never follows one, and a WebSocket
 upgrade is never redirected.
 
+A 301, 302 or 303 answering anything other than `GET` or `HEAD` is refused,
+because following it could change the request: only a 307 or 308 keeps its
+method and body. That covers a find or a search, which are `POST` requests, as
+much as a write. The server received the request and may already have acted on
+it, so do not assume a refused write was not applied.
+
 A refused redirect raises `ApiError` with the redirect status, and it is not
 retried (the `AdminClient` raises `RuntimeError` naming the status). The message
 names the target without user information, query or fragment; every
@@ -287,6 +293,15 @@ except ApiError as error:
     if error.status in (301, 302, 303, 307, 308):
         print(f"fix the base URL: {error.message}")
 ```
+
+#### `await client.cached_token() -> str | None`
+
+The token the client holds, or `None`. It never contacts the server. The token
+is returned as cached, even when it is about to expire or has expired. There is
+none before the first exchange, after `clear_token_cache()`, and after a failed
+`refresh_token()`, which clears the cache before it asks and which a request
+also runs after a 401. A failed refresh of an expiring token leaves the old one
+cached.
 
 ### RateLimitInfo
 

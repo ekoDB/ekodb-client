@@ -2,7 +2,8 @@
 //!
 //! The token exchange carries the API key in its body and every other call
 //! carries a bearer token, so a redirect is followed only where neither can
-//! reach a server the caller did not name.
+//! reach a server the caller did not name, and only where the request arrives
+//! as it was sent.
 
 use crate::error::Error;
 use std::fmt;
@@ -26,7 +27,12 @@ const MAX_REDIRECTS: usize = 10;
 #[non_exhaustive]
 pub enum RedirectPolicy {
     /// Follow up to 10 redirects that stay on the origin (scheme, host and
-    /// port) of the request. A redirect that leaves the origin is refused.
+    /// port) of the request. A redirect that leaves the origin is refused, and
+    /// so is a 301, 302 or 303 answering anything other than `GET` or `HEAD`,
+    /// which would change the request: only a 307 or 308 keeps its method and
+    /// body. The server that answered with the redirect received the request
+    /// and may already have acted on it, so do not assume a refused write was
+    /// not applied.
     #[default]
     SameOrigin,
     /// Follow no redirect.
@@ -43,7 +49,18 @@ pub(crate) enum Guard {
     /// An admin request.
     Admin,
     /// Every other request.
-    Data(RedirectPolicy),
+    Data(RedirectPolicy, Sends),
+}
+
+/// The method a data request is sent with, which decides whether a 301, 302 or
+/// 303 leaves it as it is. A redirect policy is not told the method, so each of
+/// these has a `reqwest` client of its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Sends {
+    /// `GET`, which stays a `GET` through every redirect.
+    Get,
+    /// Any other method: a 301, 302 or 303 would change it or drop its body.
+    Other,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -53,6 +70,7 @@ enum Reason {
     WebSocket,
     Never,
     OtherOrigin,
+    ChangesRequest,
     TooMany,
 }
 
@@ -74,6 +92,10 @@ impl Reason {
             Reason::OtherOrigin => {
                 "the redirect leaves the origin of the request; set the base URL to the \
                  address the server answers on"
+            }
+            Reason::ChangesRequest => {
+                "the redirect would change the request; set the base URL to the address \
+                 the server answers on"
             }
             Reason::TooMany => "too many redirects",
         }
@@ -139,6 +161,12 @@ fn is_redirect(status: u16) -> bool {
     matches!(status, 301 | 302 | 303 | 307 | 308)
 }
 
+/// Whether a redirect with this status may send another request than the one
+/// it answered: another method, or no body.
+fn changes_request(status: u16) -> bool {
+    matches!(status, 301..=303)
+}
+
 /// The redirect policy of a `reqwest` client that sends requests of one kind.
 pub(crate) fn policy(guard: Guard) -> reqwest::redirect::Policy {
     reqwest::redirect::Policy::custom(move |attempt| {
@@ -146,7 +174,7 @@ pub(crate) fn policy(guard: Guard) -> reqwest::redirect::Policy {
         let reason = match guard {
             Guard::TokenExchange | Guard::AdminTokenExchange => Some(Reason::TokenExchange),
             Guard::Admin => Some(Reason::Admin),
-            Guard::Data(RedirectPolicy::Never) => Some(Reason::Never),
+            Guard::Data(RedirectPolicy::Never, _) => Some(Reason::Never),
             // Every hop is compared with the first URL, because the libraries
             // do not keep the token off another origin:
             // - reqwest 0.12.28 removes `Authorization` only when a hop changes
@@ -157,9 +185,11 @@ pub(crate) fn policy(guard: Guard) -> reqwest::redirect::Policy {
             //   (`*req.headers_mut() = this.headers.clone()` in its
             //   `src/follow_redirect/mod.rs`), so a second hop on another origin
             //   gets the removed header back.
-            Guard::Data(RedirectPolicy::SameOrigin) => {
+            Guard::Data(RedirectPolicy::SameOrigin, sends) => {
                 if !first.is_some_and(|first| same_origin(first, attempt.url())) {
                     Some(Reason::OtherOrigin)
+                } else if sends == Sends::Other && changes_request(attempt.status().as_u16()) {
+                    Some(Reason::ChangesRequest)
                 } else if attempt.previous().len() > MAX_REDIRECTS {
                     Some(Reason::TooMany)
                 } else {

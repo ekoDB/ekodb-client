@@ -251,6 +251,12 @@ request:
 | `"same-origin"` (default) | Follows up to 10 redirects that stay on the origin (scheme, host and port) of the request. A redirect leaving the origin is refused |
 | `"never"`                 | Follows no redirect                                                                                                                 |
 
+A 301, 302 or 303 answering anything other than `GET` or `HEAD` is refused,
+because following it could change the request: only a 307 or 308 keeps its
+method and body. That covers a find or a search, which are `POST` requests, as
+much as a write. The server received the request and may already have acted on
+it, so do not assume a refused write was not applied.
+
 The `EkoDBAdminClient` never follows a redirect, and a WebSocket upgrade is
 never redirected: a subscription whose reconnect is redirected reports the error
 and closes.
@@ -279,10 +285,21 @@ try {
 #### Configuration
 
 - `init(): Promise<void>` - Initialize and get auth token
+- `getCachedToken(): string | null` - The cached token, without contacting the
+  server (see [Cached token](#cached-token))
 - `getRateLimitInfo(): RateLimitInfo | null` - Get current rate limit
   information
 - `isNearRateLimit(): boolean` - Check if approaching rate limit (<10%
   remaining)
+
+#### Cached token
+
+`getCachedToken()` returns the token the client holds, or `null`, and never
+contacts the server. The token is returned as cached, even when it is about to
+expire or has expired; `getToken()` is what refreshes it. There is none before
+the first exchange and after `clearTokenCache()`. A failed refresh, the one a
+request runs after a 401 included, does not clear the cache, so the token cached
+before it is still returned.
 
 #### CRUD Operations
 

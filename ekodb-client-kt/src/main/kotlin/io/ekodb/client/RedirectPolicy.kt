@@ -3,8 +3,6 @@ package io.ekodb.client
 import io.ktor.client.plugins.api.Send
 import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.request.HttpRequestBuilder
-import io.ktor.client.request.setBody
-import io.ktor.client.utils.EmptyContent
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.Url
@@ -25,7 +23,12 @@ import java.net.URI
 enum class RedirectPolicy {
     /**
      * Follow up to 10 redirects that stay on the origin (scheme, host and port)
-     * of the request. A redirect that leaves the origin is refused. The default.
+     * of the request. A redirect that leaves the origin is refused, and so is a
+     * 301, 302 or 303 answering anything other than GET or HEAD, which would
+     * change the request: only a 307 or 308 keeps its method and body. The
+     * server that answered with the redirect received the request and may
+     * already have acted on it, so do not assume a refused write was not
+     * applied. The default.
      */
     SAME_ORIGIN,
 
@@ -55,14 +58,19 @@ internal val unredirectedRequest = AttributeKey<UnredirectedRequest>("EkoDBUnred
 private const val MAX_REDIRECTS = 10
 private val redirectStatuses = setOf(301, 302, 303, 307, 308)
 
+// Following one of these may send another request than the one it answered: another method, or no body.
+private val changingStatuses = setOf(301, 302, 303)
+private val unchangedMethods = setOf(HttpMethod.Get, HttpMethod.Head)
+
 internal class RedirectGuardConfig {
     var policy: RedirectPolicy = RedirectPolicy.SAME_ORIGIN
 }
 
 /**
  * Reads every redirect before anything else can follow it, and follows only one
- * that stays on the origin of the request. It is installed after the plugins a
- * caller's client brings, so it sits closest to the engine.
+ * that stays on the origin of the request and leaves its method and body as
+ * they are. It is installed after the plugins a caller's client brings, so it
+ * sits closest to the engine.
  */
 internal val RedirectGuard = createClientPlugin("EkoDBRedirectGuard", ::RedirectGuardConfig) {
     val policy = pluginConfig.policy
@@ -85,6 +93,9 @@ internal val RedirectGuard = createClientPlugin("EkoDBRedirectGuard", ::Redirect
                 !sameOrigin(origin, nextUrl) ->
                     "the redirect leaves the origin of the request; " +
                         "set the base URL to the address the server answers on"
+                status in changingStatuses && request.method !in unchangedMethods ->
+                    "the redirect would change the request; " +
+                        "set the base URL to the address the server answers on"
                 followed >= MAX_REDIRECTS -> "too many redirects"
                 else -> null
             }
@@ -96,7 +107,7 @@ internal val RedirectGuard = createClientPlugin("EkoDBRedirectGuard", ::Redirect
                     "Refused to follow a redirect (HTTP $status) to $target: $reason",
                 )
             }
-            redirect(request, next, status)
+            retarget(request, next)
             call = proceed(request)
             followed++
         }
@@ -125,8 +136,8 @@ private fun shownTarget(target: URI?, originOnly: Boolean): String {
     return "${target.scheme}://$authority$path"
 }
 
-/** Turn a request into the one a followed redirect sends. */
-private fun redirect(request: HttpRequestBuilder, target: URI, status: Int) {
+/** Point a request at the target of a followed redirect; its method and body stay. */
+private fun retarget(request: HttpRequestBuilder, target: URI) {
     request.url.parameters.clear()
     request.url.fragment = ""
     val authority = target.rawAuthority.substringAfterLast('@')
@@ -134,14 +145,4 @@ private fun redirect(request: HttpRequestBuilder, target: URI, status: Int) {
     request.url.takeFrom("${target.scheme}://$authority${target.rawPath.orEmpty()}$query")
     request.url.user = null
     request.url.password = null
-    val method = request.method
-    val becomesGet =
-        (status == 303 && method != HttpMethod.Get && method != HttpMethod.Head) ||
-            ((status == 301 || status == 302) && method == HttpMethod.Post)
-    if (becomesGet) {
-        request.method = HttpMethod.Get
-        request.setBody(EmptyContent)
-        request.headers.remove(HttpHeaders.ContentType)
-        request.headers.remove(HttpHeaders.ContentLength)
-    }
 }

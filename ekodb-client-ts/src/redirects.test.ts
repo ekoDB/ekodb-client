@@ -372,34 +372,112 @@ describe("redirects", () => {
     },
   );
 
-  it.each([
-    { status: 301, method: "GET", body: "" },
-    { status: 302, method: "GET", body: "" },
-    { status: 303, method: "GET", body: "" },
-    { status: 307, method: "POST", body: '{"name":"kept"}' },
-    { status: 308, method: "POST", body: '{"name":"kept"}' },
-  ])(
-    "sends $method after a same-origin $status answers a POST",
-    async ({ status, method, body }) => {
-      const server = await mock((response, path) =>
-        path === "/moved"
-          ? json(response, {})
-          : redirect(response, status, "/moved"),
+  /**
+   * A request of each method other than GET the client sends, a POST that reads
+   * and one that streams its answer included. Each resolves with its error.
+   */
+  const changingRequests = (sdk: EkoDBClient) => [
+    { name: "POST find", run: () => failure(() => sdk.find("things")) },
+    {
+      name: "POST insert",
+      run: () => failure(() => sdk.insert("things", { kept: "yes" })),
+    },
+    {
+      name: "PUT",
+      run: () => failure(() => sdk.update("things", "one", { kept: "yes" })),
+    },
+    {
+      name: "PATCH",
+      run: () =>
+        failure(() => sdk.toggleForgottenMessage("chat", "message", true)),
+    },
+    { name: "DELETE", run: () => failure(() => sdk.delete("things", "one")) },
+    {
+      name: "POST stream",
+      run: async () =>
+        new Error(
+          await firstError(sdk.chatMessageStream("chat", { message: "hi" })),
+        ),
+    },
+  ];
+
+  /** Redirects every route but the token exchange to `/moved` on its origin. */
+  const movedWithin = (status: number) =>
+    mock((response, path) => {
+      if (path === "/api/auth/token") return json(response, { token: TOKEN });
+      if (path === "/moved") return json(response, {});
+      redirect(response, status, "/moved");
+    });
+
+  it.each([301, 302, 303])(
+    "refuses a same-origin %i that would change the request",
+    async (status) => {
+      const server = await movedWithin(status);
+      const requests = changingRequests(client(server.url));
+
+      for (const { name, run } of requests) {
+        const error = await run();
+
+        expectNames(error.message, status, `${server.url}/moved`);
+        expect(
+          error.message.includes("the redirect would change the request"),
+          `${name}: the refusal does not say why`,
+        ).toBe(true);
+        if (name !== "POST stream") {
+          expect(error, name).toBeInstanceOf(EkoDBApiError);
+          expect((error as EkoDBApiError).status, name).toBe(status);
+        }
+      }
+
+      expect(server.hits("/moved"), "the target was asked").toBe(0);
+      // Each request is sent once, beside the token exchanges.
+      expect(
+        server.seen.filter((s) => s.path !== "/api/auth/token"),
+        "retried",
+      ).toHaveLength(requests.length);
+    },
+  );
+
+  it.each([307, 308])(
+    "keeps the method and body across a same-origin %i",
+    async (status) => {
+      const server = await movedWithin(status);
+
+      // The answers are not read: what the target received is asserted.
+      const requests = changingRequests(client(server.url));
+      for (const { run } of requests) await run();
+
+      const asked = server.seen.filter(
+        (s) => s.path !== "/moved" && s.path !== "/api/auth/token",
       );
+      const moved = server.seen.filter((s) => s.path === "/moved");
+      expect(asked).toHaveLength(requests.length);
+      expect(moved).toHaveLength(requests.length);
+      asked.forEach((first, index) => {
+        // A DELETE has no body; every other request here has one.
+        expect(first.body === "", first.method).toBe(first.method === "DELETE");
+        expect(moved[index]).toMatchObject({
+          method: first.method,
+          body: first.body,
+          authorization: `Bearer ${TOKEN}`,
+        });
+      });
+    },
+  );
+
+  it.each([301, 302, 303])(
+    "follows a same-origin %i of a HEAD as a HEAD",
+    async (status) => {
+      const server = await movedWithin(status);
 
       await fetchGuarded(
         `${server.url}/start`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: '{"name":"kept"}',
-        },
+        { method: "HEAD" },
         "same-origin",
         (_status, message) => new Error(message),
       );
 
-      const moved = server.seen.find((s) => s.path === "/moved");
-      expect(moved).toMatchObject({ method, body });
+      expect(server.seen.find((s) => s.path === "/moved")?.method).toBe("HEAD");
     },
   );
 
@@ -665,5 +743,38 @@ describe("the origin of a redirect", () => {
     ).rejects.toThrow("the redirect leaves the origin of the request");
 
     expect(request).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the cached token", () => {
+  /** A JWT whose `exp` claim is one second after the epoch, so it has expired. */
+  const expired = "mock.eyJleHAiOjF9.signature";
+
+  it("is read without a request", async () => {
+    const server = await mock((response, _path, earlier) =>
+      earlier === 0
+        ? json(response, { token: expired })
+        : json(response, {}, 500),
+    );
+    const sdk = client(server.url);
+
+    expect(sdk.getCachedToken()).toBeNull();
+    expect(server.seen.length, "asked before any exchange").toBe(0);
+
+    await sdk.init();
+    // Returned as cached, although it has expired.
+    expect(sdk.getCachedToken()).toBe(expired);
+    expect(server.seen.length, "asked to read the token").toBe(1);
+
+    // A failed refresh leaves the cache as it was.
+    await expect(sdk.refreshToken()).rejects.toThrow();
+    expect(sdk.getCachedToken()).toBe(expired);
+    expect(server.seen.length, "asked to read the token").toBe(2);
+
+    // Once the cache is cleared, a failed refresh leaves nothing.
+    sdk.clearTokenCache();
+    await expect(sdk.getToken()).rejects.toThrow();
+    expect(sdk.getCachedToken()).toBeNull();
+    expect(server.seen.length, "asked after a failed refresh").toBe(3);
   });
 });

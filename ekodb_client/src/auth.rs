@@ -144,6 +144,22 @@ impl AuthManager {
         claims.get("exp").and_then(|v| v.as_u64())
     }
 
+    /// The cached token, or `None` when there is none. It never contacts the
+    /// server.
+    ///
+    /// The token is returned as cached, even when it is about to expire or has
+    /// expired: [`get_token`](Self::get_token) is what refreshes it. There is
+    /// none before the first exchange, after
+    /// [`clear_cache`](Self::clear_cache), and after a failed
+    /// [`refresh_token`](Self::refresh_token), which clears the cache before it
+    /// asks and which a [`Client`](crate::Client) request also runs after a
+    /// 401. A failed refresh of an expiring token inside `get_token` leaves the
+    /// old token cached.
+    pub async fn cached_token(&self) -> Option<String> {
+        let cached = self.cached_token.read().await;
+        cached.as_ref().map(|(token, _)| token.clone())
+    }
+
     /// Refresh the authentication token.
     ///
     /// Clears the cached token and fetches a new one from the server.
