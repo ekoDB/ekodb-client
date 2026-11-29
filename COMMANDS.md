@@ -4,8 +4,6 @@
 
 ### Python Client (PyPI)
 
-**Option 1: Multi-platform (Recommended)**
-
 ```bash
 # Bump version
 make bump-client-py
@@ -25,26 +23,14 @@ make deploy-client-py
 
 **Requirements:**
 
-- `MATURIN_PYPI_TOKEN` in `.env` file
-- Docker running (for Linux builds)
-- `twine` installed (auto-installed if missing)
+- A PyPI token: `MATURIN_PYPI_TOKEN` (for example in `.env`), `~/.pypirc`, or
+  pasted when asked
+- Docker, for the Linux wheel (started where possible)
+- `maturin` and `twine` are installed into `.venv`
 
-**Option 2: Simple (Current Platform)**
-
-```bash
-# Uses the publish script
-make deploy-client-py-simple
-# OR
-./scripts/publish-python.sh
-```
-
-**What it does:**
-
-- Runs tests before publishing
-- Builds wheel for current platform only
-- Tests the build in a virtual environment
-- Prompts for confirmation before publishing
-- Publishes to PyPI
+`make deploy-client-py-simple`, `./scripts/publish-python.sh` and
+`make deploy-all` run the same publisher. It checks the above first, runs the
+Rust tests, tests the built wheel and asks for confirmation before uploading.
 
 ### Rust Client (crates.io)
 
