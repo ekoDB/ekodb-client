@@ -9,14 +9,14 @@ use crate::chat::{
 use crate::client::RateLimitInfo;
 use crate::error::{Error, Result};
 use crate::health::{HealthStatus, parse_health_status};
-use crate::redirect::{self, Guard, RedirectPolicy, Sends};
+use crate::redirect;
 use crate::retry::RetryPolicy;
 use crate::schema::{CollectionMetadata, Schema, SchemaConstraintUpdate};
 use crate::search::{DistinctValuesQuery, DistinctValuesResponse, SearchQuery, SearchResponse};
 use crate::types::{
     FieldType, Query, Record, RestoreCollectionResult, ScheduleStats, SerializationFormat,
 };
-use reqwest::{Client as ReqwestClient, IntoUrl, RequestBuilder, Response, StatusCode};
+use reqwest::{Response, StatusCode};
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 use url::Url;
@@ -33,59 +33,9 @@ struct UpdateWithActionBody {
     value: FieldType,
 }
 
-/// The `reqwest` clients that send the data requests: one for `GET` and one
-/// for `POST`, `PUT`, `PATCH` and `DELETE`, because only a `GET` or `HEAD` may
-/// follow a 301, 302 or 303 and a redirect policy is not told the method of the
-/// request it answers. No data request is a `HEAD`.
-struct DataClient {
-    gets: ReqwestClient,
-    others: ReqwestClient,
-}
-
-impl DataClient {
-    fn new(timeout: Duration, redirect_policy: RedirectPolicy) -> Result<Self> {
-        // Use connect_timeout (not timeout) so streaming responses (SSE, WebSocket)
-        // aren't killed mid-stream. The overall timeout would kill the entire request
-        // including incremental streaming — connect_timeout only limits the initial
-        // TCP connection phase.
-        let build = |sends| {
-            ReqwestClient::builder()
-                .connect_timeout(timeout)
-                .gzip(true) // Enable automatic gzip decompression
-                .redirect(redirect::policy(Guard::Data(redirect_policy, sends)))
-                .build()
-                .map_err(|e| Error::Connection(e.to_string()))
-        };
-        Ok(Self {
-            gets: build(Sends::Get)?,
-            others: build(Sends::Other)?,
-        })
-    }
-
-    fn get(&self, url: impl IntoUrl) -> RequestBuilder {
-        self.gets.get(url)
-    }
-
-    fn post(&self, url: impl IntoUrl) -> RequestBuilder {
-        self.others.post(url)
-    }
-
-    fn put(&self, url: impl IntoUrl) -> RequestBuilder {
-        self.others.put(url)
-    }
-
-    fn patch(&self, url: impl IntoUrl) -> RequestBuilder {
-        self.others.patch(url)
-    }
-
-    fn delete(&self, url: impl IntoUrl) -> RequestBuilder {
-        self.others.delete(url)
-    }
-}
-
 /// HTTP client for making requests to ekoDB API
 pub struct HttpClient {
-    client: DataClient,
+    client: redirect::Client,
     base_url: Url,
     retry_policy: RetryPolicy,
     should_retry: bool,
@@ -100,9 +50,16 @@ impl HttpClient {
         max_retries: u32,
         should_retry: bool,
         format: SerializationFormat,
-        redirect_policy: RedirectPolicy,
     ) -> Result<Self> {
-        let client = DataClient::new(timeout, redirect_policy)?;
+        // Use connect_timeout (not timeout) so streaming responses (SSE, WebSocket)
+        // aren't killed mid-stream. The overall timeout would kill the entire request
+        // including incremental streaming — connect_timeout only limits the initial
+        // TCP connection phase.
+        let client = reqwest::Client::builder()
+            .connect_timeout(timeout)
+            .gzip(true); // Enable automatic gzip decompression
+        let client =
+            redirect::Client::new(client, false).map_err(|e| Error::Connection(e.to_string()))?;
 
         let base_url = Url::parse(base_url)?;
         let retry_policy = RetryPolicy::new(max_retries);
@@ -231,11 +188,7 @@ impl HttpClient {
 
     /// Add format headers (Content-Type and Accept) to a request builder.
     /// Note: reqwest automatically handles gzip compression with the gzip feature enabled.
-    fn add_format_headers(
-        &self,
-        path: &str,
-        builder: reqwest::RequestBuilder,
-    ) -> reqwest::RequestBuilder {
+    fn add_format_headers(&self, path: &str, builder: redirect::Request) -> redirect::Request {
         let content_type = self.content_type(path);
         builder
             .header("Content-Type", content_type)
@@ -4171,7 +4124,6 @@ mod tests {
             max_retries,
             should_retry,
             SerializationFormat::Json,
-            RedirectPolicy::default(),
         )
         .expect("client builds")
     }
@@ -4202,7 +4154,6 @@ mod tests {
             1,
             true,
             SerializationFormat::Json,
-            RedirectPolicy::default(),
         )
         .expect("client builds");
 
@@ -4253,7 +4204,6 @@ mod tests {
             0,
             false,
             SerializationFormat::Json,
-            RedirectPolicy::default(),
         )
         .expect("client builds");
 
@@ -4302,7 +4252,6 @@ mod tests {
             3,
             true,
             SerializationFormat::Json,
-            RedirectPolicy::default(),
         )
         .expect("client builds")
     }
@@ -4785,7 +4734,6 @@ mod tests {
             0,
             false,
             SerializationFormat::MessagePack,
-            RedirectPolicy::default(),
         )
         .expect("client builds");
 

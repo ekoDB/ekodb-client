@@ -13,7 +13,7 @@ import {
   SchemaConstraintUpdate,
 } from "./schema";
 import { UserFunction, FunctionResult } from "./functions";
-import { fetchGuarded, upgradeRefusal, type RedirectPolicy } from "./redirect";
+import { fetchUnredirected, isRedirect, redirectRefusal } from "./redirect";
 
 export interface Record {
   [key: string]: any;
@@ -69,17 +69,6 @@ export interface ClientConfig {
    * Go clients.
    */
   timeout?: number;
-  /**
-   * Which redirects are followed (default: `"same-origin"`). The token exchange
-   * never follows one, and neither does a WebSocket upgrade. By default a 301,
-   * 302 or 303 answering anything other than `GET` or `HEAD` is not followed
-   * either: the server received the request and may already have acted on it,
-   * so do not assume a refused write was not applied. A refused redirect is an
-   * {@link EkoDBApiError} with the redirect status, and is never retried. A
-   * browser hides where a redirect points, so every redirect is refused there,
-   * with status 0.
-   */
-  redirectPolicy?: RedirectPolicy;
 }
 
 /** The server's schedule summary, from {@link EkoDBClient.getScheduleStats}. */
@@ -772,15 +761,21 @@ function functionRequestBody(userFunction: UserFunction): UserFunction {
   return { ...userFunction, parameters };
 }
 
+/**
+ * ekoDB client.
+ *
+ * No request follows a redirect. A 3xx answer is an {@link EkoDBApiError} with
+ * the redirect status (status 0 in a browser, which hides it), and is never
+ * retried; a WebSocket upgrade answered with one fails the same way. The server
+ * that answered received the request and may already have acted on it, so do
+ * not assume a refused write was not applied.
+ */
 export class EkoDBClient {
   // Used by the separate admin facade: never include a secret-bearing URL,
   // response body, or transport exception in errors or diagnostics.
   protected redactErrors = false;
-  // Set by the admin facade, whose requests follow no redirect whatever the
-  // policy and whose refusals name an origin only.
-  protected adminGuard?: "admin";
-  protected tokenGuard: "token-exchange" | "admin-token-exchange" =
-    "token-exchange";
+  // Set by the admin facade, whose redirect refusals name an origin only.
+  protected originOnlyRefusals = false;
   private baseURL: string;
   private apiKey: string;
   private token: string | null = null;
@@ -789,7 +784,6 @@ export class EkoDBClient {
   private maxRetries: number;
   private format: SerializationFormat;
   private requestTimeoutMs: number;
-  private redirectPolicy: RedirectPolicy;
   private rateLimitInfo: RateLimitInfo | null = null;
 
   constructor(config: string | ClientConfig, apiKey?: string) {
@@ -803,7 +797,6 @@ export class EkoDBClient {
       this.maxRetries = 3;
       this.format = SerializationFormat.MessagePack; // Default to MessagePack for 2-3x performance
       this.requestTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS;
-      this.redirectPolicy = "same-origin";
     } else {
       this.baseURL = stripTrailingSlashes(config.baseURL);
       this.apiKey = config.apiKey;
@@ -811,16 +804,15 @@ export class EkoDBClient {
       this.maxRetries = config.maxRetries ?? 3;
       this.format = config.format ?? SerializationFormat.MessagePack; // Default to MessagePack for 2-3x performance
       this.requestTimeoutMs = config.timeout ?? DEFAULT_REQUEST_TIMEOUT_MS;
-      this.redirectPolicy = config.redirectPolicy ?? "same-origin";
     }
   }
 
-  /** Send a request that carries the bearer token, under its redirect guard. */
+  /** Send a request that carries a credential; no redirect is followed. */
   private fetchData(url: string, init: RequestInit): Promise<Response> {
-    return fetchGuarded(
+    return fetchUnredirected(
       url,
       init,
-      this.adminGuard ?? this.redirectPolicy,
+      this.originOnlyRefusals,
       redirectRefused,
     );
   }
@@ -853,18 +845,12 @@ export class EkoDBClient {
    */
   async refreshToken(): Promise<void> {
     try {
-      // The body is the API key: no redirect is followed, whatever the policy.
-      const response = await fetchGuarded(
-        `${this.baseURL}/api/auth/token`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ api_key: this.apiKey }),
-          signal: AbortSignal.timeout(this.requestTimeoutMs),
-        },
-        this.tokenGuard,
-        redirectRefused,
-      );
+      const response = await this.fetchData(`${this.baseURL}/api/auth/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ api_key: this.apiKey }),
+        signal: AbortSignal.timeout(this.requestTimeoutMs),
+      });
 
       if (!response.ok) {
         if (this.redactErrors)
@@ -4661,11 +4647,13 @@ export class WebSocketClient {
       // which does not say where a redirect pointed.
       socket.on("unexpected-response", (_request: unknown, response: any) => {
         const status: number = response.statusCode;
-        const message = upgradeRefusal(url, status, response.headers.location);
         reject(
-          message === undefined
-            ? new Error(`Unexpected server response: ${status}`)
-            : redirectRefused(status, message),
+          isRedirect(status)
+            ? redirectRefused(
+                status,
+                redirectRefusal(url, status, response.headers.location),
+              )
+            : new Error(`Unexpected server response: ${status}`),
         );
         socket.terminate();
       });

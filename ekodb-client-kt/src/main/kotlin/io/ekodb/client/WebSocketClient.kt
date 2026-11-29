@@ -1,6 +1,7 @@
 package io.ekodb.client
 
 import io.ktor.client.*
+import io.ktor.client.plugins.pluginOrNull
 import io.ktor.client.plugins.websocket.*
 import io.ktor.websocket.*
 import kotlinx.coroutines.*
@@ -191,6 +192,12 @@ fun extractRecordId(record: JsonObject, extraCandidates: List<String> = emptyLis
     return null
 }
 
+/**
+ * A WebSocket connection to an ekoDB server, as [EkoDBClient.websocket] returns.
+ *
+ * The upgrade carries the token and follows no redirect, whatever [httpClient]
+ * is set to do: one is an [EkoDBHttpException] carrying the redirect status.
+ */
 class WebSocketClient(
     private val wsUrl: String,
     private val token: String,
@@ -198,6 +205,10 @@ class WebSocketClient(
 ) {
     private var session: DefaultClientWebSocketSession? = null
     private var dispatcherJob: Job? = null
+
+    // The copy of a caller's own client that follows no redirect, until [close].
+    private var guardedClient: HttpClient? = null
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /**
@@ -240,8 +251,7 @@ class WebSocketClient(
             "$baseUrl/api/ws"
         }
 
-        session = httpClient.webSocketSession(url) {
-            attributes.put(unredirectedRequest, UnredirectedRequest.WEBSOCKET_UPGRADE)
+        session = upgradeClient().webSocketSession(url) {
             headers.append("Authorization", "Bearer $token")
         }
 
@@ -251,6 +261,14 @@ class WebSocketClient(
 
         spawnDispatcher()
     }
+
+    /** The client that sends the upgrade: [httpClient] when it already follows no redirect. */
+    private fun upgradeClient(): HttpClient =
+        if (httpClient.pluginOrNull(NoRedirects) != null) {
+            httpClient
+        } else {
+            guardedClient ?: httpClient.refusingRedirects().also { guardedClient = it }
+        }
 
     /**
      * Additive capability handshake: offer msgpack and, if the server Welcomes
@@ -796,6 +814,8 @@ class WebSocketClient(
         dispatcherJob = null
         session?.close()
         session = null
+        guardedClient?.close()
+        guardedClient = null
         pendingRequests.clear()
         subscriptions.clear()
         chatStreams.clear()

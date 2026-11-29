@@ -15,31 +15,27 @@ maintained in the separate `ekodb-client-go` repository.
 
 ## Status: Core and stored-function contract parity
 
-### Redirect handling (unreleased)
+### Redirects are not followed (unreleased)
 
-No SDK follows a redirect of the token exchange, whose body is the API key, or
-of an admin request, and none redirects a WebSocket upgrade. Every other request
-has a redirect policy: follow up to 10 redirects on the origin (scheme, host and
-port) of the request, which is the default, or follow none. Under the default, a
-301, 302 or 303 answering anything other than `GET` or `HEAD` is refused too,
-because it would change the request. A refused redirect is an error carrying the
-status and the target without user information, query or fragment, and is not
-retried; an admin client's refusal names the target's origin only. A browser
-hides a redirect's status and target, so TypeScript refuses every redirect there
-with status 0. A Kotlin caller who turns redirect following on in the HTTP
-engine itself, below Ktor, is outside this. Each row is tested against local
-mock servers on ephemeral ports.
+No SDK follows a redirect: not the token exchange, whose body is the API key,
+and no other request or WebSocket upgrade. A 3xx answer is an error carrying the
+status, the target without user information, query or fragment (an admin
+client's refusal names the target's origin only) and the reason
+`redirects are not followed; use an address the server answers without a redirect`,
+and it is not retried. The redirect policy option of 0.35.0 is removed. A
+browser hides a redirect's status and target, so TypeScript reports status 0
+there. A Kotlin caller who turns redirect following on in the HTTP engine
+itself, below Ktor, is outside this, as is a caller's own plugin that sends a
+failed request again. Each row is tested against local mock servers on ephemeral
+ports.
 
-| SDK                   | Policy                                               | Refused redirect                                        | Tests                                     |
-| --------------------- | ---------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------- |
-| Rust                  | `ClientBuilder::redirect_policy(RedirectPolicy::..)` | `Error::Api`                                            | `ekodb_client/tests/redirects.rs`         |
-| Python                | `Client.new(follow_redirects=True)`                  | `ApiError` (`AdminClient`: `RuntimeError`)              | `ekodb-client-py/tests/test_redirects.py` |
-| TypeScript/JavaScript | `ClientConfig.redirectPolicy`                        | `EkoDBApiError`; a browser refuses every one (status 0) | `ekodb-client-ts/src/redirects.test.ts`   |
-| Kotlin                | `Builder.redirectPolicy(RedirectPolicy..)`           | `EkoDBHttpException` (admin: `IllegalStateException`)   | `RedirectTest.kt`                         |
-| Go                    | `ClientConfig.RedirectPolicy` (in `ekodb-client-go`) | `*HTTPError`                                            | `redirects_test.go`                       |
-
-For Go, the rule about 301, 302 and 303 ships in a separate pull request in
-`ekodb-client-go`.
+| SDK                   | Error                                                 | Tests                                     |
+| --------------------- | ----------------------------------------------------- | ----------------------------------------- |
+| Rust                  | `Error::Api`                                          | `ekodb_client/tests/redirects.rs`         |
+| Python                | `ApiError` (`AdminClient`: `RuntimeError`)            | `ekodb-client-py/tests/test_redirects.py` |
+| TypeScript/JavaScript | `EkoDBApiError` (status 0 in a browser)               | `ekodb-client-ts/src/redirects.test.ts`   |
+| Kotlin                | `EkoDBHttpException` (admin: `IllegalStateException`) | `RedirectTest.kt`                         |
+| Go                    | in `ekodb-client-go`, in a separate pull request      |                                           |
 
 ### Cached token (unreleased)
 

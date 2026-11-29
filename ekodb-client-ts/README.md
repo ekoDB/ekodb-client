@@ -238,45 +238,37 @@ const joinResults = await client.find("users", multiQuery);
 
 #### Redirects
 
-The token exchange sends the API key in its request body, so the client never
-follows a redirect of it. A server or proxy that redirects the token route (for
-example `http` to `https`) yields an error: set the `baseURL` to the address the
-server answers on.
+No request follows a redirect: not the token exchange, whose body is the API
+key, and no other call or WebSocket upgrade, which carry the token. A server or
+proxy that answers with a 301, 302, 303, 307, 308 or any other 3xx yields an
+error, so use an address the server answers without a redirect.
 
-`ClientConfig.redirectPolicy` says what happens to a redirect of any other
-request:
+The error is an `EkoDBApiError` with the redirect `status` (the stream calls
+report it as their error event), and it is not retried; a subscription whose
+reconnect is redirected reports it and closes. Its message names the target
+without user information, query or fragment, and says
+`redirects are not followed; use an address the server answers without a redirect`.
+Every `EkoDBAdminClient` refusal names the target's origin only, because an
+admin path can hold a key. `healthStatus()` reports a redirected probe as not
+reachable.
 
-| Policy                    | Behaviour                                                                                                                           |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `"same-origin"` (default) | Follows up to 10 redirects that stay on the origin (scheme, host and port) of the request. A redirect leaving the origin is refused |
-| `"never"`                 | Follows no redirect                                                                                                                 |
+A browser hides a redirect's status and target from the page, so there the error
+has `status` `0` and names no target. The client asks `fetch` not to follow
+(`redirect: "manual"`); a `fetch` replacement that ignores that setting follows
+before the client sees the answer.
 
-A 301, 302 or 303 answering anything other than `GET` or `HEAD` is refused,
-because following it could change the request: only a 307 or 308 keeps its
-method and body. That covers a find or a search, which are `POST` requests, as
-much as a write. The server received the request and may already have acted on
-it, so do not assume a refused write was not applied.
-
-The `EkoDBAdminClient` never follows a redirect, and a WebSocket upgrade is
-never redirected: a subscription whose reconnect is redirected reports the error
-and closes.
-
-A refused redirect is an `EkoDBApiError` with the redirect `status` (the stream
-calls report it as their error event), and it is not retried. Its message names
-the target without user information, query or fragment; every `EkoDBAdminClient`
-refusal, its token exchange included, names the target's origin only, because an
-admin path can hold a key.
-
-A browser hides where a redirect points from the page, so the client cannot
-check it: **in a browser every redirect is refused**, under every policy, with
-`status` `0` and no second request. Set `baseURL` to the address the server
-answers on.
+The server that answered with the redirect received the request and may already
+have acted on it, so do not assume a refused write was not applied.
 
 ```typescript
 try {
   await client.listCollections();
 } catch (error) {
-  if (error instanceof EkoDBApiError && error.status === 308) {
+  if (
+    error instanceof EkoDBApiError &&
+    error.status >= 300 &&
+    error.status < 400
+  ) {
     console.error(`redirect refused: ${error.message}`);
   }
 }

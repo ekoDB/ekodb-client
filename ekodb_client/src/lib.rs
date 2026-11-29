@@ -85,7 +85,6 @@ pub use health::{
 };
 pub use join::JoinConfig;
 pub use query_builder::{QueryBuilder, SortOrder};
-pub use redirect::RedirectPolicy;
 pub use schema::{
     CollectionMetadata, DistanceMetric, FieldTypeSchema, IndexConfig, Schema,
     SchemaConstraintUpdate, VectorIndexAlgorithm,
