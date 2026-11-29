@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The publish scripts check the tools and credentials of every selected registry
+  before anything is built or published, and ask at a terminal for a missing
+  login (`npm login`, `cargo login`, the PyPI token). Without a terminal they
+  stop and say what to run, and `publish-all.sh` then publishes nothing. The
+  Python publish no longer calls a bare `pip`, which failed after the wheels
+  were built where `pip` is not on `PATH`: it installs and runs `maturin` and
+  `twine` from the repository's `.venv`, and no longer passes the PyPI token as
+  a command argument or overrides `~/.pypirc` with an empty one (#444).
+
 ## [0.36.0] - 2026-11-29
 
 ### Security
