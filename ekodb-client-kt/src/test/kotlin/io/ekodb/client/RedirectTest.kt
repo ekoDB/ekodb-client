@@ -111,15 +111,13 @@ class RedirectTest {
         assertTrue(target in message, "the refusal does not name the target")
     }
 
-    /** Names the kind of a leaked secret only: neither the secret nor the message is printed. */
+    /** Fails naming the kind of a leak; every failure text is a literal. */
     private fun assertNoLeak(message: String, pathToo: Boolean = false) {
-        mapOf(
-            "user name" to "someone",
-            "password" to "hunter2",
-            "query" to "query-secret",
-            "fragment" to "fragment-secret",
-            "API key" to API_KEY,
-        ).forEach { (kind, secret) -> assertFalse(secret in message, "the refusal leaked the $kind") }
+        assertFalse("someone" in message, "the refusal leaked the user name")
+        assertFalse("hunter2" in message, "the refusal leaked the user information")
+        assertFalse("query-secret" in message, "the refusal leaked the query")
+        assertFalse("fragment-secret" in message, "the refusal leaked the fragment")
+        assertFalse(API_KEY in message, "the refusal leaked the API key")
         assertFalse(pathToo && "/moved" in message, "the refusal leaked the path")
     }
 

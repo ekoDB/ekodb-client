@@ -139,20 +139,29 @@ function expectNames(message: string, status: number, target: string) {
   );
 }
 
-/** Names the kind of a leaked secret only: neither it nor the message is printed. */
+/** Fails naming the kind of a leak; every failure text is a literal. */
 function expectNoLeak(message: string, pathToo = false) {
-  const secrets = {
-    "user name": "someone",
-    password: "hunter2",
-    query: "query-secret",
-    fragment: "fragment-secret",
-    "API key": API_KEY,
-    ...(pathToo ? { path: "/moved" } : {}),
-  };
-  for (const [kind, secret] of Object.entries(secrets))
-    expect(message.includes(secret), `the refusal leaked the ${kind}`).toBe(
-      false,
-    );
+  expect(message.includes("someone"), "the refusal leaked the user name").toBe(
+    false,
+  );
+  expect(
+    message.includes("hunter2"),
+    "the refusal leaked the user information",
+  ).toBe(false);
+  expect(message.includes("query-secret"), "the refusal leaked the query").toBe(
+    false,
+  );
+  expect(
+    message.includes("fragment-secret"),
+    "the refusal leaked the fragment",
+  ).toBe(false);
+  expect(message.includes(API_KEY), "the refusal leaked the API key").toBe(
+    false,
+  );
+  expect(
+    pathToo && message.includes("/moved"),
+    "the refusal leaked the path",
+  ).toBe(false);
 }
 
 function expectRefused(error: Error, status: number, target: Mock) {
