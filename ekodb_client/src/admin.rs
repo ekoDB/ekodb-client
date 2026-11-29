@@ -313,11 +313,13 @@ impl AdminClient {
                 .map_err(|_| safe_error())
         };
         let http = client(Guard::Admin)?;
-        let auth = Arc::new(AuthManager::new(
+        let auth = AuthManager::new(
             api_key.into(),
             base_url.clone(),
             client(Guard::AdminTokenExchange)?,
-        ));
+        )
+        .for_admin();
+        let auth = Arc::new(auth);
         Ok(Self {
             http,
             auth,
