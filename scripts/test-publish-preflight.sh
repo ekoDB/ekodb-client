@@ -62,7 +62,12 @@ EOF
 echo "python3 $*" >>"$STATE/calls"
 if [ "$1 $2" = "-m venv" ]; then
     mkdir -p "$3/bin"
-    printf 'deactivate() { :; }\npip() { :; }\npython() { :; }\n' >"$3/bin/activate"
+    # As a real environment does, activating it puts its own tools on PATH.
+    printf 'deactivate() { :; }\nPATH="$PWD/%s/bin:$PATH"\n' "$3" >"$3/bin/activate"
+    for tool in python pip; do
+        printf '#!/bin/bash\necho "wheel-%s $*" >>"$STATE/calls"\n' "$tool" >"$3/bin/$tool"
+        chmod 755 "$3/bin/$tool"
+    done
 fi
 EOF
     stub "$REPO/.venv/bin/python" <<'EOF'
@@ -208,7 +213,8 @@ reset
 EXTRA=(MATURIN_PYPI_TOKEN=pypi-fixture)
 run 'y' bash scripts/publish-python.sh
 check "Python publish: succeeds" status 0
-check "Python publish: no bare pip" not_called 'bare-pip'
+check "Python publish: no bare pip" not_called '(bare|wheel)-pip'
+check "Python publish: the wheel is installed by the test environment's python" called '^wheel-python -m pip install '
 check "Python publish: installs tools into .venv" called 'venv-python -m pip install .*maturin.*twine'
 check "Python publish: builds with the .venv maturin" called 'venv-python -m maturin build'
 check "Python publish: uploads with the .venv twine" called 'venv-python -m twine upload .*user=__token__ password=set'
