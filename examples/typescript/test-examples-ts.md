@@ -1,15 +1,15 @@
 make test-examples-typescript
 📦 Building TypeScript client library...
 
-> @ekodb/ekodb-client@0.34.0 prepare
+> @ekodb/ekodb-client@0.35.0 prepare
 > npm run build
 
 
-> @ekodb/ekodb-client@0.34.0 build
+> @ekodb/ekodb-client@0.35.0 build
 > tsc
 
 
-up to date, audited 44 packages in 876ms
+up to date, audited 44 packages in 891ms
 
 12 packages are looking for funding
   run `npm fund` for details
@@ -20,19 +20,19 @@ npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
 npm warn install-scripts
 npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
 
-> @ekodb/ekodb-client@0.34.0 build
+> @ekodb/ekodb-client@0.35.0 build
 > tsc
 
 ✅ TypeScript client built!
 
-added 1 package, removed 1 package, and audited 13 packages in 541ms
+added 1 package, removed 1 package, and audited 13 packages in 699ms
 
 1 package is looking for funding
   run `npm fund` for details
 
 found 0 vulnerabilities
 npm warn install-scripts 3 packages have install scripts not yet covered by allowScripts:
-npm warn install-scripts   ekodb-client-ts@0.34.0 (prepare: npm run build)
+npm warn install-scripts   ekodb-client-ts@0.35.0 (prepare: npm run build)
 npm warn install-scripts   esbuild@0.28.1 (postinstall: node install.js)
 npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
 npm warn install-scripts
@@ -41,7 +41,7 @@ Admin permissions read successfully
 === ekoDB Advanced CRUD Example (TypeScript) ===
 
 --- Inserting base record ---
-Inserted: x_tLX_egH2d_VTSsPo5M-EwY0ChdP1FUYXfAUV8Viqn7Ej6GfIrb6wQ4nFj-ef913qLQEEeRxUzZ4AJdtVWtdQ
+Inserted: yScsqELMC1SaqAGl7L5-YU8Om9yf88bzLwGjZgYDacZ0rebr0xDQADWVi0vTwqqwZQ3js-W1y1mI-MkvL6dfnQ
 
 --- updateWithAction: increment ---
 Score after increment: 150
@@ -81,17 +81,17 @@ Deleted collection
 ✓ Inserted sample product
 
 === Creating Chat Session ===
-✓ Created session: dNHLWe9UaLwQhoLwfJ2REzPT9CoI0yxmPyiE0crejHugHS0vVj5gXpCD3TR-3vtgx03gloocA5hu2yrVVAkDCQ
+✓ Created session: Re0KT833XL-Lgn8Fn77uo2ruMyF0-XkWU1kLtogCaElN9Dvfebct0Vz7MBj8jotIfHfgse6k0cGws0W08Lj80Q
 
 === Sending Initial Message ===
 ✓ Message sent
-  Response: The available product is **ekoDB**, a high-performance database product priced at **$99**.
+  Response: The available product is **ekoDB**, described as a high-performance database product, priced at **$99**.
 
 ✓ Second message sent
 
 === Feature 1: Regenerate AI Response ===
 ✓ Message regenerated
-  New response: ekoDB costs **$99**.
+  New response: ekoDB is priced at **99**. The context doesn’t specify a currency.
 
 === Feature 2: Edit Message ===
 ✓ Message content updated
@@ -102,7 +102,7 @@ Deleted collection
 ✓ Message unmarked as forgotten
 
 === Feature 4: Merge Chat Sessions ===
-✓ Created second session: gcyz-ttSBwMaukjNNZsBadRhbJr_IH6JG7qBPmC1wmAUQd26SV5iUOYjO_C7f75DPnRO9GFNyndAvzA5TrSndg
+✓ Created second session: G11HkIgb1xZtDnNJERftq_yWak2uaOpcPSC2cXfYFaZluIINP2mI6lOtYWKg54UyWlDQ-vvXuSsXH3WXh5T7tQ
 ✓ Sent message in second session
 ✓ Sessions merged successfully
   Total messages in merged session: 7
@@ -113,8 +113,8 @@ Deleted collection
 ✓ Messages remaining: 6
 
 === Cleanup ===
-✓ Deleted chat session: gcyz-ttSBwMaukjNNZsBadRhbJr_IH6JG7qBPmC1wmAUQd26SV5iUOYjO_C7f75DPnRO9GFNyndAvzA5TrSndg
-✓ Deleted chat session: dNHLWe9UaLwQhoLwfJ2REzPT9CoI0yxmPyiE0crejHugHS0vVj5gXpCD3TR-3vtgx03gloocA5hu2yrVVAkDCQ
+✓ Deleted chat session: G11HkIgb1xZtDnNJERftq_yWak2uaOpcPSC2cXfYFaZluIINP2mI6lOtYWKg54UyWlDQ-vvXuSsXH3WXh5T7tQ
+✓ Deleted chat session: Re0KT833XL-Lgn8Fn77uo2ruMyF0-XkWU1kLtogCaElN9Dvfebct0Vz7MBj8jotIfHfgse6k0cGws0W08Lj80Q
 ✓ Deleted collection
 
 ✓ All advanced chat features demonstrated successfully!
@@ -124,14 +124,12 @@ Deleted collection
 ✓ Inserted 3 sample documents
 
 === Creating Chat Session ===
-✓ Created session: -zhqwmVvxOV_V3yRWG_-HJ332KZ_L9tHFe-cSyp_Gb2AoQGigb2G_JbY8kix6AACY15htlyuSfJkmSpHPx1cQA
+✓ Created session: 2058GRlUnslx2c4ybl5o-L9IL-8kLg87kfbD8-xazB8BxEayBJRoSHV0I1AWkkjqVpuwY-8ayrFpwbAc08t-qQ
 
 === Sending Chat Message ===
-Message ID: ursgrL8bmen7PJ3uCt9zyAuh-jk3CH_4M9AAWmVNwH30KUTxQpUrh0RsR4Z7vsLtfxSFdihO4qvBc4YsvxIjrg
+Message ID: 6sLGb7Q6KeGkA6m4N3nLKNQpwLElxq3ePOr9nwy3QFzuDyyTpFGQgMO52C5MyPcYErdomfrlgnCEXNVOuEEInQ
 
 === AI Response ===
-Available products and prices:
-
 - **ekoDB** — $99
 - **ekoDB Pro** — $299
 - **ekoDB Cloud** — $499
@@ -140,10 +138,10 @@ Available products and prices:
   Snippet 1: {
   collection: 'client_chat_basic_ts',
   record: {
-    name: 'ekoDB Cloud',
-    price: 499,
-    description: 'Fully managed cloud database service product',
-    id: '6bGv6_T1ObNCXU-Ai8yJWDV4bV4ZwebTasdS2PoZ-sl3TyQbQ6UI8-zVWphqj7KXXH8GMPlF0m_u0C1Gwx7tBw'
+    id: 'CE-Hb_Nd_SMK7q2nH_iLwZCs3FGrQrdV7rDWheqnRTj-_1xtr33vaVVy9_a9AuBxZA4b8qTMnOWseOKEqAEydQ',
+    description: 'Enterprise edition product with advanced features',
+    price: 299,
+    name: 'ekoDB Pro'
   },
   score: 0.1111111111111111,
   matched_fields: [ 'description' ]
@@ -151,10 +149,10 @@ Available products and prices:
   Snippet 2: {
   collection: 'client_chat_basic_ts',
   record: {
-    description: 'Enterprise edition product with advanced features',
-    name: 'ekoDB Pro',
-    price: 299,
-    id: '7vHOfYInZqf7Dxl3aST0kIyBf-XlihrBs0vUVwnCDUfFYQY3rljCsDjKX2tZ44eHG54QeGY7cYDNVSmOS_kDIw'
+    description: 'A high-performance database product with AI capabilities',
+    id: 'f8MFST7n2IJFLkOfvTn0g2rfNDd47JHYj5nwJtfOWJ3Yda27tS3cEMeraVcoOmFNZV0aiCUX__AOsG_p2ry1PQ',
+    name: 'ekoDB',
+    price: 99
   },
   score: 0.1111111111111111,
   matched_fields: [ 'description' ]
@@ -162,21 +160,21 @@ Available products and prices:
   Snippet 3: {
   collection: 'client_chat_basic_ts',
   record: {
-    id: 'vKv1yFgSyUa5Zwji-uG7Cd0F0kumr3TTr34xnzZLy8QjT0iNkIO7MNRmHC1XajWfPVmo9uXUQMmYub3XMWB0hw',
-    name: 'ekoDB',
-    description: 'A high-performance database product with AI capabilities',
-    price: 99
+    id: 'iJ6J97w00nnOKaKMRh1w9kX5NjipP3QZMCJRQ7WiYFygLZy4nLHs3NmkwnQxFIM49xpXRc67uC2GM1SdN1YDUg',
+    name: 'ekoDB Cloud',
+    description: 'Fully managed cloud database service product',
+    price: 499
   },
   score: 0.1111111111111111,
   matched_fields: [ 'description' ]
 }
 
-Execution Time: 2254ms
+Execution Time: 732ms
 
 === Token Usage ===
-Prompt tokens: 27844
-Completion tokens: 129
-Total tokens: 27973
+Prompt tokens: 13726
+Completion tokens: 32
+Total tokens: 13758
 
 === Cleanup ===
 ✓ Deleted session
@@ -185,15 +183,17 @@ Total tokens: 27973
 ✓ Chat completed successfully
 === ekoDB Chat Message Stream (SSE) Example (TypeScript) ===
 
-Created session: xdtCKrc15FZsuc-CqpAIKQdpnbYL7L60wbw1210aJrMNpxPeTLgPEy3pxzIXA38XdjPc7M67c7zr42fM6q9LpQ
+Created session: dZjlmZWjOeES0h-DmEAKz1iwCzPUK_LUzlr6maCktfBTo4ntevDVHqSAydx73BPSrooJNvbxbq6dVFYq-YF52g
 
 Streaming response for: 'What is ekoDB?'
 
-{"__progress":"received"}{"__progress":"generating","model":"gpt-6-luna","provider":"openai"}**EkoDB** is the name of a database product or project, but the name can refer to different things. If you share where you encountered it—such as a website, app, or GitHub link—I can tell you which one and explain what it does.
+{"__progress":"received"}{"__progress":"generating","model":"gpt-6-luna","provider":"openai"}**ekoDB** is a database/backend platform for applications. It’s generally described as a real-time, NoSQL-style service: apps can store and retrieve data through an API, without managing a traditional database server themselves.
+
+There are multiple projects with similar names, so if you share where you encountered “ekoDB,” I can identify the specific one.
 
 --- Stream complete ---
-Message ID: OtR7kb0cLnfVmtV9GRH3-pcmssjF1AZ6dHi5Zs3wSd2xkXKUdgtERVajD7fgkprIH7C71JJ0Z4dtKObOorQm5Q
-Execution time: 4793ms
+Message ID: lFZzLnF8TEzCBx2jgqEFXwWuFvs5ORSS9QQ9T3X0yUd80NcRtyNao62BdIyacua55_QbVCLSINDjHVYlLIl7mQ
+Execution time: 5983ms
 Context window: 128000 tokens
 
 ✓ Chat message stream example completed
@@ -202,109 +202,109 @@ Context window: 128000 tokens
 === List Chat Models ===
 Available chat models by provider:
   openai:
-    - omni-moderation-latest
-    - gpt-5.4-mini
-    - gpt-4o-2024-11-20
-    - tts-1-hd
-    - gpt-realtime-1.5
-    - gpt-realtime-2
-    - gpt-realtime
-    - gpt-5.1
-    - gpt-5-search-api
-    - gpt-5.5-2026-04-23
-    - whisper-1
-    - gpt-5-pro
-    - gpt-realtime-whisper
-    - gpt-5.2-pro
-    - gpt-live-1
-    - gpt-image-2.6-sunburst
-    - gpt-5-nano-2025-08-07
-    - gpt-4o-mini-tts-2025-03-20
-    - gpt-audio-mini
-    - gpt-4o-transcribe
-    - gpt-5.2
-    - gpt-4o-mini-2024-07-18
-    - gpt-4.1-2025-04-14
-    - gpt-4.1-mini-2025-04-14
-    - gpt-5.4-nano-2026-03-17
-    - gpt-image-2.5-flare
-    - gpt-6.1-sol
-    - gpt-6.2-sol-healthcare
-    - gpt-5
-    - gpt-4o
-    - gpt-4o-mini-transcribe
-    - gpt-image-2-2026-04-21
-    - gpt-4o-mini-tts-2025-12-15
-    - gpt-audio
-    - gpt-5.4-nano
-    - gpt-5.3-codex
-    - gpt-5-search-api-2025-10-14
-    - gpt-audio-mini-2025-12-15
-    - gpt-transcribe
-    - gpt-5-2025-08-07
-    - gpt-4o-mini-transcribe-2025-12-15
-    - chat-latest
-    - gpt-5.5-pro
-    - gpt-realtime-translate
-    - gpt-audio-2025-08-28
-    - gpt-4o-mini-transcribe-2025-03-20
-    - gpt-5.4-pro-2026-03-05
-    - gpt-5-pro-2025-10-06
-    - tts-1-1106
-    - gpt-5.5-pro-2026-04-23
-    - gpt-5.2-pro-2025-12-11
-    - gpt-5.6-sol
-    - gpt-6.2-astra
-    - gpt-6.2-astra-healthcare
-    - tts-1
-    - omni-moderation-2024-09-26
-    - gpt-realtime-2.1-mini
-    - gpt-realtime-2025-08-28
-    - gpt-live-transcribe
-    - gpt-5-mini
-    - gpt-5.4-2026-03-05
-    - gpt-5-mini-2025-08-07
-    - gpt-5-nano
-    - gpt-5.6-luna
-    - gpt-image-2.5-sunburst-2026-09-08
-    - gpt-image-2.6-flare
     - tts-1-hd-1106
     - gpt-realtime-mini
-    - gpt-4o-transcribe-diarize
     - gpt-5.4
-    - gpt-audio-1.5
+    - gpt-4o-transcribe-diarize
     - gpt-image-1-mini
     - gpt-image-1.5
     - gpt-5.1-2025-11-13
-    - text-embedding-3-small
     - gpt-5.6-terra
+    - text-embedding-3-small
+    - gpt-audio-1.5
     - gpt-6-astra
     - gpt-6.1-terra
     - gpt-6.1-sol-healthcare
     - gpt-6.2-sol
+    - gpt-4o-mini-transcribe-2025-12-15
+    - gpt-5-2025-08-07
+    - tts-1-1106
+    - gpt-5.5-pro
+    - gpt-5-pro-2025-10-06
+    - chat-latest
+    - gpt-5.2-pro-2025-12-11
+    - gpt-4o-mini-transcribe-2025-03-20
+    - gpt-audio-2025-08-28
+    - gpt-5.4-pro-2026-03-05
+    - gpt-realtime-translate
+    - gpt-5.6-sol
+    - gpt-5.5-pro-2026-04-23
+    - gpt-6.2-astra
+    - gpt-6.2-astra-healthcare
+    - gpt-realtime-2.1-mini
+    - tts-1
+    - gpt-5-mini
+    - omni-moderation-2024-09-26
+    - gpt-5-mini-2025-08-07
+    - gpt-realtime-2025-08-28
+    - gpt-5.4-2026-03-05
+    - gpt-live-transcribe
+    - gpt-5-nano
+    - gpt-5.6-luna
+    - gpt-image-2.5-sunburst-2026-09-08
+    - gpt-image-2.6-flare
     - gpt-5.4-mini-2026-03-17
     - gpt-image-2
     - gpt-5.4-pro
-    - gpt-4o-mini-tts
     - gpt-realtime-mini-2025-12-15
     - text-embedding-ada-002
+    - gpt-4o-mini-tts
     - gpt-4o-2024-08-06
-    - gpt-realtime-2.1
     - o3
+    - gpt-realtime-2.1
     - gpt-4.1
-    - text-embedding-3-large
     - gpt-5.5
+    - text-embedding-3-large
     - gpt-6-sol
     - gpt-live-1.1
     - o3-2025-04-16
-    - gpt-4.1-mini
     - gpt-5.2-2025-12-11
     - chatgpt-image-latest
+    - gpt-4.1-mini
     - gpt-4o-mini
     - gpt-image-2.5-sunburst
     - gpt-image-2.5-flare-2026-09-08
     - gpt-6-luna
     - gpt-6-astra-healthcare
+    - gpt-5-nano-2025-08-07
+    - gpt-audio-mini
+    - gpt-4o-mini-tts-2025-03-20
+    - gpt-5.2
+    - gpt-4.1-mini-2025-04-14
+    - gpt-4.1-2025-04-14
+    - gpt-4o-mini-2024-07-18
+    - gpt-5.4-nano-2026-03-17
+    - gpt-4o-transcribe
+    - gpt-image-2.5-flare
+    - gpt-6.1-sol
+    - gpt-6.2-sol-healthcare
+    - gpt-4o-2024-11-20
+    - omni-moderation-latest
+    - gpt-realtime
+    - tts-1-hd
+    - gpt-realtime-1.5
+    - gpt-realtime-2
+    - gpt-5-search-api
+    - gpt-5.5-2026-04-23
+    - gpt-5.1
+    - whisper-1
+    - gpt-5.4-mini
+    - gpt-5-pro
+    - gpt-realtime-whisper
+    - gpt-5.2-pro
+    - gpt-live-1
+    - gpt-image-2.6-sunburst
+    - gpt-4o
+    - gpt-4o-mini-tts-2025-12-15
+    - gpt-image-2-2026-04-21
+    - gpt-4o-mini-transcribe
+    - gpt-audio
+    - gpt-5.4-nano
+    - gpt-5.3-codex
+    - gpt-5
+    - gpt-audio-mini-2025-12-15
+    - gpt-transcribe
+    - gpt-5-search-api-2025-10-14
   anthropic:
     - claude-fable-5-2
     - claude-haiku-5-5
@@ -394,7 +394,7 @@ Provider status:
   perplexity: not_configured (unverified) No Perplexity API Key
 
 === Get Specific Provider Models ===
-OpenAI models: omni-moderation-latest, gpt-5.4-mini, gpt-4o-2024-11-20, tts-1-hd, gpt-realtime-1.5, gpt-realtime-2, gpt-realtime, gpt-5.1, gpt-5-search-api, gpt-5.5-2026-04-23, whisper-1, gpt-5-pro, gpt-realtime-whisper, gpt-5.2-pro, gpt-live-1, gpt-image-2.6-sunburst, gpt-5-nano-2025-08-07, gpt-4o-mini-tts-2025-03-20, gpt-audio-mini, gpt-4o-transcribe, gpt-5.2, gpt-4o-mini-2024-07-18, gpt-4.1-2025-04-14, gpt-4.1-mini-2025-04-14, gpt-5.4-nano-2026-03-17, gpt-image-2.5-flare, gpt-6.1-sol, gpt-6.2-sol-healthcare, gpt-5, gpt-4o, gpt-4o-mini-transcribe, gpt-image-2-2026-04-21, gpt-4o-mini-tts-2025-12-15, gpt-audio, gpt-5.4-nano, gpt-5.3-codex, gpt-5-search-api-2025-10-14, gpt-audio-mini-2025-12-15, gpt-transcribe, gpt-5-2025-08-07, gpt-4o-mini-transcribe-2025-12-15, chat-latest, gpt-5.5-pro, gpt-realtime-translate, gpt-audio-2025-08-28, gpt-4o-mini-transcribe-2025-03-20, gpt-5.4-pro-2026-03-05, gpt-5-pro-2025-10-06, tts-1-1106, gpt-5.5-pro-2026-04-23, gpt-5.2-pro-2025-12-11, gpt-5.6-sol, gpt-6.2-astra, gpt-6.2-astra-healthcare, tts-1, omni-moderation-2024-09-26, gpt-realtime-2.1-mini, gpt-realtime-2025-08-28, gpt-live-transcribe, gpt-5-mini, gpt-5.4-2026-03-05, gpt-5-mini-2025-08-07, gpt-5-nano, gpt-5.6-luna, gpt-image-2.5-sunburst-2026-09-08, gpt-image-2.6-flare, tts-1-hd-1106, gpt-realtime-mini, gpt-4o-transcribe-diarize, gpt-5.4, gpt-audio-1.5, gpt-image-1-mini, gpt-image-1.5, gpt-5.1-2025-11-13, text-embedding-3-small, gpt-5.6-terra, gpt-6-astra, gpt-6.1-terra, gpt-6.1-sol-healthcare, gpt-6.2-sol, gpt-5.4-mini-2026-03-17, gpt-image-2, gpt-5.4-pro, gpt-4o-mini-tts, gpt-realtime-mini-2025-12-15, text-embedding-ada-002, gpt-4o-2024-08-06, gpt-realtime-2.1, o3, gpt-4.1, text-embedding-3-large, gpt-5.5, gpt-6-sol, gpt-live-1.1, o3-2025-04-16, gpt-4.1-mini, gpt-5.2-2025-12-11, chatgpt-image-latest, gpt-4o-mini, gpt-image-2.5-sunburst, gpt-image-2.5-flare-2026-09-08, gpt-6-luna, gpt-6-astra-healthcare
+OpenAI models: tts-1-hd-1106, gpt-realtime-mini, gpt-5.4, gpt-4o-transcribe-diarize, gpt-image-1-mini, gpt-image-1.5, gpt-5.1-2025-11-13, gpt-5.6-terra, text-embedding-3-small, gpt-audio-1.5, gpt-6-astra, gpt-6.1-terra, gpt-6.1-sol-healthcare, gpt-6.2-sol, gpt-4o-mini-transcribe-2025-12-15, gpt-5-2025-08-07, tts-1-1106, gpt-5.5-pro, gpt-5-pro-2025-10-06, chat-latest, gpt-5.2-pro-2025-12-11, gpt-4o-mini-transcribe-2025-03-20, gpt-audio-2025-08-28, gpt-5.4-pro-2026-03-05, gpt-realtime-translate, gpt-5.6-sol, gpt-5.5-pro-2026-04-23, gpt-6.2-astra, gpt-6.2-astra-healthcare, gpt-realtime-2.1-mini, tts-1, gpt-5-mini, omni-moderation-2024-09-26, gpt-5-mini-2025-08-07, gpt-realtime-2025-08-28, gpt-5.4-2026-03-05, gpt-live-transcribe, gpt-5-nano, gpt-5.6-luna, gpt-image-2.5-sunburst-2026-09-08, gpt-image-2.6-flare, gpt-5.4-mini-2026-03-17, gpt-image-2, gpt-5.4-pro, gpt-realtime-mini-2025-12-15, text-embedding-ada-002, gpt-4o-mini-tts, gpt-4o-2024-08-06, o3, gpt-realtime-2.1, gpt-4.1, gpt-5.5, text-embedding-3-large, gpt-6-sol, gpt-live-1.1, o3-2025-04-16, gpt-5.2-2025-12-11, chatgpt-image-latest, gpt-4.1-mini, gpt-4o-mini, gpt-image-2.5-sunburst, gpt-image-2.5-flare-2026-09-08, gpt-6-luna, gpt-6-astra-healthcare, gpt-5-nano-2025-08-07, gpt-audio-mini, gpt-4o-mini-tts-2025-03-20, gpt-5.2, gpt-4.1-mini-2025-04-14, gpt-4.1-2025-04-14, gpt-4o-mini-2024-07-18, gpt-5.4-nano-2026-03-17, gpt-4o-transcribe, gpt-image-2.5-flare, gpt-6.1-sol, gpt-6.2-sol-healthcare, gpt-4o-2024-11-20, omni-moderation-latest, gpt-realtime, tts-1-hd, gpt-realtime-1.5, gpt-realtime-2, gpt-5-search-api, gpt-5.5-2026-04-23, gpt-5.1, whisper-1, gpt-5.4-mini, gpt-5-pro, gpt-realtime-whisper, gpt-5.2-pro, gpt-live-1, gpt-image-2.6-sunburst, gpt-4o, gpt-4o-mini-tts-2025-12-15, gpt-image-2-2026-04-21, gpt-4o-mini-transcribe, gpt-audio, gpt-5.4-nano, gpt-5.3-codex, gpt-5, gpt-audio-mini-2025-12-15, gpt-transcribe, gpt-5-search-api-2025-10-14
 
 === Get Anthropic Models ===
 Anthropic models: claude-fable-5-2, claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5, claude-fable-5-1, claude-opus-5, claude-sonnet-5, claude-fable-5, claude-opus-4-8, claude-opus-4-7, claude-sonnet-4-6, claude-opus-4-6, claude-opus-4-5-20251101, claude-haiku-4-5-20251001, claude-sonnet-4-5-20250929
@@ -409,14 +409,14 @@ Expected error for non-existent provider: EkoDBApiError: Request failed with sta
 ✓ Inserted sample product
 
 === Creating Chat Session ===
-✓ Created session: Crxksp3MZB27SskRta9qZDjcnVsOWJkiiS3qmrkK65fwFIVZlT6VCJ1g8ps_V5xJwGNAxTcDRwp22mE90SKUEQ
+✓ Created session: TwfAL6ZWAK4HUNtv0TqAkjtAhHC66Gca9kVjvItAluTdi8his_2g6ukaadBTkBuqh1Vbs7FSd3rqVdhX_fz09A
 
 === Sending Messages ===
 ✓ Message 1 sent
-  Response: The available product is **ekoDB**, described as a high-performance database product. It costs **$99**.
+  Response: The available product is **ekoDB**, a high-performance database product, priced at **$99**.
 
 ✓ Message 2 sent
-  Response: ekoDB costs **$99**.
+  Response: ekoDB is priced at **$99**.
 
 === Retrieving Session Messages ===
 ✓ Retrieved 4 messages
@@ -425,20 +425,20 @@ Expected error for non-existent provider: EkoDBApiError: Request failed with sta
 ✓ Session updated
 
 === Branching Session ===
-✓ Created branch: hRA9y2c5WcSDMctX-TXk9nMyCWRL7eSME5WyoP6yf29o6HV9szQP-wXm9XXjkF8fw8R2fVNnsNrTqK9KKkAgkw
-  Parent: Crxksp3MZB27SskRta9qZDjcnVsOWJkiiS3qmrkK65fwFIVZlT6VCJ1g8ps_V5xJwGNAxTcDRwp22mE90SKUEQ
+✓ Created branch: SmwqvZFZBZ5AodvF8h3E9TVhcC7HDwGs8ltl9pSxDS1w8_4p8TJ6KtZMsJaY6S02Ikp8j5Tuc5bAHA1lqvzlFA
+  Parent: TwfAL6ZWAK4HUNtv0TqAkjtAhHC66Gca9kVjvItAluTdi8his_2g6ukaadBTkBuqh1Vbs7FSd3rqVdhX_fz09A
 
 === Listing Sessions ===
 ✓ Found 2 sessions
-  Session 1: hRA9y2c5WcSDMctX-TXk9nMyCWRL7eSME5WyoP6yf29o6HV9szQP-wXm9XXjkF8fw8R2fVNnsNrTqK9KKkAgkw (Untitled)
-  Session 2: Crxksp3MZB27SskRta9qZDjcnVsOWJkiiS3qmrkK65fwFIVZlT6VCJ1g8ps_V5xJwGNAxTcDRwp22mE90SKUEQ (Untitled)
+  Session 1: SmwqvZFZBZ5AodvF8h3E9TVhcC7HDwGs8ltl9pSxDS1w8_4p8TJ6KtZMsJaY6S02Ikp8j5Tuc5bAHA1lqvzlFA (Untitled)
+  Session 2: TwfAL6ZWAK4HUNtv0TqAkjtAhHC66Gca9kVjvItAluTdi8his_2g6ukaadBTkBuqh1Vbs7FSd3rqVdhX_fz09A (Untitled)
 
 === Getting Session Details ===
 ✓ Session details retrieved
   Messages: 4
 
 === Deleting Branch Session ===
-✓ Deleted branch session: hRA9y2c5WcSDMctX-TXk9nMyCWRL7eSME5WyoP6yf29o6HV9szQP-wXm9XXjkF8fw8R2fVNnsNrTqK9KKkAgkw
+✓ Deleted branch session: SmwqvZFZBZ5AodvF8h3E9TVhcC7HDwGs8ltl9pSxDS1w8_4p8TJ6KtZMsJaY6S02Ikp8j5Tuc5bAHA1lqvzlFA
 
 === Cleanup ===
 ✓ Deleted session
@@ -448,11 +448,11 @@ Expected error for non-existent provider: EkoDBApiError: Request failed with sta
 ✓ Client created
 
 === Create Collection (via insert) ===
-Collection created with first record: PIhHJR-sRmJAO0QnXgjXwyZI2FML0Cz5GHlMPs8bEI_EFlxqLT9jDNtUX4XQtt7PzF4bJKT__qZ5sq9aID3-0A
+Collection created with first record: ICDvPD7KpCtjvm1yj2XdVbJw2pHKUBj64_EFG3PBDi9w95jVx1A6dzg4lNCpsi7dGvdSIFujlKx_JqUq4O476Q
 
 === List Collections ===
 Total collections: 17
-Sample collections: schema_products_client_go,schedules__ek0_testing,functions__ek0_testing,agent_function_versions__ek0_testing,chat_agent_configs__ek0_testing
+Sample collections: chat_turns__ek0_testing,chat_tasks__ek0_testing,schema_employees_client_go,schedules__ek0_testing,chat_agent_configs__ek0_testing
 
 === Count Documents ===
 Document count: 1
@@ -492,36 +492,36 @@ Deleted collection 'collection_utils_test_ts'
 ✓ conc_demo_lock saved
 
 Invoke them like:
-  POST /api/functions/conc_demo_pay_ts_39497_1795925554567 { "idempotency_key": "...", "amount": 100 }
-  POST /api/functions/conc_demo_rl_fail_ts_39497_1795925554567 { "user_id": 42 }
-  POST /api/functions/conc_demo_rl_skip_ts_39497_1795925554567 { "user_id": 42 }
-  POST /api/functions/conc_demo_lock_ts_39497_1795925554567 { "resource": "queue:drain" }
+  POST /api/functions/conc_demo_pay_ts_56246_1795969248887 { "idempotency_key": "...", "amount": 100 }
+  POST /api/functions/conc_demo_rl_fail_ts_56246_1795969248887 { "user_id": 42 }
+  POST /api/functions/conc_demo_rl_skip_ts_56246_1795969248887 { "user_id": 42 }
+  POST /api/functions/conc_demo_lock_ts_56246_1795969248887 { "resource": "queue:drain" }
 
 ✓ Cleaned up demo functions
 === ekoDB Convenience Methods Example ===
 
 === Native Object Creation ===
 ✓ Created record with plain object: {
-  id: 'rEhu6enODioUmvUINYk7J0-NVfhLBLc0m8lduTN9RasPrEHSsySWyToJFkiMrYnb0bW8WgW07hFSphM1LbwJwA'
+  id: 'kZ4TR-PY3ZlfPNeigq4Y-WWSgI0JyEq0y6VC2dp6Hups7T8pXLWvb9X-zDpPQTb9vaO_WT6xbIXcfgCct_a9cQ'
 }
 
 === Upsert Operation ===
 ✓ First upsert (update): {
-  name: { value: 'Alice Johnson', type: 'String' },
+  email: { type: 'String', value: 'alice.j@newdomain.com' },
+  age: { type: 'Integer', value: 29 },
   active: { type: 'Boolean', value: true },
-  id: 'rEhu6enODioUmvUINYk7J0-NVfhLBLc0m8lduTN9RasPrEHSsySWyToJFkiMrYnb0bW8WgW07hFSphM1LbwJwA',
-  email: { value: 'alice.j@newdomain.com', type: 'String' },
-  age: { type: 'Integer', value: 29 }
+  name: { type: 'String', value: 'Alice Johnson' },
+  id: 'kZ4TR-PY3ZlfPNeigq4Y-WWSgI0JyEq0y6VC2dp6Hups7T8pXLWvb9X-zDpPQTb9vaO_WT6xbIXcfgCct_a9cQ'
 }
 ✓ Second upsert (insert): { id: 'new-user-id' }
 
 === Find One Operation ===
 ✓ Found user by email: {
-  active: { type: 'Boolean', value: true },
-  id: 'rEhu6enODioUmvUINYk7J0-NVfhLBLc0m8lduTN9RasPrEHSsySWyToJFkiMrYnb0bW8WgW07hFSphM1LbwJwA',
-  age: { type: 'Integer', value: 29 },
   name: { value: 'Alice Johnson', type: 'String' },
-  email: { type: 'String', value: 'alice.j@newdomain.com' }
+  email: { value: 'alice.j@newdomain.com', type: 'String' },
+  id: 'kZ4TR-PY3ZlfPNeigq4Y-WWSgI0JyEq0y6VC2dp6Hups7T8pXLWvb9X-zDpPQTb9vaO_WT6xbIXcfgCct_a9cQ',
+  age: { type: 'Integer', value: 29 },
+  active: { value: true, type: 'Boolean' }
 }
 ✓ User not found (as expected)
 
@@ -580,10 +580,10 @@ Cleanup done.
 ✓ Client created
 
 === Insert Document with TTL (1 hour) ===
-✓ Inserted document: 9sKwzZQi5eGcoo3WCvWNQaLVO7NodvAWK3PliX1pvnndppZD2ZnJy8COgsdZfVEiqdlsiMGiwcPWFeikCJlZ5A
+✓ Inserted document: YAE0E_73Y0VHNI1WXoA-ZeWc2rNOvUbttxhK_2vGb5j-Rtz149agpOToO8dUjQDU-P3hw6Ca4EYkgAX_C4y5vg
 
 === Insert Document with TTL (5 minutes) ===
-✓ Inserted document: IoeKQOjMUjjbRjBLuUa19Kgv5WqxykO7V9KgcMmzYfCTup2RhI7zVl2pfLsAmzLFZ3sM7WCM_-lCyy_JATgwWQ
+✓ Inserted document: rW9dJ-wk1GSLSId-AKP0GwBzAXVcDkHU7_UQFXk2Dftazi_IRf1XSDtj2jJpCQdaNp3R_ZEC6MqMnEgI_54hAQ
 
 === Query Documents ===
 ✓ Found 2 documents with TTL
@@ -603,38 +603,38 @@ Cleanup done.
 === ekoDB as Edge Cache - Simple Example ===
 
 Creating edge cache function...
-✓ Edge cache script created: Jtz7i9w_g-sd1lJa34NZ6EMOLiYb6LqHALTlg2OZx38YUSVRvaxQeOD1qTFWBsmRU1f0UpO6tKCnhk79HXQ2vg
+✓ Edge cache script created: V4-_UOv40Jo8mVRqZ52FkiPR1StiTqpvceVyR1ZH0WMLXs4sDgVwYyDyJhvegVvmWGrjwn2nexBA5Rqx5QCGeA
 
 Call 1: Cache miss (fetches from API)
-Response time: 70ms
+Response time: 74ms
 Result: {
   "records": [
     {
       "value": {
+        "type": "Object",
         "value": {
-          "company": {
-            "bs": "harness real-time e-markets",
-            "catchPhrase": "Multi-layered client-server neural-net",
-            "name": "Romaguera-Crona"
-          },
-          "username": "Bret",
-          "email": "Sincere@april.biz",
           "name": "Leanne Graham",
+          "username": "Bret",
           "website": "hildegard.org",
-          "id": 1,
-          "phone": "1-770-736-8031 x56442",
+          "company": {
+            "catchPhrase": "Multi-layered client-server neural-net",
+            "name": "Romaguera-Crona",
+            "bs": "harness real-time e-markets"
+          },
           "address": {
-            "zipcode": "92998-3874",
             "street": "Kulas Light",
             "suite": "Apt. 556",
             "geo": {
-              "lng": "81.1496",
-              "lat": "-37.3159"
+              "lat": "-37.3159",
+              "lng": "81.1496"
             },
-            "city": "Gwenborough"
-          }
-        },
-        "type": "Object"
+            "city": "Gwenborough",
+            "zipcode": "92998-3874"
+          },
+          "phone": "1-770-736-8031 x56442",
+          "id": 1,
+          "email": "Sincere@april.biz"
+        }
       }
     }
   ],
@@ -648,35 +648,35 @@ Result: {
 }
 
 Call 2: Cache hit (served from ekoDB)
-Response time: 2ms (35x faster!)
+Response time: 1ms (74x faster!)
 Result: {
   "records": [
     {
       "value": {
-        "type": "Object",
         "value": {
-          "company": {
-            "bs": "harness real-time e-markets",
-            "catchPhrase": "Multi-layered client-server neural-net",
-            "name": "Romaguera-Crona"
-          },
-          "username": "Bret",
-          "email": "Sincere@april.biz",
           "name": "Leanne Graham",
+          "username": "Bret",
           "website": "hildegard.org",
-          "id": 1,
-          "phone": "1-770-736-8031 x56442",
+          "company": {
+            "catchPhrase": "Multi-layered client-server neural-net",
+            "name": "Romaguera-Crona",
+            "bs": "harness real-time e-markets"
+          },
           "address": {
-            "zipcode": "92998-3874",
             "street": "Kulas Light",
             "suite": "Apt. 556",
             "geo": {
-              "lng": "81.1496",
-              "lat": "-37.3159"
+              "lat": "-37.3159",
+              "lng": "81.1496"
             },
-            "city": "Gwenborough"
-          }
-        }
+            "city": "Gwenborough",
+            "zipcode": "92998-3874"
+          },
+          "phone": "1-770-736-8031 x56442",
+          "id": 1,
+          "email": "Sincere@april.biz"
+        },
+        "type": "Object"
       }
     }
   ],
@@ -714,7 +714,7 @@ Building reusable functions that call each other...
 
 📊 Result from composed function:
    Records: 1
-   Name: {"type":"String","value":"User 1"}
+   Name: {"value":"User 1","type":"String"}
    Department: {"type":"String","value":"engineering"}
 
 🎯 Key Benefit: fetch_user can be reused by ANY function!
@@ -733,27 +733,23 @@ First call (cache miss - will fetch from API):
    📦 Data: {
   "value": {
     "value": {
-      "address": {
-        "suite": "Apt. 556",
-        "street": "Kulas Light",
-        "city": "Gwenborough",
-        "zipcode": "92998-3874",
-        "geo": {
-        ...
+      "website": "hildegard.org",
+      "email": "Sincere@april.biz",
+      "company": {
+        "catchPhrase": "Multi-layered client-server neural-net",
+        "name": ...
 
 Second call (cache hit - from cache):
    ⏱️  Duration: 1ms
    📊 Records: 1
    📦 Data: {
   "value": {
+    "type": "Object",
     "value": {
-      "address": {
-        "suite": "Apt. 556",
-        "street": "Kulas Light",
-        "city": "Gwenborough",
-        "zipcode": "92998-3874",
-        "geo": {
-        ...
+      "website": "hildegard.org",
+      "email": "Sincere@april.biz",
+      "company": {
+        "catchPhrase": "Multi-layered client-server neural-...
    🚀 Cache speedup: 63.0x faster!
 
 📝 Example 3: Multi-Level Function Composition
@@ -792,8 +788,8 @@ client_function_contract: ok
 
 ✅ Function saved
 📊 Category breakdown:
-   {"avg_price":{"value":365.6666666666667,"type":"Float"},"count":{"value":3,"type":"Integer"},"category":{"type":"String","value":"Furniture"}}
-   {"category":{"value":"Electronics","type":"String"},"count":{"type":"Integer","value":5},"avg_price":{"type":"Float","value":367}}
+   {"avg_price":{"type":"Float","value":365.6666666666667},"count":{"type":"Integer","value":3},"category":{"type":"String","value":"Furniture"}}
+   {"count":{"type":"Integer","value":5},"category":{"type":"String","value":"Electronics"},"avg_price":{"value":367,"type":"Float"}}
 ⏱️  Execution time: 0ms
 
 🧹 Cleaning up...
@@ -809,17 +805,15 @@ client_function_contract: ok
 
 ✅ Chat script saved
 🤖 AI Response:
-   Vector databases are useful when you need to find items by **similarity of meaning or content**, rather than exact matches.
+   Vector databases are designed to store and search **embeddings**—numerical representations of text, images, audio, or other data. Their main benefits include:
 
-Key benefits include:
+- **Semantic search:** Find items with similar meaning, even when they don’t share the same keywords.
+- **Fast similarity search at scale:** Efficiently search large collections of high-dimensional vectors.
+- **Support for AI applications:** Make it easier to build retrieval-augmented generation (RAG), recommendations, image search, and deduplication systems.
+- **Metadata filtering:** Narrow similarity searches by attributes such as date, category, or access permissions.
+- **Flexible data types:** Search across embeddings from text, images, audio, and other sources.
 
-- **Semantic search:** Finds relevant text, images, audio, or other content even when the query uses different wording.
-- **Fast similarity search at scale:** Specialized indexes make nearest-neighbor searches practical across large collections of embeddings.
-- **AI application support:** They’re commonly used for retrieval-augmented generation (RAG), recommendations, duplicate detection, and image or audio search.
-- **Metadata filtering:** You can often combine similarity search with filters such as date, category, or access permissions.
-- **Flexible data handling:** They work well with unstructured or multimodal content once it’s represented as vectors.
-
-They’re not a replacement for traditional databases: use a relational or document database when exact lookups, transactions, and structured queries are the main need.
+They’re usually best used alongside a traditional database: the vector database handles similarity search, while a relational or document database handles structured data and transactions.
 ⏱️  Execution time: 0ms
 
 📝 Example 2: Generate Embeddings
@@ -846,10 +840,10 @@ They’re not a replacement for traditional databases: use a relational or docum
 
 📝 Example 1: FindAll + Group (Simple Aggregation)
 
-✅ Function saved: i26afbYYMGAKqoNwWa2E9i5Wo09ZikSA_1ruDLmGKDrm0fMKyJOq2NyoHwD3jiWMe0SmWu6cwABuyI-U09Mjvg
+✅ Function saved: PVLRAA0rUEtP69gtsSDsYzYrNM9-NcpsCi2ZCRtZnzmp-gehnuUSQipptPTioQ7x33gVToKqHWPmWhwNJnwOtg
 📊 Found 2 product groups
-   {"avg_price":{"value":474,"type":"Float"},"category":{"value":"Furniture","type":"String"},"count":{"value":2,"type":"Integer"}}
-   {"count":{"value":3,"type":"Integer"},"category":{"type":"String","value":"Electronics"},"avg_price":{"type":"Float","value":575.6666666666666}}
+   {"avg_price":{"type":"Float","value":474},"category":{"type":"String","value":"Furniture"},"count":{"value":2,"type":"Integer"}}
+   {"avg_price":{"type":"Float","value":575.6666666666666},"category":{"value":"Electronics","type":"String"},"count":{"type":"Integer","value":3}}
 ⏱️  Execution time: 0ms
 
 📝 Example 2: Simple Product Listing
@@ -862,8 +856,8 @@ They’re not a replacement for traditional databases: use a relational or docum
 
 ✅ Function saved
 📊 Found 2 categories
-   {"count":{"value":2,"type":"Integer"},"category":{"value":"Furniture","type":"String"}}
-   {"category":{"value":"Electronics","type":"String"},"count":{"value":3,"type":"Integer"}}
+   {"category":{"value":"Electronics","type":"String"},"count":{"type":"Integer","value":3}}
+   {"count":{"type":"Integer","value":2},"category":{"value":"Furniture","type":"String"}}
 ⏱️  Execution time: 0ms
 
 📝 Example 4: High Rating Products
@@ -918,8 +912,8 @@ They’re not a replacement for traditional databases: use a relational or docum
 
 ✅ Function saved
 📊 Average score by role:
-   {"count":{"type":"Integer","value":3},"avg_score":{"type":"Float","value":20},"role":{"type":"String","value":"admin"}}
-   {"role":{"type":"String","value":"user"},"avg_score":{"type":"Float","value":70},"count":{"type":"Integer","value":7}}
+   {"role":{"value":"user","type":"String"},"count":{"type":"Integer","value":7},"avg_score":{"value":70,"type":"Float"}}
+   {"count":{"value":3,"type":"Integer"},"role":{"value":"admin","type":"String"},"avg_score":{"type":"Float","value":20}}
 ⏱️  Execution time: 0ms
 
 🧹 Cleaning up...
@@ -936,26 +930,26 @@ They’re not a replacement for traditional databases: use a relational or docum
 
 📝 Example 1: Inserting Records with Wrapped Types
 
-✅ Inserted order: vtCCjGmh5PO6Hwwy7epKYfdYQMMDS_0Kwo8aqID6iZRFw9OplnAl5XLbxmH8uTADGmE1nlaNpNve3BV9cy1NHA
+✅ Inserted order: fo8kE6QmScDaI2hBJiFVbqdzDHts5Yv6pqFNry4WUy6q4zppAc9PznUM9xAgb8KEvrUrLgHFEzveC2uQOys8WQ
 ✅ Inserted 2 products with wrapped types
 
 📝 Example 2: UserFunction with Wrapped Type Parameters
 
-✅ Function saved: yAST2Rwiffju9UPnamHdMlOJGbKJuHHk4V74FhE9P6kEjHR8jnw58uQKE9cUGCqCU3XT6gcX7kwRHduEMRU36g
+✅ Function saved: B243ucVRisrwfxWDfl1WpSUCanQ0OruNiqJ4MBKU1n85Ymnpp0o3lIyZfXf5AGpf5LYPbacLvSXF4KUtDUkD2g
 📊 Created order via script
 ⏱️  Execution time: 0ms
 
 📝 Example 3: Basic KV Store Operations
 
 ✅ Set session data
-📊 Retrieved session: {"type":"Object","value":{"role":"admin","userId":"user_abc"}}
+📊 Retrieved session: {"value":{"role":"admin","userId":"user_abc"},"type":"Object"}
 🔍 Key exists: true
 ✅ Set cached data with 1 hour TTL
 🗑️  Deleted session
 
 📝 Example 4: KV Operations in Functions
 
-✅ Function saved: wk16m34NIhgR_-XjlsyjRBtGnANc-zIWlsaL8s6MLlFTwEwYZzHM25xJ0U8nXxLiojmVUXmekIuM_-utNFXY7g
+✅ Function saved: 9n9F3rKjbqBrAFSikJMaHhYdvPoNE6R7cxhf_M_3IWilKTF0Jte5-6w-GjK-ZVJXmMeyOWrQorDb-EmEwCUpCQ
 📊 Cached and retrieved product data
 ⏱️  Execution time: 0ms
 
@@ -967,7 +961,7 @@ They’re not a replacement for traditional databases: use a relational or docum
 
 📝 Example 6: Combined Wrapped Types + KV Function
 
-✅ Function saved: XmbBvCLXHZMhPxoXD2rY-8Zteb3x6PlLmptVz-JQB3Thd1aUrcLplRU_EbOaguyMfJHpAVtlkJDKx5OinS9Whg
+✅ Function saved: YwmZU7vJx7YNSNowY08H2ZCVymJLzzg0aLJURvOdQwnoZUnFriBN_A_9S55GTZVe5gZ4ahqqgl5mhRCSCdEp0A
 📊 Processed order with caching
 ⏱️  Stages executed: 3
 ⏱️  Execution time: 0ms
@@ -992,19 +986,19 @@ They’re not a replacement for traditional databases: use a relational or docum
 
 ✅ Function saved
 📊 Found 5 documents
-   1. Natural Language Processing (AI)
-   2. Vector Databases Explained (Database)
+   1. Database Design Principles (Database)
+   2. Getting Started with ekoDB (Database)
    3. Introduction to Machine Learning (AI)
-   4. Getting Started with ekoDB (Database)
-   5. Database Design Principles (Database)
+   4. Natural Language Processing (AI)
+   5. Vector Databases Explained (Database)
 ⏱️  Execution time: 0ms
 
 📝 Example 2: Count Documents by Category
 
 ✅ Function saved
 📊 Documents by category:
-   {"count":{"value":3,"type":"Integer"},"category":{"type":"String","value":"Database"}}
-   {"category":{"value":"AI","type":"String"},"count":{"type":"Integer","value":2}}
+   {"count":{"type":"Integer","value":3},"category":{"value":"Database","type":"String"}}
+   {"count":{"value":2,"type":"Integer"},"category":{"value":"AI","type":"String"}}
 ⏱️  Execution time: 0ms
 
 🧹 Cleaning up...
@@ -1018,20 +1012,20 @@ They’re not a replacement for traditional databases: use a relational or docum
 
 📝 Example 1: Simple Query Function
 
-✅ Function saved: uHCRTuIANe2wTEiCSmJZR4k_I14_TyU_owALcjSeHnsMCnIlELzk5h6Zhc2WILDp5cuawKnrToX8QheEG7rk7A
+✅ Function saved: ZZLOYj1AHu95Zyg5FXz6sJuX-JzmvSnrIZqc7MfCIaVB2M0LFUNJHm49y5yVjTsFjqBKfkSSSeORGuLubIq6Xg
 📊 Found 5 active users
 
 📝 Example 2: Parameterized Function
 
-✅ Function saved: hmCAEDhJExJUIfTPLzFunV__T1Bcsd6CabZGP2LtgNkKbKeV28264f9Y2PCEg9gp1NSYrFwmYCRI7heqGCHoLA
+✅ Function saved: B_Ve2ztlpqyzMwg12TTtFtVKRm0hdeEg28p0OTblQjTC-Y11i9lOSPxG3wNB1FTLMlneupDK1RxuxMPAKfOkHQ
 📊 Found 3 users (limited)
 
 📝 Example 3: Aggregation Function
 
-✅ Function saved: MYbzHuwK3R8OCi6Ijql5Np-Lze3_sFGBstdoFN_T4pKnLAf4YaaLjrab29U2ezotAzny_Q3KWcrMyM8XkIm5PA
+✅ Function saved: kXRYAno1GhwViF7xKne8uXw1tKRfFWpzYEcH0N2qAiRQDuP1zF4UExY7QFaUlqOnZaDyt8ovTpWj4USVzZC8WQ
 📊 Statistics: 2 groups
-   {"count":{"type":"Integer","value":5},"status":{"type":"String","value":"active"},"avg_score":{"value":60,"type":"Float"}}
-   {"avg_score":{"type":"Float","value":50},"count":{"value":5,"type":"Integer"},"status":{"type":"String","value":"inactive"}}
+   {"count":{"value":5,"type":"Integer"},"status":{"value":"inactive","type":"String"},"avg_score":{"value":50,"type":"Float"}}
+   {"count":{"type":"Integer","value":5},"status":{"value":"active","type":"String"},"avg_score":{"value":60,"type":"Float"}}
 
 📝 Example 4: UserFunction Management
 
@@ -1046,7 +1040,7 @@ They’re not a replacement for traditional databases: use a relational or docum
 === ekoDB Goal Template CRUD Example (TypeScript) ===
 
 --- Creating goal template ---
-Created template: Data Migration (id: gYls1GdSbChfj-77xBr3uQnlWP-8jD2IicbQKDlK8p_-q24NafkOGX52Liq6N8FYRpYJmgvHok7-MqeghrB2xg)
+Created template: Data Migration (id: JO9BDzP5fZ0dRlQHUHFmAzJJul6ZLB9_zDub20gEJS_tVquvPJSU2XT8EQLVkGExMQrM-uVZoPNT1uQl5mLm7w)
 
 --- Listing templates ---
 Templates: {
@@ -1054,7 +1048,7 @@ Templates: {
   items: [
     {
       description: [Object],
-      id: 'gYls1GdSbChfj-77xBr3uQnlWP-8jD2IicbQKDlK8p_-q24NafkOGX52Liq6N8FYRpYJmgvHok7-MqeghrB2xg',
+      id: 'JO9BDzP5fZ0dRlQHUHFmAzJJul6ZLB9_zDub20gEJS_tVquvPJSU2XT8EQLVkGExMQrM-uVZoPNT1uQl5mLm7w',
       owner: [Object],
       steps: [Object],
       title: [Object]
@@ -1076,7 +1070,7 @@ Template deleted successfully
 === ekoDB Goals, Tasks & Agents Example (TypeScript) ===
 
 --- Creating goal ---
-Created goal: Deploy v2.0 (id: zy0pRSmdBo7X1JJu5xVdFF0lVBVNcUq5iiWL3sPCWZbG4Tp5ppHgIFlST-hLY0JytG9g9Qu5t57yjdWoP-4OvQ)
+Created goal: Deploy v2.0 (id: 5BEc7BNVcif8WQvQ2-c92jK1QX-ywxgMgkoNz6uyvuJXDhOigT48Iv7GMlEGl_2qspVcz0sOjtG6Ph7nX7rGKg)
 
 --- Listing goals ---
 Goals: {
@@ -1085,13 +1079,13 @@ Goals: {
     {
       "created_at": {
         "type": "DateTime",
-        "value": "2026-11-29T04:12:50.070766+00:00"
+        "value": "2026-11-29T16:20:59.670696+00:00"
       },
       "description": {
         "type": "String",
         "value": "Ship version 2.0 to production"
       },
-      "id": "zy0pRSmdBo7X1JJu5xVdFF0lVBVNcUq5iiWL3sPCWZbG4Tp5ppHgIFlST-hLY0JytG9g9Qu5t57yjdWoP-4OvQ",
+      "id": "5BEc7BNVcif8WQvQ2-c92jK1QX-ywxgMgkoNz6uyvuJXDhOigT48Iv7GMlEGl_2qspVcz0sOjtG6Ph7nX7rGKg",
       "owner": {
         "type": "Object",
         "value": {
@@ -1113,7 +1107,7 @@ Goals: {
       },
       "updated_at": {
         "type": "DateTime",
-        "value": "2026-11-29T04:12:50.070766+00:00"
+        "value": "2026-11-29T16:20:59.670696+00:00"
       }
     }
   ],
@@ -1134,13 +1128,13 @@ Search results: {
       "_score": 12.870000000000001,
       "created_at": {
         "type": "DateTime",
-        "value": "2026-11-29T04:12:50.070766+00:00"
+        "value": "2026-11-29T16:20:59.670696+00:00"
       },
       "description": {
         "type": "String",
         "value": "Ship version 2.0 with hot-fix patches"
       },
-      "id": "zy0pRSmdBo7X1JJu5xVdFF0lVBVNcUq5iiWL3sPCWZbG4Tp5ppHgIFlST-hLY0JytG9g9Qu5t57yjdWoP-4OvQ",
+      "id": "5BEc7BNVcif8WQvQ2-c92jK1QX-ywxgMgkoNz6uyvuJXDhOigT48Iv7GMlEGl_2qspVcz0sOjtG6Ph7nX7rGKg",
       "owner": {
         "type": "Object",
         "value": {
@@ -1162,18 +1156,18 @@ Search results: {
       },
       "updated_at": {
         "type": "DateTime",
-        "value": "2026-11-29T04:12:50.076757+00:00"
+        "value": "2026-11-29T16:20:59.678074+00:00"
       }
     }
   ]
 }
 
 --- Goal step: start step 0 ---
-Step 0 started on goal zy0pRSmdBo7X1JJu5xVdFF0lVBVNcUq5iiWL3sPCWZbG4Tp5ppHgIFlST-hLY0JytG9g9Qu5t57yjdWoP-4OvQ
+Step 0 started on goal 5BEc7BNVcif8WQvQ2-c92jK1QX-ywxgMgkoNz6uyvuJXDhOigT48Iv7GMlEGl_2qspVcz0sOjtG6Ph7nX7rGKg
 --- Goal step: complete step 0 ---
-Step 0 completed on goal zy0pRSmdBo7X1JJu5xVdFF0lVBVNcUq5iiWL3sPCWZbG4Tp5ppHgIFlST-hLY0JytG9g9Qu5t57yjdWoP-4OvQ
+Step 0 completed on goal 5BEc7BNVcif8WQvQ2-c92jK1QX-ywxgMgkoNz6uyvuJXDhOigT48Iv7GMlEGl_2qspVcz0sOjtG6Ph7nX7rGKg
 --- Goal step: fail step 1 ---
-Step 1 failed on goal zy0pRSmdBo7X1JJu5xVdFF0lVBVNcUq5iiWL3sPCWZbG4Tp5ppHgIFlST-hLY0JytG9g9Qu5t57yjdWoP-4OvQ
+Step 1 failed on goal 5BEc7BNVcif8WQvQ2-c92jK1QX-ywxgMgkoNz6uyvuJXDhOigT48Iv7GMlEGl_2qspVcz0sOjtG6Ph7nX7rGKg
 
 --- Completing goal ---
 Goal status: pending_review
@@ -1186,7 +1180,7 @@ Goal status after reject: failed
 
 
 --- Creating task ---
-Created task: Hourly Health Check (id: OF3NxnZH9ZvMbKTBqJOYq9gE16S8IPaRu4IN52PoZtoq2YUA63R3D9FVBJ-nhx2uKaT0L6XRfM7W-2viHAa0Bg)
+Created task: Hourly Health Check (id: EAph3JqpsmDwJgEqFEDJ_QfbV3lo0PIO11fpyADAjUsxrKA9YUr_sL5FLyIPOESJCZBgtq4-UGz9s2-QKl0PWQ)
 
 --- Listing tasks ---
 Tasks: {
@@ -1207,7 +1201,7 @@ Tasks: {
         "type": "String",
         "value": "0 * * * *"
       },
-      "id": "OF3NxnZH9ZvMbKTBqJOYq9gE16S8IPaRu4IN52PoZtoq2YUA63R3D9FVBJ-nhx2uKaT0L6XRfM7W-2viHAa0Bg",
+      "id": "EAph3JqpsmDwJgEqFEDJ_QfbV3lo0PIO11fpyADAjUsxrKA9YUr_sL5FLyIPOESJCZBgtq4-UGz9s2-QKl0PWQ",
       "name": {
         "type": "String",
         "value": "Hourly Health Check"
@@ -1253,7 +1247,7 @@ Task deleted successfully
 
 
 --- Creating agent ---
-Created agent: SupportBot (id: SqJWD1UY51pdC4CiBEXgkJ94wcbOrt9nHSwgAWp_BGof5WI1k3iROwqI8dv7RixpojSZf_3Ad8Br-VjIbbr1TQ)
+Created agent: SupportBot (id: QFeJZp7mtiodwJwTBeu4FPWx57lPt65AGV_Wjer_cABMiSmEiS0hCWwrdBFQtjOXrX6YV3vA4ZDrBhUh3_y48g)
 
 --- Listing agents ---
 Agents: {
@@ -1264,7 +1258,7 @@ Agents: {
         "type": "String",
         "value": "deploy_prod_1"
       },
-      "id": "SqJWD1UY51pdC4CiBEXgkJ94wcbOrt9nHSwgAWp_BGof5WI1k3iROwqI8dv7RixpojSZf_3Ad8Br-VjIbbr1TQ",
+      "id": "QFeJZp7mtiodwJwTBeu4FPWx57lPt65AGV_Wjer_cABMiSmEiS0hCWwrdBFQtjOXrX6YV3vA4ZDrBhUh3_y48g",
       "llm_model": {
         "type": "String",
         "value": "gpt-6-luna"
@@ -1297,7 +1291,7 @@ Agents: {
 Fetched: SupportBot
 
 --- Getting agent by name ---
-By name: SupportBot (id: SqJWD1UY51pdC4CiBEXgkJ94wcbOrt9nHSwgAWp_BGof5WI1k3iROwqI8dv7RixpojSZf_3Ad8Br-VjIbbr1TQ)
+By name: SupportBot (id: QFeJZp7mtiodwJwTBeu4FPWx57lPt65AGV_Wjer_cABMiSmEiS0hCWwrdBFQtjOXrX6YV3vA4ZDrBhUh3_y48g)
 
 --- Updating agent ---
 Updated agent: SupportBot
@@ -1307,7 +1301,7 @@ Agents in deployment: {
   "count": 0,
   "items": []
 }
-WARNING: agents-by-deployment omitted created agent SqJWD1UY51pdC4CiBEXgkJ94wcbOrt9nHSwgAWp_BGof5WI1k3iROwqI8dv7RixpojSZf_3Ad8Br-VjIbbr1TQ; TODO: check/fix the server-side deployment lookup
+WARNING: agents-by-deployment omitted created agent QFeJZp7mtiodwJwTBeu4FPWx57lPt65AGV_Wjer_cABMiSmEiS0hCWwrdBFQtjOXrX6YV3vA4ZDrBhUh3_y48g; TODO: check/fix the server-side deployment lookup
 
 --- Deleting agent ---
 Agent deleted successfully
@@ -1323,8 +1317,8 @@ Setting up sample data...
 
 1. Single collection join (users with departments):
 Found 2 users with department data:
-  - Bob Smith: Sales
   - Alice Johnson: Engineering
+  - Bob Smith: Sales
 
 2. Join with filtering:
 Found 1 users in Engineering:
@@ -1332,8 +1326,8 @@ Found 1 users in Engineering:
 
 3. Join with user profiles:
 Found 2 users with profile data:
-  - Bob Smith: Sales Manager
   - Alice Johnson: Senior Software Engineer
+  - Bob Smith: Sales Manager
 
 4. Join orders with user data:
 Found 2 completed orders:
@@ -1356,9 +1350,9 @@ Found 2 users with example.com emails:
 
 === Auth flow defined as pure stored functions ===
 Call them like:
-  POST /api/functions/jwt_register_ts_41912_1795925571105 { "email": "a@b.com", "password": "s3cret" }
-  POST /api/functions/jwt_login_ts_41912_1795925571105 { "email": "a@b.com", "password": "s3cret" }
-  POST /api/functions/jwt_verify_ts_41912_1795925571105 { "token": "<jwt>" }
+  POST /api/functions/jwt_register_ts_59660_1795969260782 { "email": "a@b.com", "password": "s3cret" }
+  POST /api/functions/jwt_login_ts_59660_1795969260782 { "email": "a@b.com", "password": "s3cret" }
+  POST /api/functions/jwt_verify_ts_59660_1795969260782 { "token": "<jwt>" }
 
 Set JWT_SECRET in ekoDB's environment_vars whitelist before invoking.
 
@@ -1367,44 +1361,44 @@ Set JWT_SECRET in ekoDB's environment_vars whitelist before invoking.
 
 --- Setup: creating KV key and documents ---
 Set KV key: session:admin
-Inserted document 1: nShIdqj1jtPDJqLAIKJ-4MVlufqeAupNIcEx1bM_6FqinTDWTiHEk8aBWAZUOo2ZwU6c6m1aChk_xOu0Ujcuxw
-Inserted document 2: R9ZzPccQPYSWxpMwzWBfsW4LmweFCxNzQQm0rjWpUWbI9ZlEqhHcycprx60d9SOdG14Wtt7oEjUQIz2CiBUhyA
+Inserted document 1: d9LZdLZLuxw3wewDz41aYk4lKT1NcM_bqRj-GAhFr9sISUjm8jjKlzvp6xcYCAQodeSaCKvqpLkgAe0VI6b9gg
+Inserted document 2: _DLRbdGL4kHhi6-fkt20k29VhHe5Wus3eJ1UXrTCoGNlSvyBrF9xO2xUU-2tey1h141TCoeOe6riT2j-mSyF0w
 
 --- Linking documents to KV key ---
-Linked doc nShIdqj1jtPDJqLAIKJ-4MVlufqeAupNIcEx1bM_6FqinTDWTiHEk8aBWAZUOo2ZwU6c6m1aChk_xOu0Ujcuxw: null
-Linked doc R9ZzPccQPYSWxpMwzWBfsW4LmweFCxNzQQm0rjWpUWbI9ZlEqhHcycprx60d9SOdG14Wtt7oEjUQIz2CiBUhyA: null
+Linked doc d9LZdLZLuxw3wewDz41aYk4lKT1NcM_bqRj-GAhFr9sISUjm8jjKlzvp6xcYCAQodeSaCKvqpLkgAe0VI6b9gg: null
+Linked doc _DLRbdGL4kHhi6-fkt20k29VhHe5Wus3eJ1UXrTCoGNlSvyBrF9xO2xUU-2tey1h141TCoeOe6riT2j-mSyF0w: null
 
 --- Getting links for KV key ---
 Links: [
   {
-    "collection": "kv_links_example_ts_41963_1795925571511",
-    "document_id": "nShIdqj1jtPDJqLAIKJ-4MVlufqeAupNIcEx1bM_6FqinTDWTiHEk8aBWAZUOo2ZwU6c6m1aChk_xOu0Ujcuxw",
+    "collection": "kv_links_example_ts_59800_1795969261216",
+    "document_id": "d9LZdLZLuxw3wewDz41aYk4lKT1NcM_bqRj-GAhFr9sISUjm8jjKlzvp6xcYCAQodeSaCKvqpLkgAe0VI6b9gg",
     "field_path": null,
-    "created_at": "2026-11-29T04:12:51.578640Z",
-    "last_accessed": "2026-11-29T04:12:51.580060Z",
+    "created_at": "2026-11-29T16:21:01.287958Z",
+    "last_accessed": "2026-11-29T16:21:01.289647Z",
     "metadata": {}
   },
   {
-    "collection": "kv_links_example_ts_41963_1795925571511",
-    "document_id": "R9ZzPccQPYSWxpMwzWBfsW4LmweFCxNzQQm0rjWpUWbI9ZlEqhHcycprx60d9SOdG14Wtt7oEjUQIz2CiBUhyA",
+    "collection": "kv_links_example_ts_59800_1795969261216",
+    "document_id": "_DLRbdGL4kHhi6-fkt20k29VhHe5Wus3eJ1UXrTCoGNlSvyBrF9xO2xUU-2tey1h141TCoeOe6riT2j-mSyF0w",
     "field_path": null,
-    "created_at": "2026-11-29T04:12:51.579398Z",
-    "last_accessed": "2026-11-29T04:12:51.580060Z",
+    "created_at": "2026-11-29T16:21:01.288761Z",
+    "last_accessed": "2026-11-29T16:21:01.289647Z",
     "metadata": {}
   }
 ]
 
 --- Unlinking document ---
-Unlinked doc R9ZzPccQPYSWxpMwzWBfsW4LmweFCxNzQQm0rjWpUWbI9ZlEqhHcycprx60d9SOdG14Wtt7oEjUQIz2CiBUhyA: null
+Unlinked doc _DLRbdGL4kHhi6-fkt20k29VhHe5Wus3eJ1UXrTCoGNlSvyBrF9xO2xUU-2tey1h141TCoeOe6riT2j-mSyF0w: null
 
 --- Verifying remaining links ---
 Remaining links: [
   {
-    "collection": "kv_links_example_ts_41963_1795925571511",
-    "document_id": "nShIdqj1jtPDJqLAIKJ-4MVlufqeAupNIcEx1bM_6FqinTDWTiHEk8aBWAZUOo2ZwU6c6m1aChk_xOu0Ujcuxw",
+    "collection": "kv_links_example_ts_59800_1795969261216",
+    "document_id": "d9LZdLZLuxw3wewDz41aYk4lKT1NcM_bqRj-GAhFr9sISUjm8jjKlzvp6xcYCAQodeSaCKvqpLkgAe0VI6b9gg",
     "field_path": null,
-    "created_at": "2026-11-29T04:12:51.578640Z",
-    "last_accessed": "2026-11-29T04:12:51.581169Z",
+    "created_at": "2026-11-29T16:21:01.287958Z",
+    "last_accessed": "2026-11-29T16:21:01.290906Z",
     "metadata": {}
   }
 ]
@@ -1419,19 +1413,19 @@ Cleanup complete
 ✓ Set key: session:user123
 
 === KV Get ===
-Retrieved value: { type: 'Object', value: { username: 'john_doe', userId: 123 } }
+Retrieved value: { type: 'Object', value: { userId: 123, username: 'john_doe' } }
 
 === KV Batch Set ===
 ✓ Batch set 3 keys
-  kv_ops_ts_42034_1795925571995:cache:product:1: success
-  kv_ops_ts_42034_1795925571995:cache:product:2: success
-  kv_ops_ts_42034_1795925571995:cache:product:3: success
+  kv_ops_ts_59939_1795969261728:cache:product:1: success
+  kv_ops_ts_59939_1795969261728:cache:product:2: success
+  kv_ops_ts_59939_1795969261728:cache:product:3: success
 
 === KV Batch Get ===
 ✓ Batch retrieved 3 values
-  kv_ops_ts_42034_1795925571995:cache:product:1: { name: 'Product 1', price: 29.99 }
-  kv_ops_ts_42034_1795925571995:cache:product:2: { price: 39.99, name: 'Product 2' }
-  kv_ops_ts_42034_1795925571995:cache:product:3: { name: 'Product 3', price: 49.99 }
+  kv_ops_ts_59939_1795969261728:cache:product:1: { price: 29.99, name: 'Product 1' }
+  kv_ops_ts_59939_1795969261728:cache:product:2: { name: 'Product 2', price: 39.99 }
+  kv_ops_ts_59939_1795969261728:cache:product:3: { price: 49.99, name: 'Product 3' }
 
 === KV Exists ===
 Key exists: true
@@ -1448,9 +1442,9 @@ Total keys in store: 4
 
 === KV Batch Delete ===
 ✓ Batch deleted 3 keys
-  kv_ops_ts_42034_1795925571995:cache:product:1: deleted
-  kv_ops_ts_42034_1795925571995:cache:product:2: deleted
-  kv_ops_ts_42034_1795925571995:cache:product:3: deleted
+  kv_ops_ts_59939_1795969261728:cache:product:1: deleted
+  kv_ops_ts_59939_1795969261728:cache:product:2: deleted
+  kv_ops_ts_59939_1795969261728:cache:product:3: deleted
 
 ✓ All KV operations completed successfully
 === KV Precision: Float vs Decimal ===
@@ -1539,22 +1533,13 @@ Found 2 users (bypassed cache)
 === ekoDB Raw Completion Stream (SSE) Example ===
 
 --- Basic SSE Raw Completion ---
-Response: It depends on the color system: **red, yellow, and blue** are the traditional art primaries; **red, green, and blue** are used for light.
+Response: Traditionally, the primary colors are **red, yellow, and blue**. For light, they’re **red, green, and blue**.
 
 --- Structured Output via SSE ---
 JSON response: [
-  {
-    "name": "Earth",
-    "diameter_km": 12742
-  },
-  {
-    "name": "Mars",
-    "diameter_km": 6779
-  },
-  {
-    "name": "Jupiter",
-    "diameter_km": 139820
-  }
+  {"name": "Earth", "diameter_km": 12742},
+  {"name": "Mars", "diameter_km": 6779},
+  {"name": "Venus", "diameter_km": 12104}
 ]
 
 --- Blocking HTTP (for comparison) ---
@@ -1564,14 +1549,14 @@ Blocking response: Hello!
 === ekoDB Schedule Management Example (TypeScript) ===
 
 --- Creating schedule ---
-Created schedule: Nightly Database Backup (id: 95a5405c-1397-4299-b831-13770b811598, cron: 0 0 2 * * *)
+Created schedule: Nightly Database Backup (id: 17a861e8-7b2b-4af6-9c48-ff518cdebfe4, cron: 0 0 2 * * *)
 
 --- Listing schedules ---
 Schedules: {
   "count": 1,
   "schedules": [
     {
-      "created_at": "2026-11-29T04:12:57.337527Z",
+      "created_at": "2026-11-29T16:21:06.976962Z",
       "created_by": {
         "key_id": "3a0cdba0da7c060610042783cc758f1f",
         "key_label": "default_admin"
@@ -1579,8 +1564,8 @@ Schedules: {
       "cron_expression": "0 0 2 * * *",
       "description": null,
       "enabled": true,
-      "function_label": "schedule_noop_typescript_42596_1795925577308",
-      "id": "95a5405c-1397-4299-b831-13770b811598",
+      "function_label": "schedule_noop_typescript_61331_1795969266946",
+      "id": "17a861e8-7b2b-4af6-9c48-ff518cdebfe4",
       "last_execution": null,
       "name": "Nightly Database Backup",
       "next_execution": "2026-11-30T02:00:00Z",
@@ -1593,7 +1578,7 @@ Schedules: {
         "total_executions": 0
       },
       "timezone": "UTC",
-      "updated_at": "2026-11-29T04:12:57.337527Z"
+      "updated_at": "2026-11-29T16:21:06.976962Z"
     }
   ]
 }
@@ -1609,7 +1594,7 @@ Updated: Nightly Full Backup (new cron: 0 0 3 * * *)
 
 --- Triggering schedule ---
 Trigger response: {
-  "schedule_id": "95a5405c-1397-4299-b831-13770b811598",
+  "schedule_id": "17a861e8-7b2b-4af6-9c48-ff518cdebfe4",
   "status": "triggered"
 }
 
@@ -1657,22 +1642,22 @@ Setting up test data...
 
 1. Basic full-text search:
 Found 2 results
-  1. Score: 12.870, Matched: name, email
+  1. Score: 12.870, Matched: email, name
   2. Score: 6.270, Matched: name
 
 2. Fuzzy search (typo tolerance):
 Found 4 results with fuzzy matching
-  1. Score: 13.200, Matched: bio, title
+  1. Score: 13.200, Matched: title, bio
   2. Score: 13.200, Matched: bio, title
-  3. Score: 13.200, Matched: title, bio
+  3. Score: 13.200, Matched: bio, title
   4. Score: 13.200, Matched: bio, title
 
 3. Search with field weights:
 Found 4 results with weighted fields
-  1. Score: 26.400, Matched: title, bio
-  2. Score: 26.400, Matched: title, bio
-  3. Score: 26.400, Matched: title, bio
-  4. Score: 26.400, Matched: bio, title
+  1. Score: 26.400, Matched: bio, title
+  2. Score: 26.400, Matched: bio, title
+  3. Score: 26.400, Matched: bio, title
+  4. Score: 26.400, Matched: title, bio
 
 4. Search with minimum score threshold:
 Found 2 results with score >= 0.3
@@ -1685,15 +1670,15 @@ Found 1 results (matches: work, working, worked)
 
 6. Vector search (semantic search):
 Found 3 semantically similar documents
-  1. Score: 0.777, Matched:
-  2. Score: 0.767, Matched:
-  3. Score: 0.754, Matched:
+  1. Score: 0.776, Matched:
+  2. Score: 0.752, Matched:
+  3. Score: 0.738, Matched:
 
 7. Hybrid search (text + vector):
 Found 3 results using hybrid search (text + vector)
-  1. Score: 1.511, Matched: title, content
-  2. Score: 0.902, Matched: title, content
-  3. Score: 0.307, Matched:
+  1. Score: 1.510, Matched: title, content
+  2. Score: 0.901, Matched: title, content
+  3. Score: 0.295, Matched:
 
 8. Case-sensitive search:
 Found 1 results (case-sensitive)
@@ -1713,23 +1698,23 @@ Paired vector search: document=Rust Programming Answer, query=Rust Programming Q
 
 === Insert Document ===
 Inserted: {
-  id: 'xunorkr5aoI-ik3Lhb2wgUJ9zt7aLOmm4BuGqzWKHvk6rSxincWWNIKjNvaXRW9czvy9_gFVD9O2iCJmI7xULQ'
+  id: 'uOCwqGWNfJhsNyQZF9EZBZ4e_K62TBnhN9ug1XgYY1rYYnMXIcGbLeKfUgoFahOM9Lw37enxhBO54PnH65LB8g'
 }
 
 === Find by ID ===
 Found: {
-  price: { type: 'Float', value: 99.99 },
-  tags: { value: [ 'tag1', 'tag2', 'tag3' ], type: 'Array' },
+  value: { value: 42, type: 'Integer' },
+  created_at: { value: '2026-11-29T16:21:08.560Z', type: 'String' },
   metadata: { value: { nested: [Object], key: 'value' }, type: 'Object' },
-  embedding: { value: [ 0.1, 0.2, 0.3, 0.4, 0.5 ], type: 'Array' },
-  user_id: { value: '550e8400-e29b-41d4-a716-446655440000', type: 'String' },
-  categories: { type: 'Array', value: [ 'electronics', 'computers' ] },
+  name: { value: 'Test Record', type: 'String' },
   active: { type: 'Boolean', value: true },
-  value: { type: 'Integer', value: 42 },
-  created_at: { type: 'String', value: '2026-11-29T04:12:58.808Z' },
+  user_id: { type: 'String', value: '550e8400-e29b-41d4-a716-446655440000' },
+  embedding: { type: 'Array', value: [ 0.1, 0.2, 0.3, 0.4, 0.5 ] },
+  categories: { value: [ 'electronics', 'computers' ], type: 'Array' },
   data: { value: 'aGVsbG8gd29ybGQ=', type: 'String' },
-  id: 'xunorkr5aoI-ik3Lhb2wgUJ9zt7aLOmm4BuGqzWKHvk6rSxincWWNIKjNvaXRW9czvy9_gFVD9O2iCJmI7xULQ',
-  name: { value: 'Test Record', type: 'String' }
+  id: 'uOCwqGWNfJhsNyQZF9EZBZ4e_K62TBnhN9ug1XgYY1rYYnMXIcGbLeKfUgoFahOM9Lw37enxhBO54PnH65LB8g',
+  tags: { value: [ 'tag1', 'tag2', 'tag3' ], type: 'Array' },
+  price: { type: 'Float', value: 99.99 }
 }
 
 === Extract Field Values (All Types) ===
@@ -1738,7 +1723,7 @@ Extracted values:
   value (Integer): 42
   active (Boolean): true
   price (Decimal): 99.99
-  created_at (DateTime): 2026-11-29T04:12:58.808Z
+  created_at (DateTime): 2026-11-29T16:21:08.560Z
   user_id (UUID): 550e8400-e29b-41d4-a716-446655440000
   tags (Array): [ 'tag1', 'tag2', 'tag3' ]
   metadata (Object): { nested: { deep: true }, key: 'value' }
@@ -1746,18 +1731,18 @@ Extracted values:
   categories (Set): [ 'electronics', 'computers' ]
   data (Bytes): 11 bytes
 Plain record: {
-  price: 99.99,
-  tags: [ 'tag1', 'tag2', 'tag3' ],
-  metadata: { nested: { deep: true }, key: 'value' },
-  embedding: [ 0.1, 0.2, 0.3, 0.4, 0.5 ],
-  user_id: '550e8400-e29b-41d4-a716-446655440000',
-  categories: [ 'electronics', 'computers' ],
-  active: true,
   value: 42,
-  created_at: '2026-11-29T04:12:58.808Z',
+  created_at: '2026-11-29T16:21:08.560Z',
+  metadata: { nested: { deep: true }, key: 'value' },
+  name: 'Test Record',
+  active: true,
+  user_id: '550e8400-e29b-41d4-a716-446655440000',
+  embedding: [ 0.1, 0.2, 0.3, 0.4, 0.5 ],
+  categories: [ 'electronics', 'computers' ],
   data: 'aGVsbG8gd29ybGQ=',
-  id: 'xunorkr5aoI-ik3Lhb2wgUJ9zt7aLOmm4BuGqzWKHvk6rSxincWWNIKjNvaXRW9czvy9_gFVD9O2iCJmI7xULQ',
-  name: 'Test Record'
+  id: 'uOCwqGWNfJhsNyQZF9EZBZ4e_K62TBnhN9ug1XgYY1rYYnMXIcGbLeKfUgoFahOM9Lw37enxhBO54PnH65LB8g',
+  tags: [ 'tag1', 'tag2', 'tag3' ],
+  price: 99.99
 }
 
 === Find with Query ===
@@ -1765,18 +1750,18 @@ Found documents: 1
 
 === Update Document ===
 Updated: {
-  metadata: { type: 'Object', value: { nested: [Object], key: 'value' } },
-  created_at: { type: 'String', value: '2026-11-29T04:12:58.808Z' },
-  data: { value: 'aGVsbG8gd29ybGQ=', type: 'String' },
-  id: 'xunorkr5aoI-ik3Lhb2wgUJ9zt7aLOmm4BuGqzWKHvk6rSxincWWNIKjNvaXRW9czvy9_gFVD9O2iCJmI7xULQ',
-  name: { value: 'Updated Record', type: 'String' },
-  price: { type: 'Float', value: 99.99 },
-  user_id: { type: 'String', value: '550e8400-e29b-41d4-a716-446655440000' },
-  value: { type: 'Integer', value: 100 },
-  active: { type: 'Boolean', value: true },
+  name: { type: 'String', value: 'Updated Record' },
+  embedding: { value: [ 0.1, 0.2, 0.3, 0.4, 0.5 ], type: 'Array' },
   tags: { type: 'Array', value: [ 'tag1', 'tag2', 'tag3' ] },
-  categories: { type: 'Array', value: [ 'electronics', 'computers' ] },
-  embedding: { type: 'Array', value: [ 0.1, 0.2, 0.3, 0.4, 0.5 ] }
+  value: { value: 100, type: 'Integer' },
+  price: { value: 99.99, type: 'Float' },
+  created_at: { type: 'String', value: '2026-11-29T16:21:08.560Z' },
+  metadata: { value: { nested: [Object], key: 'value' }, type: 'Object' },
+  categories: { value: [ 'electronics', 'computers' ], type: 'Array' },
+  user_id: { value: '550e8400-e29b-41d4-a716-446655440000', type: 'String' },
+  active: { value: true, type: 'Boolean' },
+  data: { value: 'aGVsbG8gd29ybGQ=', type: 'String' },
+  id: 'uOCwqGWNfJhsNyQZF9EZBZ4e_K62TBnhN9ug1XgYY1rYYnMXIcGbLeKfUgoFahOM9Lw37enxhBO54PnH65LB8g'
 }
 
 === Delete Document ===
@@ -1789,7 +1774,7 @@ Deleted document
 ✓ Client created
 
 === Inserting Test Data ===
-✓ Inserted test record: Tw94ZNfNKZCGPw6c6y4ZQmsaewlw47EbkgbE8MoRgXPlyBMZQ-3VWVfn9mM3J8TpAFdXFrKESeDtzZCsDXbJeg
+✓ Inserted test record: HZ_t-iIEwF_y8PuwXSq2_X76euRVwZz-7sjAtwz6L_PYcx5VZNZDRQ4A2TVjbhir8Nz1xDKRlOHEVEDVE-Nafw
 
 === Connecting to WebSocket ===
 ✓ WebSocket connected
@@ -1819,22 +1804,22 @@ Deleted document
 Example 1: Basic Native SWR
 ────────────────────────────────────────────────────────────────────────────────
 Single function replaces KvGet → If → HttpRequest → KvSet pipeline
-✓ Created native SWR script: github_user_native_ts (HZf9hbBYvWW1eDLIOXHXovGP3RxbYr2aSjMH2QN7l3BioDkru0kcnmMKnz-o4xiBuaZFhxGHPOBOlB7yNFCmng)
+✓ Created native SWR script: github_user_native_ts (aDZHo-4DCKnOBV_i9ZGReSem7fZH4UpSJ8u77Nj8KTIWJiqRkh5upocYlcI282hbnInGPD-A6MJtBxNsU18Gww)
 
 First call (cache miss - will fetch from GitHub API):
-  Response time: 174ms
+  Response time: 162ms
   Records returned: 1
 
 Second call (cache hit - instant from KV store):
-  Response time: 2ms
-  Speedup: 87.0x faster 🚀
+  Response time: 1ms
+  Speedup: 162.0x faster 🚀
   Records returned: 1
 
 
 Example 2: SWR with Built-in Audit Trail
 ────────────────────────────────────────────────────────────────────────────────
 Optional collection parameter for automatic request logging
-✓ Created SWR script with audit trail: product_swr_audit_ts (1R2kKMZxsBPwGdP7LCd4jAgWgNp_X5nJm9O1042CDqFS_G-nRL300lqzaBlq76A3RkdW9xY2e-QjMwlf97YI3g)
+✓ Created SWR script with audit trail: product_swr_audit_ts (DWp_VaYTJiudkOcl8ntqZmOvMTVNOQabITFhtctnEOJ5O7x_vrf9bqGhF_PrIw73OFRQsVVCB0AhTSXHoSBAug)
 
 Fetching product (will create audit trail entry):
   ✓ Product fetched and cached
@@ -1845,7 +1830,7 @@ Fetching product (will create audit trail entry):
 Example 3: SWR in Multi-Function Pipeline
 ────────────────────────────────────────────────────────────────────────────────
 Fetch external data → Process → Store in collection
-✓ Created enrichment pipeline: user_enrichment_pipeline_ts (BmpubWSSdba1sjggjZD3BpaPpgPCudZYu9MVkE1BYC6w5RuaYShz2l2pm7HFid9T7GsyMsvQ-TQq5yEkIclB6g)
+✓ Created enrichment pipeline: user_enrichment_pipeline_ts (HkPcaobBJs9pht1_ywV_3XQj0K5hJOCLS1dghoDROTllEwhBJUP76eFZSpH4xeY3Xk3zkJNNmFwoSkWvAe1rGA)
 
 Running pipeline:
   ✓ Data fetched from API (cached 30m)
@@ -1856,7 +1841,7 @@ Running pipeline:
 Example 4: Dynamic TTL Configuration
 ────────────────────────────────────────────────────────────────────────────────
 TTL as parameter - supports duration strings, integers, ISO timestamps
-✓ Created dynamic TTL script: flexible_cache_ts (OF9ggwe36uane_nd6cQOP-aaiuE0jTU3FU6bPABs09z1fzgZyHM1Jm5tUMnfIQZ0rKzC2qUHNbkPB1Qu7rYWGw)
+✓ Created dynamic TTL script: flexible_cache_ts (kNsFFapXJYzsLyZrLxPS_OL5_MBSMMVAIXCS4F2lYK1JBfu6Ad-3dX6_yEoc3heYmpQ2r4XCr0pxke5Znxw5Pg)
   ✓ Cached with TTL: 5m (5 minutes)
   ✓ Cached with TTL: 1h (1 hour)
   ✓ Cached with TTL: 30s (30 seconds)
@@ -1882,7 +1867,7 @@ Result:         60% fewer functions, cleaner code, same behavior 🎯
 === ekoDB SWR (Stale-While-Revalidate) Pattern ===
 
 Step 1: Create SWR function that acts as edge cache
-✓ Created SWR script: fetch_api_user_ts_43147_1795925581093 (NjVqTdCih41XVlCmRnWRZiKpsB4qjsHc6m6PwmrrcQk_vpBojsBXF91sU3swTnTgid3zRu-sz7AAxOq7B9t0iA)
+✓ Created SWR script: fetch_api_user_ts_62433_1795969270788 (6XMWY8reNuZdAD0LaOSBzsccM8TCy8hN4lDfkBVxyYt8_Hs7-qCPcLry7SiguzseQEcyomjhigHCR0XuDTkk2Q)
 
 Step 2: First call - Cache miss, fetches from API
 Result: {
@@ -1894,24 +1879,24 @@ Result: {
           "id": 1,
           "email": "Sincere@april.biz",
           "company": {
-            "catchPhrase": "Multi-layered client-server neural-net",
             "name": "Romaguera-Crona",
-            "bs": "harness real-time e-markets"
+            "bs": "harness real-time e-markets",
+            "catchPhrase": "Multi-layered client-server neural-net"
           },
           "phone": "1-770-736-8031 x56442",
-          "name": "Leanne Graham",
           "username": "Bret",
           "website": "hildegard.org",
           "address": {
-            "city": "Gwenborough",
+            "suite": "Apt. 556",
+            "street": "Kulas Light",
             "geo": {
-              "lat": "-37.3159",
-              "lng": "81.1496"
+              "lng": "81.1496",
+              "lat": "-37.3159"
             },
             "zipcode": "92998-3874",
-            "suite": "Apt. 556",
-            "street": "Kulas Light"
-          }
+            "city": "Gwenborough"
+          },
+          "name": "Leanne Graham"
         }
       }
     }
@@ -1927,35 +1912,35 @@ Result: {
 ✓ Data fetched from external API and cached
 
 Step 3: Second call - Cache hit, instant response from ekoDB
-Response time: 2ms (served from cache)
+Response time: 1ms (served from cache)
 Result (cached): {
   "records": [
     {
       "value": {
-        "type": "Object",
         "value": {
           "id": 1,
           "email": "Sincere@april.biz",
           "company": {
-            "catchPhrase": "Multi-layered client-server neural-net",
             "name": "Romaguera-Crona",
-            "bs": "harness real-time e-markets"
+            "bs": "harness real-time e-markets",
+            "catchPhrase": "Multi-layered client-server neural-net"
           },
           "phone": "1-770-736-8031 x56442",
-          "name": "Leanne Graham",
           "username": "Bret",
           "website": "hildegard.org",
           "address": {
-            "city": "Gwenborough",
+            "suite": "Apt. 556",
+            "street": "Kulas Light",
             "geo": {
-              "lat": "-37.3159",
-              "lng": "81.1496"
+              "lng": "81.1496",
+              "lat": "-37.3159"
             },
             "zipcode": "92998-3874",
-            "suite": "Apt. 556",
-            "street": "Kulas Light"
-          }
-        }
+            "city": "Gwenborough"
+          },
+          "name": "Leanne Graham"
+        },
+        "type": "Object"
       }
     }
   ],
@@ -1972,74 +1957,74 @@ Result (cached): {
 === Advanced: SWR with Data Enrichment ===
 
 Creating product enrichment function...
-✓ Created enrichment script: fetch_product_reviews_ts_43147_1795925581093 (qlSSmaJtL-zlYT02qT1wmpLSGKL7x2YEWjNDo9Io9vBrUurlP5aZr0K-LOOtA0sORW6WtxrDdHtYX01VXnMEmQ)
+✓ Created enrichment script: fetch_product_reviews_ts_62433_1795969270788 (XhLQzy0Xpvmz--ChOZC_xRhuTnqTzM8rofvOcwZaWcmzFKeLwd04wi5R2_ETHmnbQbmWHVvVR0mAyq_ya4bAVA)
 
 Step 4: Call enrichment function - Fetches from 2 APIs + stores merged result
 Enriched data: {
   "records": [
     {
       "value": {
-        "type": "Object",
         "value": {
-          "rating": 2.56,
-          "price": 9.99,
+          "category": "beauty",
+          "availabilityStatus": "In Stock",
+          "brand": "Essence",
+          "discountPercentage": 10.48,
+          "images": [
+            "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/1.webp"
+          ],
+          "shippingInformation": "Ships in 3-5 business days",
+          "sku": "BEA-ESS-ESS-001",
+          "description": "The Essence Mascara Lash Princess is a popular mascara known for its volumizing and lengthening effects. Achieve dramatic lashes with this long-lasting and cruelty-free formula.",
+          "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp",
+          "title": "Essence Mascara Lash Princess",
+          "warrantyInformation": "1 week warranty",
+          "weight": 4,
+          "returnPolicy": "No return policy",
+          "minimumOrderQuantity": 48,
           "dimensions": {
-            "width": 15.14,
             "height": 13.08,
+            "width": 15.14,
             "depth": 22.99
           },
-          "availabilityStatus": "In Stock",
+          "stock": 99,
           "tags": [
             "beauty",
             "mascara"
           ],
-          "title": "Essence Mascara Lash Princess",
-          "weight": 4,
-          "images": [
-            "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/1.webp"
-          ],
-          "returnPolicy": "No return policy",
-          "minimumOrderQuantity": 48,
-          "warrantyInformation": "1 week warranty",
-          "stock": 99,
-          "brand": "Essence",
-          "category": "beauty",
-          "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp",
-          "discountPercentage": 10.48,
+          "rating": 2.56,
           "id": 1,
-          "sku": "BEA-ESS-ESS-001",
-          "shippingInformation": "Ships in 3-5 business days",
+          "price": 9.99,
+          "meta": {
+            "updatedAt": "2026-05-23T11:27:41.868Z",
+            "qrCode": "https://cdn.dummyjson.com/public/qr-code.png",
+            "barcode": "5784719087687",
+            "createdAt": "2025-10-09T14:47:01.588Z"
+          },
           "reviews": [
             {
-              "rating": 3,
-              "reviewerEmail": "eleanor.collins@x.dummyjson.com",
               "date": "2025-04-30T09:41:02.053Z",
               "comment": "Would not recommend!",
-              "reviewerName": "Eleanor Collins"
+              "rating": 3,
+              "reviewerName": "Eleanor Collins",
+              "reviewerEmail": "eleanor.collins@x.dummyjson.com"
             },
             {
               "reviewerEmail": "lucas.gordon@x.dummyjson.com",
-              "rating": 4,
               "date": "2025-04-30T09:41:02.053Z",
+              "rating": 4,
               "comment": "Very satisfied!",
               "reviewerName": "Lucas Gordon"
             },
             {
-              "date": "2025-04-30T09:41:02.053Z",
-              "comment": "Highly impressed!",
+              "reviewerName": "Eleanor Collins",
               "rating": 5,
+              "date": "2025-04-30T09:41:02.053Z",
               "reviewerEmail": "eleanor.collins@x.dummyjson.com",
-              "reviewerName": "Eleanor Collins"
+              "comment": "Highly impressed!"
             }
-          ],
-          "description": "The Essence Mascara Lash Princess is a popular mascara known for its volumizing and lengthening effects. Achieve dramatic lashes with this long-lasting and cruelty-free formula.",
-          "meta": {
-            "barcode": "5784719087687",
-            "qrCode": "https://cdn.dummyjson.com/public/qr-code.png",
-            "updatedAt": "2026-05-23T11:27:41.868Z",
-            "createdAt": "2025-10-09T14:47:01.588Z"
-          }
-        }
+          ]
+        },
+        "type": "Object"
       }
     }
   ],
@@ -2085,11 +2070,11 @@ Enriched data: {
 ✓ Client created
 
 === Setup: Creating Test Accounts ===
-Created Alice: $1000 - ID: 6Xhgy7fzZ1tHVYDeLQcbUge0RZ2V3QVTTjM6DMBQd_LYvWqNBZMxIAV0TFxxkqVwEzNJiGeXkSGKkjuSzWY3dA
-Created Bob: $500 - ID: HIYRWrOcITIoY0r6hpO8cBw-BTSQK3BH5_s2aoP3oCT4-kJstFuXvPdj1iAcfhBA-yVl5dofu-IcgEI4fPUb4w
+Created Alice: $1000 - ID: XzKu2my7ktB_XdzR14NKfRwFN091iz-vlpkHpViTDd1Vn15HycBFIclu31VkmJplRFTKVLPVl8S7gQ7t80FcMg
+Created Bob: $500 - ID: S1pyscrAdVG-kia-hWKRMSnL236FZ6G2LsKGiA_TuzdaRr_s2u523g65_0tXWtB-qQUoLUA05bGEeB0RJKBgCA
 
 === Example 1: Begin Transaction ===
-Transaction ID (server-default isolation): a54caeb2-9e90-4df6-8bea-69ad2624a8a5
+Transaction ID (server-default isolation): cd2abe16-30e6-498a-83aa-aba1d611dbf8
 
 === Example 2: Operations within Transaction ===
 Updated Alice: $1000 → $800
@@ -2105,7 +2090,7 @@ Operations: 2
 ✓ Verified committed balances: Alice=$800, Bob=$700
 
 === Example 5: Rollback Demo ===
-New transaction: 8f2c1f97-1a88-42b5-9f0d-19be4d5d6f2b
+New transaction: ccde636f-77ed-4b9a-8510-3d237e8c1b40
 Updated Bob: $700 → $600 (in transaction)
 Status before rollback: Active
 ✓ Transaction rolled back
@@ -2119,7 +2104,7 @@ Status before rollback: Active
 ✓ Client created
 
 === Create User Function ===
-Created user function with ID: hUtdSp8lh015iLc4DKG-9oh8Y-eHBLGPwmEP17enwMk6WA_lKuQYhPcTuHnHBouV-TY8jhDK4QE-QuCePPohhA
+Created user function with ID: i0YhiZvReAEyk9-idNDxsv7fgy7fES8MAhv_m4_PkMCnsaTjRulescyCusjIrQFOSg-fxW6I0Wo05xhNXq5crw
 
 === Get User Function ===
 Retrieved: get_active_users_ts - Get Active Users
@@ -2127,10 +2112,10 @@ Description: Fetches all users and filters by active status
 
 === List All User Functions ===
 Found 5 user functions:
-  - conc_demo_rl_fail_ts_39497_1795925554567: Rate-limit (fail mode)
-  - conc_demo_rl_skip_ts_39497_1795925554567: Rate-limit (skip mode)
+  - fetch_product_reviews_ts_62433_1795969270788: Fetch Product with Reviews (Multi-API)
+  - conc_demo_rl_skip_ts_56246_1795969248887: Rate-limit (skip mode)
+  - conc_demo_rl_fail_ts_56246_1795969248887: Rate-limit (fail mode)
   - get_active_users_ts: Get Active Users
-  - fetch_product_reviews_ts_43147_1795925581093: Fetch Product with Reviews (Multi-API)
   - get_active_users_client_ts: Get Active Users (Updated)
 
 === Update User Function ===
@@ -2142,33 +2127,33 @@ User function deleted successfully
 ✓ User Functions API example complete
 === WebSocket Chat Streaming Example (TypeScript) ===
 
-Created chat session: I0S1DGvuSPIIenBgz18PA60SJePOChZrIOHhRDtQKylGkqjug5zHuR0CgVqxt6FYfX5rqruY1cs_jlXMyqSh1w
+Created chat session: TndaBcEIcCOWiJMu2jzQQXe66amWr_uINkZ7YYxTku1UJiIfcI7i68bMdS_sg467RNiKBIZUWGzffJlr49p4tw
 
 Sending message: 'What is the capital of France?'
-{"__progress":"received"}{"__progress":"generating","model":"gpt-5.6-luna","provider":"openai"}The capital of France is Paris.
+{"__progress":"received"}{"__progress":"generating","model":"gpt-5.6-luna","provider":"openai"}The capital of France is **Paris**.
 
 --- Stream ended ---
-Message ID: xiZ94OrQOYhJZNR8x4jtfC-8y-K3aOMnAWP84UbqD8ApPuNXTQTZ0nXZOpHiqOnEt3jAVJrSOkq0x6kkS9s1xQ
-Execution time: 675ms
-Token usage: {"cached_input_tokens":0,"completion_tokens":11,"prompt_tokens":23,"thinking_tokens":0,"total_tokens":34}
+Message ID: CMhcmbcMBtvr0ZFaQCAPWr-L0m8t2alNZXgkj9TedR2fOTozwr2l9vmQqsX03LRJkfijtBDw4q2-iDVtKV2gRw
+Execution time: 708ms
+Token usage: {"cached_input_tokens":0,"completion_tokens":13,"prompt_tokens":23,"thinking_tokens":0,"total_tokens":36}
 
-Full response: {"__progress":"received"}{"__progress":"generating","model":"gpt-5.6-luna","provider":"openai"}The capital of France is Paris....
+Full response: {"__progress":"received"}{"__progress":"generating","model":"gpt-5.6-luna","provider":"openai"}The capital of France is **Paris**....
 === WebSocket Subscription Example ===
 
 ✓ Authentication successful
 ✓ WebSocket connected
 
 === Subscribing to 'ws_subscribe_example_ts' ===
-✓ Subscribed (subscription_id: sub_d30517fb25d440e089e341baa726f046)
+✓ Subscribed (subscription_id: sub_419a235b202d44c998987872cc7cfaee)
 
 === Performing mutations to trigger notifications ===
 Inserting a record...
-✓ Inserted record: lb3RqXiqotpyiGTUDPQz5w_1-XAf4fyYi1x_k8_GHNBn9bHlOUTvGlWJuMKd7Or5iirHXbQ5g5LfrXF3JXiIbA
-  📡 Notification received for lb3RqXiqotpyiGTUDPQz5w_1-XAf4fyYi1x_k8_GHNBn9bHlOUTvGlWJuMKd7Or5iirHXbQ5g5LfrXF3JXiIbA
+✓ Inserted record: hEoTrwfgiESgadR-P6ofPvsigneLKL_DDgHLtneXQcOC2lCRV6rzC5bbyMZov0dgXxhUFdpULbSyqcbD1u2FQw
+  📡 Notification received for hEoTrwfgiESgadR-P6ofPvsigneLKL_DDgHLtneXQcOC2lCRV6rzC5bbyMZov0dgXxhUFdpULbSyqcbD1u2FQw
 
 Inserting another record...
-✓ Inserted record: vQ1T5uLHDCiwvHRcQcXNFUitTJjwbNvswK9NIbtFKgEqGivjcXmWVcr6XnRlCCOJw-dwt_li8AJuolwLvN_Eew
-  📡 Notification received for vQ1T5uLHDCiwvHRcQcXNFUitTJjwbNvswK9NIbtFKgEqGivjcXmWVcr6XnRlCCOJw-dwt_li8AJuolwLvN_Eew
+✓ Inserted record: nqZe4hem2OQBSLeuzKZhCrIyWX_9uz_HmmQNwP43INiJZW_jYNRCWq3SV5s6XO8Dc4RVEJkiJIJ2KnaKUPjLOg
+  📡 Notification received for nqZe4hem2OQBSLeuzKZhCrIyWX_9uz_HmmQNwP43INiJZW_jYNRCWq3SV5s6XO8Dc4RVEJkiJIJ2KnaKUPjLOg
 
 === Unsubscribing ===
 ✓ Unsubscribed: {"collection":"ws_subscribe_example_ts","found":true,"unsubscribed":true}
@@ -2178,7 +2163,7 @@ Inserting another record...
 ✓ Client created
 
 === Insert Test Data with TTL ===
-✓ Inserted document with TTL: zh2XwCewYCrmxTcKD4Gw0FsTGY0KR3DwlDCet-dDrDyyjedhjSSHKRVH2tg8Q6fDrNBaBy-kE9xpM5eZQjYgfw
+✓ Inserted document with TTL: b4B5o6M26xnCvIDlbwMnHySQr3mzrx3RuRLqoka7d4xRYlQIgl6lykCrge51qio1UxBVvkTEL4nafmZOIy1b3Q
 
 === Query via WebSocket ===
 ✓ WebSocket connected
@@ -2194,13 +2179,13 @@ Inserting another record...
 === Bypass Ripple Example ===
 
 1. Basic insert (ripple enabled):
-   Inserted with ripple: {"id":"pk9DkcvZKsBkJmGmdXPvoCPJAdHlE3ZqMNtsn9s6VuQsh6XulzkEA-6biOK4CyHg221vQcf5zZ1Dj6TvEOLd2w"}
+   Inserted with ripple: {"id":"uIoX_1fI1pjDcj7q7uhX1APW0qXGjgWclE7cXiozEgW72B5KptulJwtQObcJT1sQVLlyl8KOsK4W4MTcsbmV5g"}
 
 2. Insert with bypass_ripple:
-   Inserted with bypass_ripple: {"id":"lzeavogQlkyyliEzp6uapcWUkzXuzhkPmlfYxJlP40HT-eFtzUZyX0Ry55S1KxiKF5uFKZMZ5XVd_TjCQgZRGw"}
+   Inserted with bypass_ripple: {"id":"4YrkV4gxicw4kVrHUtk2oqVWM6uESEygqA8-8iqIC3MotI4yrUk_DJDnhVVCCoj-fABuPjYaJopsLyMtnYyIog"}
 
 3. Update with bypass_ripple:
-   Updated with bypass_ripple: {"id":"pk9DkcvZKsBkJmGmdXPvoCPJAdHlE3ZqMNtsn9s6VuQsh6XulzkEA-6biOK4CyHg221vQcf5zZ1Dj6TvEOLd2w","name":{"type":"String","value":"Product 1"},"price":{"type":"Integer","value":150}}
+   Updated with bypass_ripple: {"id":"uIoX_1fI1pjDcj7q7uhX1APW0qXGjgWclE7cXiozEgW72B5KptulJwtQObcJT1sQVLlyl8KOsK4W4MTcsbmV5g","price":{"type":"Integer","value":150},"name":{"type":"String","value":"Product 1"}}
 
 4. Delete with bypass_ripple:
    Deleted with bypass_ripple
@@ -2219,8 +2204,8 @@ Inserted 4 test users
 
 Example 1: Select specific fields (id, name, email only)
   Found 3 active users
-  Fields returned: ["id","email","name"]
-  First user: Dave Brown <dave@example.com>
+  Fields returned: ["email","id","name"]
+  First user: Bob Smith <bob@example.com>
 
 Example 2: Exclude sensitive fields (password, api_key, secret_token)
   Found 2 admins
@@ -2228,7 +2213,7 @@ Example 2: Exclude sensitive fields (password, api_key, secret_token)
     - password: excluded
     - api_key: excluded
     - secret_token: excluded
-  Fields returned: ["email","id","user_role","created_at","age","bio","name","avatar_url","status"]
+  Fields returned: ["email","user_role","status","id","avatar_url","name","created_at","age","bio"]
 
 Example 3: Complex query with projection (active users, ages 18-65)
   Found 3 active users (ages 18-65)
@@ -2243,10 +2228,10 @@ Example 4: Query inactive users with profile fields
 Example 5: Compare full vs projected data
   Full query:
     - 12 fields per record
-    - Fields: ["bio","avatar_url","age","created_at","email","status","api_key","id","secret_token","name","user_role","password"]
+    - Fields: ["bio","secret_token","id","email","age","created_at","name","avatar_url","status","api_key","password","user_role"]
   Projected query:
     - 3 fields per record
-    - Fields: ["email","name","id"]
+    - Fields: ["email","id","name"]
   Bandwidth savings: ~75% fewer fields
 
 Cleaning up test data...

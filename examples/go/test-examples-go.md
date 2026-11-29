@@ -16,16 +16,16 @@ make test-examples-go
 ✓ Authentication successful
 
 === Insert Document ===
-Inserted: map[id:Z7hZojn_gA5gJ3xvNM72vWjw196e8qOXCWIAYVlDc4BXP7a5B2nfnaPtPAmwnrFGOOAUqN58QwJTLInXt1_hZg]
+Inserted: map[id:6QWKuxIIk7xyCmpNLTgcCTwSahVpHxB-IlA4Iwla0cNafZDM2n5vEpeCSEawj4YJsvl6dzaOiMt8a6WzGsWVZw]
 
 === Find by ID ===
-Found: map[active:map[type:Boolean value:true] id:Z7hZojn_gA5gJ3xvNM72vWjw196e8qOXCWIAYVlDc4BXP7a5B2nfnaPtPAmwnrFGOOAUqN58QwJTLInXt1_hZg name:map[type:String value:Test Record] value:map[type:Integer value:42]]
+Found: map[active:map[type:Boolean value:true] id:6QWKuxIIk7xyCmpNLTgcCTwSahVpHxB-IlA4Iwla0cNafZDM2n5vEpeCSEawj4YJsvl6dzaOiMt8a6WzGsWVZw name:map[type:String value:Test Record] value:map[type:Integer value:42]]
 
 === Find with Query ===
-Found documents: [map[active:map[type:Boolean value:true] id:Z7hZojn_gA5gJ3xvNM72vWjw196e8qOXCWIAYVlDc4BXP7a5B2nfnaPtPAmwnrFGOOAUqN58QwJTLInXt1_hZg name:map[type:String value:Test Record] value:map[type:Integer value:42]]]
+Found documents: [map[active:map[type:Boolean value:true] id:6QWKuxIIk7xyCmpNLTgcCTwSahVpHxB-IlA4Iwla0cNafZDM2n5vEpeCSEawj4YJsvl6dzaOiMt8a6WzGsWVZw name:map[type:String value:Test Record] value:map[type:Integer value:42]]]
 
 === Update Document ===
-Updated: map[active:map[type:Boolean value:true] id:Z7hZojn_gA5gJ3xvNM72vWjw196e8qOXCWIAYVlDc4BXP7a5B2nfnaPtPAmwnrFGOOAUqN58QwJTLInXt1_hZg name:map[type:String value:Updated Record] value:map[type:Integer value:100]]
+Updated: map[active:map[type:Boolean value:true] id:6QWKuxIIk7xyCmpNLTgcCTwSahVpHxB-IlA4Iwla0cNafZDM2n5vEpeCSEawj4YJsvl6dzaOiMt8a6WzGsWVZw name:map[type:String value:Updated Record] value:map[type:Integer value:100]]
 
 === Delete Document ===
 Deleted document
@@ -39,14 +39,14 @@ Deleted document
 ✓ Authentication successful
 
 === Inserting Test Data ===
-✓ Inserted test record: hSa6lk7apd94s3O-5VXD-2VgFn9NmvhovMFjErCEDcTJqcEp3ynkeL7Zh-SNojA3bM-1yk3elJxF0LAKtbh3MA
+✓ Inserted test record: p_lK848RqGe0ppSGqpen25jFo75S2XVsbLECpGftlZgu4eAepWFFPWhu3DRQrZWFZFLBup12ltN8ZchjvvO4rQ
 
 === Connecting to WebSocket ===
 ✓ WebSocket connected
 
 === Querying Data via WebSocket ===
 Response: {
-  "messageId": "1795925450882127000",
+  "messageId": "1795969140037767000",
   "payload": {
     "data": [
       {
@@ -54,7 +54,7 @@ Response: {
           "type": "Boolean",
           "value": true
         },
-        "id": "hSa6lk7apd94s3O-5VXD-2VgFn9NmvhovMFjErCEDcTJqcEp3ynkeL7Zh-SNojA3bM-1yk3elJxF0LAKtbh3MA",
+        "id": "p_lK848RqGe0ppSGqpen25jFo75S2XVsbLECpGftlZgu4eAepWFFPWhu3DRQrZWFZFLBup12ltN8ZchjvvO4rQ",
         "name": {
           "type": "String",
           "value": "WebSocket Test Record"
@@ -81,18 +81,18 @@ Response: {
 
 📝 Example 1: Simple Query Function with Filter
 
-✅ Function saved: wXgnmtg0YtiCVGcsSU7QY57DNd_-Z7JBAvba4Mz9v_oN5zY796OqwIamx5iELe3-Bjqs4c4vfARlZE7ynRSKfA
+✅ Function saved: Cjrb9Dt31unR81_302fkDS0i6CVPhx0IfwVV71IyHvcoaR3DbVmIBMem66YW_VSFqbNpaSNFj9xV85vO2zwv-w
 📊 Found 5 active users
 
 📝 Example 2: Parameterized Pagination with Limit/Skip
 
-✅ Function saved: a0g7mEYAq2DU9IKlm90nO1P3QiIMDIKxYpeM752ahdTDj-0WVrF-rpWTpbYHXYv3_6a7xpT8rBo0q9n4Vf0-hg
+✅ Function saved: LHloHtWCpgkCp_lh0U5WYB_5qtjU-FyEz425_OLY6dtQ6NuMZa0UG0O0q22dnqopdmUjxd7PyYZSab2gL6ryBQ
 📊 Page 1: Found 3 users (limit=3, skip=0)
 📊 Page 2: Found 2 users (limit=3, skip=3)
 
 📝 Example 3: Multi-Stage Pipeline (Query → Group → Calculate)
 
-✅ Function saved: CCK1jr9XZyEF17MjhRFa4U0pd9jiPa8P2Dl1AmePJvBugxbuvk-G2_zfrQPj0JkslQYupSmNoH2MFZ12islijw
+✅ Function saved: HTvK5Ntb1CDA6fNJslzS-piT6kOMaznoyxUTQlwF6paLmh_h0ZrK6LH0UK3r7lwTuikEkZY0BbkcWjm5jRkeww
 📊 Pipeline Results: Filtered (age>20) → Grouped by status → 2 groups
    {"avg_score":{"type":"Float","value":50},"count":{"type":"Integer","value":5},"max_score":{"type":"Integer","value":90},"status":{"type":"String","value":"inactive"}}
    {"avg_score":{"type":"Float","value":60},"count":{"type":"Integer","value":5},"max_score":{"type":"Integer","value":100},"status":{"type":"String","value":"active"}}
@@ -166,11 +166,11 @@ cache:product:3:go: map[type:Object value:map[name:Product 3 price:49.9899999999
 ✓ Authentication successful
 
 === Create Collection (via insert) ===
-Collection created with first record: 3wgRSeYxazYlF4hZH9k9aon5VwwamPpb2-ycIG-Yk-5JXpkwaBjBMzVLQJl4dlv7fslpaTBn_eMuYq-0Halgdg
+Collection created with first record: MT2bRGL-KMY1Cx4QVAg2H-78J1-um8e6PWW7B28N-1e5Ij-weEJDPN5Lw7BSf3mdFLsZwapCbiUHWd-iHEoYpQ
 
 === List Collections ===
-Total collections: 13
-Sample collections: [schedules__ek0_testing functions__ek0_testing agent_function_versions__ek0_testing chat_agent_configs__ek0_testing collection_management_go]
+Total collections: 12
+Sample collections: [chat_tasks__ek0_testing schedules__ek0_testing chat_agent_configs__ek0_testing agent_function_versions__ek0_testing chat_goals__ek0_testing]
 
 === Delete Collection ===
 Collection deleted successfully
@@ -185,11 +185,11 @@ Collection still exists: false
 ✓ Authentication successful
 
 === Setup: Creating Test Accounts ===
-Created Alice: $1000 - ID: 8PSkCIDuID0Tuykj1CgRnG3pHnA7Eu2e2MGxiWK5i5OHalaZGKkIofQeU_RkiC0lOvRDPJoJij9FiNoyZPgsNQ
-Created Bob: $500 - ID: R9gSxYPNxeKwzP7zPdZ2mx5VQ4GryaKZUpS1_Sxux40QjXQIti4tEMWo3Y5CNi4Wb-sMbduh9Xbr5OoJyDQdFw
+Created Alice: $1000 - ID: nDbXNyC-q7BTGVqeVaXxqzXlJsfSmQTCPB8uQ-_eW44hJOWCjqDf9efAd9PwURepiGMFFjRRKljp1J4OLLP1lQ
+Created Bob: $500 - ID: E9rOuNGsNWxBwXR7lgZtwV9WoH8D1x3feUQfvsZxkKvKD579JqUroF2IZBr0pPd2FJ4K3eY-HZmwEPBAR6qE2Q
 
 === Example 1: Begin Transaction ===
-Transaction ID: 3cd0b071-21b8-4633-b4e3-89bc9226a53f
+Transaction ID: 66f7b271-ee9d-43ac-a5e5-646959cc24d5
 
 === Example 2: Operations with transaction_id ===
 Updated Alice: $1000 → $800
@@ -207,7 +207,7 @@ Alice: map[type:Integer value:800]
 Bob: map[type:Integer value:700]
 
 === Example 5: Rollback ===
-New transaction: 95a7cdae-c07f-4b4c-bf72-eb7d4640f914
+New transaction: bb1d7564-8c94-409d-99ff-adb674ff95b2
 Updated Bob: $700 → $600 (in transaction)
 ✓ Transaction rolled back
 Bob after rollback: map[type:Integer value:700]
@@ -240,7 +240,7 @@ Each function shows Functions chaining with proper verification
 ============================================================
 
 1️⃣ Saving Function...
-   ✅ Function saved: OySdeny_VqeURfAs5ABt3hOQ3eBGu6afvE5oaTmqnnJ30LOQQloSSTCpct0AJMSX0kWWz4j7pc47koz9_i3SWw
+   ✅ Function saved: LV91TiHqIUAOzc9Oi25GAwYgljAEI-NNhcN1gcpe95JnBsTpweYevoSUlzEbz98Arc4yriMTb4iQJTqS_KNDFg
 
 2️⃣ Calling function (Insert + Verify)...
    ✅ function executed: 2 Functions
@@ -248,7 +248,7 @@ Each function shows Functions chaining with proper verification
 
 3️⃣ Verification Results:
    ✅ Found 1 record(s)
-   📋 User ID: QCob4o0Mw0ejyMrosV_NcF5bDnXIGptZ8dsbeqAKo_vwr1liRjOO2GZ3qndrW1owkzgI4rwB0BkNqBvCBRRi-w
+   📋 User ID: 3l8R7XAOCjdf3JUqxc1eeMuDhlzDvF-TyCmiDlpWMU_lWDYD0gtxruTdHvzbk8itb-mwPRVr8v5kVpCA6z18Hg
    📋 Name: map[type:String value:Alice Smith]
    📋 Email: map[type:String value:alice@example.com]
    📋 Status: map[type:String value:pending]
@@ -259,7 +259,7 @@ Each function shows Functions chaining with proper verification
 ============================================================
 
 1️⃣ Saving Function...
-   ✅ Function saved: r4uYgk572BUOl9sB36b7EkECd02IECcdV3Kt23S5FR7JmluMi-shUZDxexMaOxX-gTOSPxWktOCt_FaeOjqoLA
+   ✅ Function saved: RiEkcRppZi_uPhoFyaHPNsmu-5xCf-0boIy5GA8AFHVg4mwU7DeKzYLGfT5RnW1c_0eMsxHyE7eJJlBc0RdIxA
 
 2️⃣ Calling function (Query + Update + Verify)...
    ✅ function executed: 3 Functions
@@ -275,7 +275,7 @@ Each function shows Functions chaining with proper verification
 ============================================================
 
 1️⃣ Saving Function...
-   ✅ Function saved: _zhtf87KrwsP-UX-wyBGhzy4hUjKsq3GLrfOyCYV0RMbJQNzeUxPqT4AbWqIyX_rVXmbWlXG4lpG57MQAn7VJQ
+   ✅ Function saved: GPBcCHfuQ-xvnTRSsgfdOTJMf83EqD2iUJdEpU4ei-GHqkI49epvy0Yav2mzJvCkcwOZFyIsYGrjfah9x9BYYg
 
 2️⃣ Calling function (Query + Update Credits + Verify)...
    ✅ function executed: 3 Functions
@@ -292,7 +292,7 @@ Each function shows Functions chaining with proper verification
 ============================================================
 
 1️⃣ Saving Function...
-   ✅ Function saved: PSoeRFRD8aeQfvPvazFOuJELhkwnLEhe6r-DLf8rsFkCY_sRBOejm2B_Pj-cfaFz53Iiz-pvbJYimLB9QvL2Mg
+   ✅ Function saved: uS-rGt_WEz8Gryp758_hxBETOU4F8i3-b986pvRgZFx0BO0Dzf5HsX_oh6deBD9omOOnYg7acW4Rh6yWZ7N3mg
 
 2️⃣ Calling function (Query + Delete + Verify)...
    ✅ function executed: 3 Functions
@@ -305,10 +305,10 @@ Each function shows Functions chaining with proper verification
 ============================================================
 🧹 Cleanup
 ============================================================
-   ✅ Deleted script: OySdeny_VqeURfAs5ABt...
-   ✅ Deleted script: r4uYgk572BUOl9sB36b7...
-   ✅ Deleted script: _zhtf87KrwsP-UX-wyBG...
-   ✅ Deleted script: PSoeRFRD8aeQfvPvazFO...
+   ✅ Deleted script: LV91TiHqIUAOzc9Oi25G...
+   ✅ Deleted script: RiEkcRppZi_uPhoFyaHP...
+   ✅ Deleted script: GPBcCHfuQ-xvnTRSsgfd...
+   ✅ Deleted script: uS-rGt_WEz8Gryp758_h...
    ✅ Deleted collection: crud_functions_users_go
 
 ============================================================
@@ -340,11 +340,11 @@ TEST 1: Document TTL Expiration
 [Step 1] Insert document with 3 second TTL
   Input: {name: 'TTL Test', value: 'should expire'}
   TTL: 3s
-  Output: Document ID = BO1Qr6UtFvdBKy9EdpPZVPnMi7em_8Mk2epgbdXLDAEbZWM2zFrYQDmgas9En364KjoiMaDPQO4X2LELtGxsuA
+  Output: Document ID = rRS4pGHL7CxdS4s3ZQNuY9FniDksIz8jTYekU7k1LxxbU_kE3TFAL4ixpHn1hlnnsuJZ7aFeNBpI4lmlKdgjBA
   ✓ PASS: Document inserted
 
 [Step 2] Verify document exists immediately
-  Input: FindByID(BO1Qr6UtFvdBKy9EdpPZVPnMi7em_8Mk2epgbdXLDAEbZWM2zFrYQDmgas9En364KjoiMaDPQO4X2LELtGxsuA)
+  Input: FindByID(rRS4pGHL7CxdS4s3ZQNuY9FniDksIz8jTYekU7k1LxxbU_kE3TFAL4ixpHn1hlnnsuJZ7aFeNBpI4lmlKdgjBA)
   Output: Found document with name = map[type:String value:TTL Test]
   ✓ PASS: Document exists
 
@@ -353,7 +353,7 @@ TEST 1: Document TTL Expiration
   ✓ PASS: Wait complete
 
 [Step 4] Verify document has expired
-  Input: FindByID(BO1Qr6UtFvdBKy9EdpPZVPnMi7em_8Mk2epgbdXLDAEbZWM2zFrYQDmgas9En364KjoiMaDPQO4X2LELtGxsuA)
+  Input: FindByID(rRS4pGHL7CxdS4s3ZQNuY9FniDksIz8jTYekU7k1LxxbU_kE3TFAL4ixpHn1hlnnsuJZ7aFeNBpI4lmlKdgjBA)
   Output: Error (expected) - request failed with status 404: {"error":"Record not found (expired)"}
   ✓ PASS: Document expired (not found error)
 
@@ -389,11 +389,11 @@ TEST: WebSocket TTL Expiration
 [Step 1] Insert document with 3 second TTL
   Input: {name: 'WS TTL Test', value: 'should expire'}
   TTL: 3s
-  Output: Document ID = UQiq2V1GNY4ffEInr3DxbdCFK5jd_yIpcMumtB2wYdMxwVx86eCJYFWla6oGHTr3jqln2pdaGpxwgVZqDFJFGQ
+  Output: Document ID = 66OSsldkR-dNVnt0_FJwwtsB8eskLwBNZr8QpdPqLUJbU-PbLcFtNU8bUd5M9CHy4IJIMHU_K-NL_ll9bguYHA
   ✓ PASS: Document inserted
 
 [Step 2] Query to verify document exists
-  Input: FindByID(UQiq2V1GNY4ffEInr3DxbdCFK5jd_yIpcMumtB2wYdMxwVx86eCJYFWla6oGHTr3jqln2pdaGpxwgVZqDFJFGQ)
+  Input: FindByID(66OSsldkR-dNVnt0_FJwwtsB8eskLwBNZr8QpdPqLUJbU-PbLcFtNU8bUd5M9CHy4IJIMHU_K-NL_ll9bguYHA)
   Output: Found document with name = map[type:String value:WS TTL Test]
   ✓ PASS: Document exists
 
@@ -402,7 +402,7 @@ TEST: WebSocket TTL Expiration
   ✓ PASS: Wait complete
 
 [Step 4] Query to verify document has expired
-  Input: FindByID(UQiq2V1GNY4ffEInr3DxbdCFK5jd_yIpcMumtB2wYdMxwVx86eCJYFWla6oGHTr3jqln2pdaGpxwgVZqDFJFGQ)
+  Input: FindByID(66OSsldkR-dNVnt0_FJwwtsB8eskLwBNZr8QpdPqLUJbU-PbLcFtNU8bUd5M9CHy4IJIMHU_K-NL_ll9bguYHA)
   Output: Error (expected) - request failed with status 404: {"error":"Record not found (expired)"}
   ✓ PASS: Document expired (not found error)
 
@@ -431,7 +431,7 @@ Admin permissions read successfully
 === ekoDB Advanced CRUD Integration Example (Go) ===
 
 --- Inserting base record ---
-Inserted record: 9zwwY2A9Le520Xt5m5vealzQ49JA15LzJ_g5_YrWmv1C90VuiuixSyLiXHMw9xPGwkorSI-gafPggXgxPIPFkA
+Inserted record: 1BL4geNWN8tqMCOsGxWHB8JrCShkfs_UzyRN5Ooj0U3gk3h238g18CxkAzG5FGsTqaAfN2C4wg-xxuENunTpwA
 
 --- UpdateWithAction: increment ---
 After increment by 5: count = map[type:Integer value:5]
@@ -473,11 +473,11 @@ Cleaned up all resources
 ✓ Inserted sample product
 
 === Creating Chat Session ===
-✓ Created session: W6tKhRx8AbVVCp9YaAR0pj1zVPTux7PlExhtUI7KAWniWfFZJGY_OSDjG7zQDYS9ppeZFC3fwTmdsAUyLyJIwQ
+✓ Created session: k9DR-P65pgLKkyPJZcIrMg3vC8_K40Z0rx2uyOWUuVsIrHK_5Pc7UWFToLJnbxuWEnH7hSr96RBK61biejMsNg
 
 === Sending Initial Message ===
 ✓ Message sent
-  Response: The available product is **ekoDB**, a high-performance database product, priced at **$99**.
+  Response: The available product is **ekoDB** — a high-performance database product priced at **$99**.
 
 ✓ Second message sent
 
@@ -494,7 +494,7 @@ Cleaned up all resources
 ✓ Message unmarked as forgotten
 
 === Feature 4: Merge Chat Sessions ===
-✓ Created second session: BYZnVf1hbXExKzRS2NnkFlJxnBS-fRWk5JWI_z2cxWgU5b6OkNFFH3MsE7AE5si25hj9Dbco28rsQJyLaCK3Aw
+✓ Created second session: -Nf2Lm4cHocX8XiiDnmoMHcgTANhDCcLVQWgPXloStcirGbBP72y32EEp1cXs11QItn6P0K7PbQ8c_7JO2W6WQ
 ✓ Sent message in second session
 ✓ Sessions merged successfully
   Total messages in merged session: 7
@@ -505,8 +505,8 @@ Cleaned up all resources
 ✓ Messages remaining: 6
 
 === Cleanup ===
-✓ Deleted chat session: BYZnVf1hbXExKzRS2NnkFlJxnBS-fRWk5JWI_z2cxWgU5b6OkNFFH3MsE7AE5si25hj9Dbco28rsQJyLaCK3Aw
-✓ Deleted chat session: W6tKhRx8AbVVCp9YaAR0pj1zVPTux7PlExhtUI7KAWniWfFZJGY_OSDjG7zQDYS9ppeZFC3fwTmdsAUyLyJIwQ
+✓ Deleted chat session: -Nf2Lm4cHocX8XiiDnmoMHcgTANhDCcLVQWgPXloStcirGbBP72y32EEp1cXs11QItn6P0K7PbQ8c_7JO2W6WQ
+✓ Deleted chat session: k9DR-P65pgLKkyPJZcIrMg3vC8_K40Z0rx2uyOWUuVsIrHK_5Pc7UWFToLJnbxuWEnH7hSr96RBK61biejMsNg
 ✓ Deleted collection
 
 ✓ All advanced chat features demonstrated successfully!
@@ -516,29 +516,27 @@ Cleaned up all resources
 ✓ Inserted 3 sample documents
 
 === Creating Chat Session ===
-✓ Created session: 6na40tMUiQthXV3BQW1V8d2zsApl6iQ8ylVRrsFsBYc3OrW08Y8-xAfhdG-REoj0JMqBHg_39OP1sFboH_TJMw
+✓ Created session: 6-FARzxdrfbCtAo_BM_LsMxo0xWwHs30W5Kj6VmAuinyv3dYtxNLOV9EnVWbLyKFT6cnYUAtEpSHnKFqnTCV1A
 
 === Sending Chat Message ===
-Message ID: q3YttBcFxA8eSUmoonulWngCtROkqDJ8vrC8ht3ObO1z7-UBmNmfB7SOYbLIEGIpE_90OuY2oEAnrB-jyTsUuQ
+Message ID: kZCrrcLizCFqEjgvQQugvuIc8CVuTJjGqiwfTIsay7kaqx83TFT2o65IRZ2IM0HmDvZ9x_MNLzfpzdqHrouYUg
 
 === AI Response ===
-Available products and prices:
-
-- **ekoDB** — $99
-- **ekoDB Pro** — $299
-- **ekoDB Cloud** — $499
+- **ekoDB** — 99
+- **ekoDB Pro** — 299
+- **ekoDB Cloud** — 499
 
 === Context Used (3 snippets) ===
-  Snippet 1: map[collection:client_chat_basic_go matched_fields:[description] record:map[description:A high-performance database product with AI capabilities id:Hj0l0Ma_GzVE827Dxfo8z4dXF0DFnHE8FEs9T9pQA1CFQuGOeX5kyKHV8apxF6fPPOjMNeXYra3F2tY3-W2oFw name:ekoDB price:99] score:0.1111111111111111]
-  Snippet 2: map[collection:client_chat_basic_go matched_fields:[description] record:map[description:Fully managed cloud database service product id:JE4RZ84EYG4uAJX3o6tltkaj3EQx_fJ23TzeBt8_Je9GSwvSk2G2wcGikCTp76BMTP7PYLcQvrqCYCj6ZJTSjA name:ekoDB Cloud price:499] score:0.1111111111111111]
-  Snippet 3: map[collection:client_chat_basic_go matched_fields:[description] record:map[description:Enterprise edition product with advanced features id:rjsE0xndxZYC8xPQFTFPIdbT_HsREEhiiLOlGWNkXve8eWALJjEFx0-eXWjR13b4iSS8hUokAUnx4n5L7GVTfw name:ekoDB Pro price:299] score:0.1111111111111111]
+  Snippet 1: map[collection:client_chat_basic_go matched_fields:[description] record:map[description:A high-performance database product with AI capabilities id:K-uumgB9XukDOSRQCZw15kHE5hTz0ixESERNVyza2qqRnOPYHvOCatZCge8iKYU0mFVzt1Ew7jfHFX_wfqefzQ name:ekoDB price:99] score:0.1111111111111111]
+  Snippet 2: map[collection:client_chat_basic_go matched_fields:[description] record:map[description:Fully managed cloud database service product id:StSfm1KfmBUpSuH-g25-abBBG5MLL0K3zkW6c5lt8_7LSgIpoWgDo8LiObeCp9g1kJt2JHYDbwjwx7zf6loAcA name:ekoDB Cloud price:499] score:0.1111111111111111]
+  Snippet 3: map[collection:client_chat_basic_go matched_fields:[description] record:map[description:Enterprise edition product with advanced features id:TdCbCdFYlEDJOhVk0rJCO24BAUfLEZTjnu3fQ5p96gowrfeBHAYrwQHRFIcOmiamg8zzZuEORYwZNBTm86CDoA name:ekoDB Pro price:299] score:0.1111111111111111]
 
-Execution Time: 985ms
+Execution Time: 876ms
 
 === Token Usage ===
-Prompt tokens: 13731
-Completion tokens: 37
-Total tokens: 13768
+Prompt tokens: 13714
+Completion tokens: 32
+Total tokens: 13746
 
 === Cleanup ===
 ✓ Deleted session
@@ -547,24 +545,22 @@ Total tokens: 13768
 ✓ Chat completed successfully
 === ekoDB Chat Message Stream (SSE) Example (Go) ===
 
-Created session: ttiL8oZMZyBRMOkpPEz43q-LD1yxWvyW_QDLsP1aqirQUMdMJgEUmdudaqyU3Kz_fDHDdZODljg6b3Ry4bc_5w
+Created session: 61K6NP7S_jXotW6dp-scFK09PUpc1BEtZEmawhqVJjhxgCbzN3UDPt1SMtwsv0F2Nw0nScOHnL__jLlHY0CVNA
 
 Streaming response for: 'What is ekoDB?'
 
-{"__progress":"received"}{"__progress":"generating","model":"gpt-6-luna","provider":"openai"}**ekoDB** generally refers to a developer-focused **NoSQL database** for storing and retrieving JSON-like data. It’s often presented as a managed or serverless service, so developers can use it without running database servers themselves.
-
-The name can refer to different projects, though. If you share where you saw it, I can describe that specific ekoDB.
+{"__progress":"received"}{"__progress":"generating","model":"gpt-6-luna","provider":"openai"}“ekoDB” isn’t a uniquely recognized database name; several projects or products may use it. If you share a link or where you saw the term, I can explain the specific one.
 
 --- Stream complete ---
-Message ID: qGQHyR_0VAg4cBLNxzLv_4dyCnAhfksdWdRPbEcH6H5SeNyLRecD1Z4IOSEwxgCedDOigUah5Mq0od4FW6oN8w
-Execution time: 5130ms
+Message ID: 9NisVZzgEuOM1kE0KaKI8gPoDjn3AJrbHItG2hGTnSKT0svu1zk4Selw-4cJgvh4grnrYLooDHxdDVHbmv0Auw
+Execution time: 8807ms
 Context window: 128000 tokens
 
 ✓ Chat message stream example completed
 ✓ Client created
 
 === Get All Chat Models ===
-OpenAI models: [omni-moderation-latest gpt-5.4-mini gpt-4o-2024-11-20 tts-1-hd gpt-realtime-1.5 gpt-realtime-2 gpt-realtime gpt-5.1 gpt-5-search-api gpt-5.5-2026-04-23 whisper-1 gpt-5-pro gpt-realtime-whisper gpt-5.2-pro gpt-live-1 gpt-image-2.6-sunburst gpt-5-nano-2025-08-07 gpt-4o-mini-tts-2025-03-20 gpt-audio-mini gpt-4o-transcribe gpt-5.2 gpt-4o-mini-2024-07-18 gpt-4.1-2025-04-14 gpt-4.1-mini-2025-04-14 gpt-5.4-nano-2026-03-17 gpt-image-2.5-flare gpt-6.1-sol gpt-6.2-sol-healthcare gpt-5 gpt-4o gpt-4o-mini-transcribe gpt-image-2-2026-04-21 gpt-4o-mini-tts-2025-12-15 gpt-audio gpt-5.4-nano gpt-5.3-codex gpt-5-search-api-2025-10-14 gpt-audio-mini-2025-12-15 gpt-transcribe gpt-5-2025-08-07 gpt-4o-mini-transcribe-2025-12-15 chat-latest gpt-5.5-pro gpt-realtime-translate gpt-audio-2025-08-28 gpt-4o-mini-transcribe-2025-03-20 gpt-5.4-pro-2026-03-05 gpt-5-pro-2025-10-06 tts-1-1106 gpt-5.5-pro-2026-04-23 gpt-5.2-pro-2025-12-11 gpt-5.6-sol gpt-6.2-astra gpt-6.2-astra-healthcare tts-1 omni-moderation-2024-09-26 gpt-realtime-2.1-mini gpt-realtime-2025-08-28 gpt-live-transcribe gpt-5-mini gpt-5.4-2026-03-05 gpt-5-mini-2025-08-07 gpt-5-nano gpt-5.6-luna gpt-image-2.5-sunburst-2026-09-08 gpt-image-2.6-flare tts-1-hd-1106 gpt-realtime-mini gpt-4o-transcribe-diarize gpt-5.4 gpt-audio-1.5 gpt-image-1-mini gpt-image-1.5 gpt-5.1-2025-11-13 text-embedding-3-small gpt-5.6-terra gpt-6-astra gpt-6.1-terra gpt-6.1-sol-healthcare gpt-6.2-sol gpt-5.4-mini-2026-03-17 gpt-image-2 gpt-5.4-pro gpt-4o-mini-tts gpt-realtime-mini-2025-12-15 text-embedding-ada-002 gpt-4o-2024-08-06 gpt-realtime-2.1 o3 gpt-4.1 text-embedding-3-large gpt-5.5 gpt-6-sol gpt-live-1.1 o3-2025-04-16 gpt-4.1-mini gpt-5.2-2025-12-11 chatgpt-image-latest gpt-4o-mini gpt-image-2.5-sunburst gpt-image-2.5-flare-2026-09-08 gpt-6-luna gpt-6-astra-healthcare]
+OpenAI models: [tts-1-hd-1106 gpt-realtime-mini gpt-5.4 gpt-4o-transcribe-diarize gpt-image-1-mini gpt-image-1.5 gpt-5.1-2025-11-13 gpt-5.6-terra text-embedding-3-small gpt-audio-1.5 gpt-6-astra gpt-6.1-terra gpt-6.1-sol-healthcare gpt-6.2-sol gpt-4o-mini-transcribe-2025-12-15 gpt-5-2025-08-07 tts-1-1106 gpt-5.5-pro gpt-5-pro-2025-10-06 chat-latest gpt-5.2-pro-2025-12-11 gpt-4o-mini-transcribe-2025-03-20 gpt-audio-2025-08-28 gpt-5.4-pro-2026-03-05 gpt-realtime-translate gpt-5.6-sol gpt-5.5-pro-2026-04-23 gpt-6.2-astra gpt-6.2-astra-healthcare gpt-realtime-2.1-mini tts-1 gpt-5-mini omni-moderation-2024-09-26 gpt-5-mini-2025-08-07 gpt-realtime-2025-08-28 gpt-5.4-2026-03-05 gpt-live-transcribe gpt-5-nano gpt-5.6-luna gpt-image-2.5-sunburst-2026-09-08 gpt-image-2.6-flare gpt-5.4-mini-2026-03-17 gpt-image-2 gpt-5.4-pro gpt-realtime-mini-2025-12-15 text-embedding-ada-002 gpt-4o-mini-tts gpt-4o-2024-08-06 o3 gpt-realtime-2.1 gpt-4.1 gpt-5.5 text-embedding-3-large gpt-6-sol gpt-live-1.1 o3-2025-04-16 gpt-5.2-2025-12-11 chatgpt-image-latest gpt-4.1-mini gpt-4o-mini gpt-image-2.5-sunburst gpt-image-2.5-flare-2026-09-08 gpt-6-luna gpt-6-astra-healthcare gpt-5-nano-2025-08-07 gpt-audio-mini gpt-4o-mini-tts-2025-03-20 gpt-5.2 gpt-4.1-mini-2025-04-14 gpt-4.1-2025-04-14 gpt-4o-mini-2024-07-18 gpt-5.4-nano-2026-03-17 gpt-4o-transcribe gpt-image-2.5-flare gpt-6.1-sol gpt-6.2-sol-healthcare gpt-4o-2024-11-20 omni-moderation-latest gpt-realtime tts-1-hd gpt-realtime-1.5 gpt-realtime-2 gpt-5-search-api gpt-5.5-2026-04-23 gpt-5.1 whisper-1 gpt-5.4-mini gpt-5-pro gpt-realtime-whisper gpt-5.2-pro gpt-live-1 gpt-image-2.6-sunburst gpt-4o gpt-4o-mini-tts-2025-12-15 gpt-image-2-2026-04-21 gpt-4o-mini-transcribe gpt-audio gpt-5.4-nano gpt-5.3-codex gpt-5 gpt-audio-mini-2025-12-15 gpt-transcribe gpt-5-search-api-2025-10-14]
 Anthropic models: [claude-fable-5-2 claude-haiku-5-5 claude-sonnet-5-5 claude-opus-5-5 claude-fable-5-1 claude-opus-5 claude-sonnet-5 claude-fable-5 claude-opus-4-8 claude-opus-4-7 claude-sonnet-4-6 claude-opus-4-6 claude-opus-4-5-20251101 claude-haiku-4-5-20251001 claude-sonnet-4-5-20250929]
 Perplexity models: []
 Gemini models: [gemini-2.5-flash gemini-2.5-pro gemini-2.5-flash-preview-tts gemini-2.5-pro-preview-tts gemma-4-26b-a4b-it gemma-4-31b-it gemini-flash-latest gemini-flash-lite-latest gemini-pro-latest gemini-2.5-flash-lite gemini-2.5-flash-image gemini-3-flash-preview gemini-3.1-pro-preview gemini-3.1-pro-preview-customtools gemini-3.1-flash-lite-preview gemini-3.1-flash-lite gemini-3-pro-image-preview gemini-3-pro-image nano-banana-pro-preview gemini-3.1-flash-image-preview gemini-3.1-flash-image gemini-3.1-flash-lite-image gemini-nano-banana-2.1 gemini-3.5-flash gemini-3.5-flash-lite gemini-omni-flash-preview gemini-omni-1.1-flash gemini-omni-1.2-flash gemini-3.5-transcribe gemini-3.6-flash gemini-3.7-flash gemini-3.8-flash gemini-4-argon gemini-4-carbon gemini-4-hydrogen gemini-4-neon lyria-3-clip-preview lyria-3-pro-preview lyria-3.5 gemini-3.1-flash-tts-preview gemini-3.8-flash-tts gemini-3.8-flash-lite-tts gemini-robotics-er-2-preview gemini-2.5-computer-use-preview-10-2025 antigravity-preview-05-2026 antigravity-preview-09-2026 antigravity-preview-latest deep-research-max-preview-04-2026 deep-research-preview-04-2026 gemini-embedding-001 gemini-embedding-2-preview gemini-embedding-2 aqa gemini-3.5-transcribe-live gemini-2.5-flash-native-audio-latest gemini-2.5-flash-native-audio-preview-09-2025 gemini-2.5-flash-native-audio-preview-12-2025 gemini-3.1-flash-live-preview gemini-3.8-live gemini-3.8-live-extended-thinking genie-4 gemini-robotics-er-2-streaming-preview gemini-3.5-live-translate-preview lyria-realtime-exp gemini-decision-1]
@@ -574,7 +570,7 @@ Gemini models: [gemini-2.5-flash gemini-2.5-pro gemini-2.5-flash-preview-tts gem
   perplexity: not_configured (unverified) No Perplexity API Key
 
 === Get OpenAI Models ===
-OpenAI models: [omni-moderation-latest gpt-5.4-mini gpt-4o-2024-11-20 tts-1-hd gpt-realtime-1.5 gpt-realtime-2 gpt-realtime gpt-5.1 gpt-5-search-api gpt-5.5-2026-04-23 whisper-1 gpt-5-pro gpt-realtime-whisper gpt-5.2-pro gpt-live-1 gpt-image-2.6-sunburst gpt-5-nano-2025-08-07 gpt-4o-mini-tts-2025-03-20 gpt-audio-mini gpt-4o-transcribe gpt-5.2 gpt-4o-mini-2024-07-18 gpt-4.1-2025-04-14 gpt-4.1-mini-2025-04-14 gpt-5.4-nano-2026-03-17 gpt-image-2.5-flare gpt-6.1-sol gpt-6.2-sol-healthcare gpt-5 gpt-4o gpt-4o-mini-transcribe gpt-image-2-2026-04-21 gpt-4o-mini-tts-2025-12-15 gpt-audio gpt-5.4-nano gpt-5.3-codex gpt-5-search-api-2025-10-14 gpt-audio-mini-2025-12-15 gpt-transcribe gpt-5-2025-08-07 gpt-4o-mini-transcribe-2025-12-15 chat-latest gpt-5.5-pro gpt-realtime-translate gpt-audio-2025-08-28 gpt-4o-mini-transcribe-2025-03-20 gpt-5.4-pro-2026-03-05 gpt-5-pro-2025-10-06 tts-1-1106 gpt-5.5-pro-2026-04-23 gpt-5.2-pro-2025-12-11 gpt-5.6-sol gpt-6.2-astra gpt-6.2-astra-healthcare tts-1 omni-moderation-2024-09-26 gpt-realtime-2.1-mini gpt-realtime-2025-08-28 gpt-live-transcribe gpt-5-mini gpt-5.4-2026-03-05 gpt-5-mini-2025-08-07 gpt-5-nano gpt-5.6-luna gpt-image-2.5-sunburst-2026-09-08 gpt-image-2.6-flare tts-1-hd-1106 gpt-realtime-mini gpt-4o-transcribe-diarize gpt-5.4 gpt-audio-1.5 gpt-image-1-mini gpt-image-1.5 gpt-5.1-2025-11-13 text-embedding-3-small gpt-5.6-terra gpt-6-astra gpt-6.1-terra gpt-6.1-sol-healthcare gpt-6.2-sol gpt-5.4-mini-2026-03-17 gpt-image-2 gpt-5.4-pro gpt-4o-mini-tts gpt-realtime-mini-2025-12-15 text-embedding-ada-002 gpt-4o-2024-08-06 gpt-realtime-2.1 o3 gpt-4.1 text-embedding-3-large gpt-5.5 gpt-6-sol gpt-live-1.1 o3-2025-04-16 gpt-4.1-mini gpt-5.2-2025-12-11 chatgpt-image-latest gpt-4o-mini gpt-image-2.5-sunburst gpt-image-2.5-flare-2026-09-08 gpt-6-luna gpt-6-astra-healthcare]
+OpenAI models: [tts-1-hd-1106 gpt-realtime-mini gpt-5.4 gpt-4o-transcribe-diarize gpt-image-1-mini gpt-image-1.5 gpt-5.1-2025-11-13 gpt-5.6-terra text-embedding-3-small gpt-audio-1.5 gpt-6-astra gpt-6.1-terra gpt-6.1-sol-healthcare gpt-6.2-sol gpt-4o-mini-transcribe-2025-12-15 gpt-5-2025-08-07 tts-1-1106 gpt-5.5-pro gpt-5-pro-2025-10-06 chat-latest gpt-5.2-pro-2025-12-11 gpt-4o-mini-transcribe-2025-03-20 gpt-audio-2025-08-28 gpt-5.4-pro-2026-03-05 gpt-realtime-translate gpt-5.6-sol gpt-5.5-pro-2026-04-23 gpt-6.2-astra gpt-6.2-astra-healthcare gpt-realtime-2.1-mini tts-1 gpt-5-mini omni-moderation-2024-09-26 gpt-5-mini-2025-08-07 gpt-realtime-2025-08-28 gpt-5.4-2026-03-05 gpt-live-transcribe gpt-5-nano gpt-5.6-luna gpt-image-2.5-sunburst-2026-09-08 gpt-image-2.6-flare gpt-5.4-mini-2026-03-17 gpt-image-2 gpt-5.4-pro gpt-realtime-mini-2025-12-15 text-embedding-ada-002 gpt-4o-mini-tts gpt-4o-2024-08-06 o3 gpt-realtime-2.1 gpt-4.1 gpt-5.5 text-embedding-3-large gpt-6-sol gpt-live-1.1 o3-2025-04-16 gpt-5.2-2025-12-11 chatgpt-image-latest gpt-4.1-mini gpt-4o-mini gpt-image-2.5-sunburst gpt-image-2.5-flare-2026-09-08 gpt-6-luna gpt-6-astra-healthcare gpt-5-nano-2025-08-07 gpt-audio-mini gpt-4o-mini-tts-2025-03-20 gpt-5.2 gpt-4.1-mini-2025-04-14 gpt-4.1-2025-04-14 gpt-4o-mini-2024-07-18 gpt-5.4-nano-2026-03-17 gpt-4o-transcribe gpt-image-2.5-flare gpt-6.1-sol gpt-6.2-sol-healthcare gpt-4o-2024-11-20 omni-moderation-latest gpt-realtime tts-1-hd gpt-realtime-1.5 gpt-realtime-2 gpt-5-search-api gpt-5.5-2026-04-23 gpt-5.1 whisper-1 gpt-5.4-mini gpt-5-pro gpt-realtime-whisper gpt-5.2-pro gpt-live-1 gpt-image-2.6-sunburst gpt-4o gpt-4o-mini-tts-2025-12-15 gpt-image-2-2026-04-21 gpt-4o-mini-transcribe gpt-audio gpt-5.4-nano gpt-5.3-codex gpt-5 gpt-audio-mini-2025-12-15 gpt-transcribe gpt-5-search-api-2025-10-14]
 
 === Get Anthropic Models ===
 Anthropic models: [claude-fable-5-2 claude-haiku-5-5 claude-sonnet-5-5 claude-opus-5-5 claude-fable-5-1 claude-opus-5 claude-sonnet-5 claude-fable-5 claude-opus-4-8 claude-opus-4-7 claude-sonnet-4-6 claude-opus-4-6 claude-opus-4-5-20251101 claude-haiku-4-5-20251001 claude-sonnet-4-5-20250929]
@@ -586,14 +582,14 @@ Anthropic models: [claude-fable-5-2 claude-haiku-5-5 claude-sonnet-5-5 claude-op
 ✓ Inserted sample product
 
 === Creating Chat Session ===
-✓ Created session: Hvg-_uhV5cHb7pxHDz3IXItK_G2KOk6YqeLsY3y65I0Byk5UPF9tB36GURPGmhz3ORt3-0OKjci-uqZZpYRCbw
+✓ Created session: TIXapvGLx5Xbd04CnEZQEPFp5KVqZh3uLE2NZF-sxSUoOZRR5qKuywzKG9hOjctKgh0bnmlExpPAvQrFy4IzDw
 
 === Sending Messages ===
 ✓ Message 1 sent
-  Response: The available product is **ekoDB**, described as a high-performance database product, priced at **$99**.
+  Response: The available product is **ekoDB**, priced at **$99**. It’s described as a high-performance database product.
 
 ✓ Message 2 sent
-  Response: The listed price is **99**; no currency is specified.
+  Response: ekoDB is priced at **99**. The currency isn’t specified in the product information.
 
 === Retrieving Session Messages ===
 ✓ Retrieved 4 messages
@@ -602,20 +598,20 @@ Anthropic models: [claude-fable-5-2 claude-haiku-5-5 claude-sonnet-5-5 claude-op
 ✓ Session updated
 
 === Branching Session ===
-✓ Created branch: UIQuQw8TCjZxisJHXK4UHlWJOr3tOhw9LGI9HT_PVH807ueL_mLSXWHaEMqPcBYUDVluL5xiJOwaMdSOlRUSug
-  Parent: Hvg-_uhV5cHb7pxHDz3IXItK_G2KOk6YqeLsY3y65I0Byk5UPF9tB36GURPGmhz3ORt3-0OKjci-uqZZpYRCbw
+✓ Created branch: aRIcMqFO9Ia3M3f-fXG1cIVvLd9MnFGTmttYgdWDJGaxqyhpICxEkSRxLuVIYl4FhdQUnTIJKihTL3s_WYHePA
+  Parent: TIXapvGLx5Xbd04CnEZQEPFp5KVqZh3uLE2NZF-sxSUoOZRR5qKuywzKG9hOjctKgh0bnmlExpPAvQrFy4IzDw
 
 === Listing Sessions ===
 ✓ Found 2 sessions
-  Session 1: UIQuQw8TCjZxisJHXK4UHlWJOr3tOhw9LGI9HT_PVH807ueL_mLSXWHaEMqPcBYUDVluL5xiJOwaMdSOlRUSug (Untitled)
-  Session 2: Hvg-_uhV5cHb7pxHDz3IXItK_G2KOk6YqeLsY3y65I0Byk5UPF9tB36GURPGmhz3ORt3-0OKjci-uqZZpYRCbw (Untitled)
+  Session 1: aRIcMqFO9Ia3M3f-fXG1cIVvLd9MnFGTmttYgdWDJGaxqyhpICxEkSRxLuVIYl4FhdQUnTIJKihTL3s_WYHePA (Untitled)
+  Session 2: TIXapvGLx5Xbd04CnEZQEPFp5KVqZh3uLE2NZF-sxSUoOZRR5qKuywzKG9hOjctKgh0bnmlExpPAvQrFy4IzDw (Untitled)
 
 === Getting Session Details ===
 ✓ Session details retrieved
   Messages: 4
 
 === Deleting Branch Session ===
-✓ Deleted branch session: UIQuQw8TCjZxisJHXK4UHlWJOr3tOhw9LGI9HT_PVH807ueL_mLSXWHaEMqPcBYUDVluL5xiJOwaMdSOlRUSug
+✓ Deleted branch session: aRIcMqFO9Ia3M3f-fXG1cIVvLd9MnFGTmttYgdWDJGaxqyhpICxEkSRxLuVIYl4FhdQUnTIJKihTL3s_WYHePA
 
 === Cleanup ===
 ✓ Deleted session
@@ -625,11 +621,11 @@ Anthropic models: [claude-fable-5-2 claude-haiku-5-5 claude-sonnet-5-5 claude-op
 ✓ Client created
 
 === Create Collection (via insert) ===
-Collection created with first record: WpxYpzC1mjmBUEoiwEAo954hAl2JsOg5yTMI2GJN_yzCjCLdNoQUx6HG2D7dlyIpBHZWNFeXxf0i8wllQ_44vg
+Collection created with first record: xL2_wUPMG6cLudLqVXaLZJnTz8r3NOCE8qFcpJALBy4YrXLJBec05SAgHwwrybhonZwtGbTgUOqEEn_cd8NtYA
 
 === List Collections ===
 Total collections: 13
-Sample collections: [schedules__ek0_testing functions__ek0_testing agent_function_versions__ek0_testing chat_agent_configs__ek0_testing client_collection_management_go]
+Sample collections: [chat_turns__ek0_testing chat_tasks__ek0_testing schedules__ek0_testing chat_agent_configs__ek0_testing client_collection_management_go]
 
 === Count Documents ===
 Document count: 1
@@ -678,14 +674,14 @@ Invoke them like:
 === ekoDB Convenience Methods Example ===
 
 === Native Map Creation ===
-✓ Created record with native map: map[id:G-BFatcNdozrLA2kKRceP2E3p6G_oWZH73fBeDs4uGoWBBz6wXZsci1IiEXMZaffCjw9YHneFGMUfArTspTzzQ]
+✓ Created record with native map: map[id:vYhPwCvliLgsVDkqBacNzSEppVVuPT8cJDVLQi-u0LlxeKC1oL2H2GKvY1XEGRzrJmmbS_FW_likcInFZbM3fA]
 
 === Upsert Operation ===
-✓ First upsert (update): map[active:map[type:Boolean value:true] age:map[type:Integer value:29] email:map[type:String value:alice.j@newdomain.com] id:G-BFatcNdozrLA2kKRceP2E3p6G_oWZH73fBeDs4uGoWBBz6wXZsci1IiEXMZaffCjw9YHneFGMUfArTspTzzQ name:map[type:String value:Alice Johnson]]
-✓ Second upsert (insert): map[id:new-user-1795925503670291000]
+✓ First upsert (update): map[active:map[type:Boolean value:true] age:map[type:Integer value:29] email:map[type:String value:alice.j@newdomain.com] id:vYhPwCvliLgsVDkqBacNzSEppVVuPT8cJDVLQi-u0LlxeKC1oL2H2GKvY1XEGRzrJmmbS_FW_likcInFZbM3fA name:map[type:String value:Alice Johnson]]
+✓ Second upsert (insert): map[id:new-user-1795969197312436000]
 
 === Find One Operation ===
-✓ Found user by email: map[active:map[type:Boolean value:true] age:map[type:Integer value:29] email:map[type:String value:alice.j@newdomain.com] id:G-BFatcNdozrLA2kKRceP2E3p6G_oWZH73fBeDs4uGoWBBz6wXZsci1IiEXMZaffCjw9YHneFGMUfArTspTzzQ name:map[type:String value:Alice Johnson]]
+✓ Found user by email: map[active:map[type:Boolean value:true] age:map[type:Integer value:29] email:map[type:String value:alice.j@newdomain.com] id:vYhPwCvliLgsVDkqBacNzSEppVVuPT8cJDVLQi-u0LlxeKC1oL2H2GKvY1XEGRzrJmmbS_FW_likcInFZbM3fA name:map[type:String value:Alice Johnson]]
 ✓ User not found (as expected)
 
 === Exists Check ===
@@ -743,10 +739,10 @@ Cleanup done.
 ✓ Client created
 
 === Insert Document with TTL (1 hour) ===
-✓ Inserted document: rNA27dczjw2VpwauWuZTOTe-JOk4Ep_pYBTbSVU9mea3DPYwJ7AcffuBk8WpxO31m4_yca_u_UaJz-_TpIb_2Q
+✓ Inserted document: tm_gLOXKOBxmJr-AbSt8W1gFtFv71K1XSHEGxCypVrCkEt1Lh_EHq7DDb15h9Pl0Am_2UHKW_UrUdMDXtwfNPA
 
 === Insert Document with TTL (5 minutes) ===
-✓ Inserted document: -wkdqdekVXNpIaWikqhHaEzJMqefDxyk-1N5zhVSGpAWrDmKTQWgrBSNy3LaCKEUARen4UasaY8EvJh5BJLWyw
+✓ Inserted document: HskWqXcGipssBR9LXm_tQSsYKu4pavClij4BTGK1TMELFdo-tNBcyPVSocTqPAATqKF2ACrv9ZXpAAWdseoIPA
 
 === Query Documents ===
 ✓ Found 2 documents with TTL
@@ -769,7 +765,7 @@ Setting up edge cache collection...
 ✓ Cache entry created
 
 Creating edge cache lookup script...
-✓ Edge cache script created: 4K5FNNnBMctTPOnksXddWUhCU5-vk3Nb9WFEyToZeAfIpp9HdKpmM0mSqs76vrkLpX-IRZabgBWtNsf9jz1AZQ
+✓ Edge cache script created: 7jeDio_NMkUc_phJAMB2nU-RMDL7ea1896P-sKBbJ626lfy1g_7C9mKgV6V4HCPGknJoHAgSXkXDgDfHtkM6Mw
 
 Call 1: Cache lookup
 Response time: 0ms
@@ -820,7 +816,7 @@ Using KV cache + CallFunction for fast cache-aside pattern...
 ✅ Saved SWR function using composition: swr_user
 
 First call (cache miss - will fetch from API):
-   ⏱️  Duration: 57.913333ms
+   ⏱️  Duration: 64.462167ms
    📊 Records: 1
    📦 Data: {
         "value": {
@@ -833,7 +829,7 @@ First call (cache miss - will fetch from API):
           ...
 
 Second call (cache hit - from cache):
-   ⏱️  Duration: 556.875µs
+   ⏱️  Duration: 489.833µs
    📊 Records: 1
    📦 Data: {
         "value": {
@@ -896,16 +892,16 @@ client_function_contract: ok
 
 ✅ Chat script saved
 🤖 AI Response:
-   Vector databases are designed to store and search **embeddings**—numeric representations of text, images, audio, and other data. Their main benefits include:
+   Vector databases store and search high-dimensional embeddings, which represent the meaning or features of data. Their main benefits are:
 
-- **Semantic search:** Find items by meaning or similarity, not just exact keywords.
-- **Fast similarity matching at scale:** Specialized indexes make nearest-neighbor searches practical across large collections.
-- **Support for unstructured data:** Useful for documents, images, audio, and other content that’s hard to query with traditional database fields.
+- **Semantic search:** Find items by meaning, even when they don’t share the same keywords.
+- **Fast similarity matching:** Retrieve the nearest vectors efficiently across large collections.
+- **Better AI applications:** Provide relevant context for retrieval-augmented generation (RAG), recommendations, and image or audio search.
+- **Flexible data types:** Search embeddings of text, images, audio, and other content—sometimes together.
 - **Metadata filtering:** Combine similarity search with filters such as date, category, or access permissions.
-- **AI application support:** They’re commonly used for retrieval-augmented generation (RAG), recommendations, and personalization.
-- **Flexible updates:** Many systems support adding or updating embeddings as data changes.
+- **Scalability:** Specialized indexing and storage help support large embedding collections.
 
-They complement rather than replace traditional databases: relational databases are generally better for structured records, transactions, and exact queries.
+They complement traditional databases rather than replacing them: relational databases are generally better for exact lookups, transactions, and structured queries.
 ⏱️  Execution time: 0ms
 
 📝 Example 2: Generate Embeddings
@@ -931,7 +927,7 @@ They complement rather than replace traditional databases: relational databases 
 
 📝 Example 1: FindAll + Group (Simple Aggregation)
 
-✅ Function saved: xFumF7I9h7j_s0E_-NjRxoq_aT43ZxaaEQ8Jy5beS7k5WpC9PZFWThcqtEf-wvXEk3nubpahwvh4Fmsn2yqMSg
+✅ Function saved: Ildk-5bO5FbVcjPaHI4FiCyJYlPaf0iCrWMShM_RitUzKlIThDrCjpAntCRptI6Hj9QxHHpVMT9QAyrm6gJE7w
 📊 Found 2 category stats
 
 📝 Example 2: Simple Product Listing
@@ -974,8 +970,8 @@ They complement rather than replace traditional databases: relational databases 
 
 ✅ Function saved
 📊 User counts by status:
-   map[count:map[type:Integer value:3] status:map[type:String value:inactive]]
    map[count:map[type:Integer value:7] status:map[type:String value:active]]
+   map[count:map[type:Integer value:3] status:map[type:String value:inactive]]
 ⏱️  Execution time: 0ms
 
 ✅ All CRUD script examples finished!
@@ -991,12 +987,12 @@ They complement rather than replace traditional databases: relational databases 
 
 📝 Example 1: Inserting Records with Wrapped Types
 
-✅ Inserted order: qbH0oHHABReinbmfo1oCFcLeu49BdkzIl1eD7n5mPBI4dIS-TmvNo3CEs8pFDNo218CpED1B6x_t3zgxNaeypw
+✅ Inserted order: focYY_ErcCVwbGLzGI42EIUVYiw02MtXeq3oEMm0gTdihEagr5vJrQp98qnteZB9ZeckRz0Oe6yD4v87lHHqSA
 ✅ Inserted 2 products with wrapped types
 
 📝 Example 2: function with Wrapped Type Parameters
 
-✅ Function saved: OK5aykbYiUwwFTjLqc_YL2fp6JGrUcldXadOEvKxoiv_XLYwIEaIEDEvh8sxkol_9zBdZPD0V0jzwpIrRe36aQ
+✅ Function saved: JtEZVReJo_zK88QxAFbyCkyl6hdN9_mqWos4Hgdfs2Uddw7QfGdrxcVgLF-8QyE9B8MRGI0HYBkcnSlHhu5lBg
 📊 Created order via script
 ⏱️  Execution time: 0ms
 
@@ -1009,13 +1005,13 @@ They complement rather than replace traditional databases: relational databases 
 🗑️  Deleted session
 📝 Example 4: KV Operations in Functions
 
-✅ Function saved: dq8uOk78FeAy5Go9AK_Es3irurfrhbmMf1J-uGv42td1PLpERy78Qgcz95yRrraqLxxrMX5wNuZ9jgdXwRNKpA
+✅ Function saved: IFwsQiE2M_O3_i-_QigPD72qdickFRqUBij87veBd8mEKjOaE_tje2tb3TVMXQ6LMxXmeBw3su3h7vGKacub2w
 📊 Cached and retrieved product data
 ⏱️  Execution time: 0ms
 
 📝 Example 5: Combined Wrapped Types + KV Function
 
-✅ Function saved: ggeD9JtQZgbpF84wiLSrJLK6VTeRiLaqOu9XNYDpY_4Lp5IDq03kRcLnIV9m9Uzdq2QriOs_XxmujPORmikd1w
+✅ Function saved: Ai0aO3-RZhb3q7vcxDokI6-m6-xaraXRwIa66jVjaTqQ9-loIkncoEuFy7s_RyQlTgDEMN5T5MHSHLsaqlqTTQ
 📊 Processed order with caching
 ⏱️  Stages executed: 3
 ⏱️  Execution time: 0ms
@@ -1040,10 +1036,10 @@ They complement rather than replace traditional databases: relational databases 
 ✅ Function saved
 📊 Found 5 documents
    1. map[type:String value:Getting Started with ekoDB] (map[type:String value:Database])
-   2. map[type:String value:Database Design Principles] (map[type:String value:Database])
-   3. map[type:String value:Natural Language Processing] (map[type:String value:AI])
-   4. map[type:String value:Introduction to Machine Learning] (map[type:String value:AI])
-   5. map[type:String value:Vector Databases Explained] (map[type:String value:Database])
+   2. map[type:String value:Introduction to Machine Learning] (map[type:String value:AI])
+   3. map[type:String value:Database Design Principles] (map[type:String value:Database])
+   4. map[type:String value:Vector Databases Explained] (map[type:String value:Database])
+   5. map[type:String value:Natural Language Processing] (map[type:String value:AI])
 ⏱️  Execution time: 0ms
 
 📝 Example 2: Count Documents by Category
@@ -1070,7 +1066,7 @@ They complement rather than replace traditional databases: relational databases 
 
 📝 Example 1: Simple Query Function
 
-✅ Function saved: MTe44qXbGc6fTPF-G2rP-mZ4JD9IHAHUYFuX8xityfAcCPD_TeSDwo9vVlKFWN2qRbXJlvIQaIaIXDzRPqvD2A
+✅ Function saved: 3HDArrK4xrYkHCeJvmbb2VDRNacseWi43xFhf763VRbG5LbMRZ1WbtdQrrAt015Ap5ANUFCkolvrRmQ8O8ZbTg
 📊 Found 5 records
 ⏱️  Execution time: 0ms
 
@@ -1084,8 +1080,8 @@ They complement rather than replace traditional databases: relational databases 
 
 ✅ Function saved
 📊 Statistics: 2 groups
-   map[avg_score:map[type:Float value:50] count:map[type:Integer value:5] status:map[type:String value:inactive]]
    map[avg_score:map[type:Float value:60] count:map[type:Integer value:5] status:map[type:String value:active]]
+   map[avg_score:map[type:Float value:50] count:map[type:Integer value:5] status:map[type:String value:inactive]]
 ⏱️  Execution time: 0ms
 
 📝 Example 4: Function Management
@@ -1124,10 +1120,10 @@ They complement rather than replace traditional databases: relational databases 
 === ekoDB Goal Template CRUD Example (Go) ===
 
 --- Creating goal template ---
-Created template: Data Migration (id: e8QLavwep9EjZFRBZADP-lHG_zHWb8fFOsNQhpbwfyldUomhVMvH3mYLRwnK4Cq4jF4S06z9ETWDSzTDfggHtg)
+Created template: Data Migration (id: ilPE1pSA36atgxo7ksFu2SBV9LyOoD_7V1hbKKeWwLghZvRzW6GuGzu5h-WWySgh5sxGFtZ2RHX1Jp22HOxN0g)
 
 --- Listing templates ---
-Templates: map[count:1 items:[map[description:map[type:String value:Template for migrating data between schemas] id:e8QLavwep9EjZFRBZADP-lHG_zHWb8fFOsNQhpbwfyldUomhVMvH3mYLRwnK4Cq4jF4S06z9ETWDSzTDfggHtg owner:map[type:Object value:map[key_id:3a0cdba0da7c060610042783cc758f1f key_label:default_admin]] steps:map[type:Array value:[map[description:Analyze source schema] map[description:Create target schema] map[description:Migrate records] map[description:Validate results]]] title:map[type:String value:Data Migration]]] total:1]
+Templates: map[count:1 items:[map[description:map[type:String value:Template for migrating data between schemas] id:ilPE1pSA36atgxo7ksFu2SBV9LyOoD_7V1hbKKeWwLghZvRzW6GuGzu5h-WWySgh5sxGFtZ2RHX1Jp22HOxN0g owner:map[type:Object value:map[key_id:3a0cdba0da7c060610042783cc758f1f key_label:default_admin]] steps:map[type:Array value:[map[description:Analyze source schema] map[description:Create target schema] map[description:Migrate records] map[description:Validate results]]] title:map[type:String value:Data Migration]]] total:1]
 
 --- Getting template ---
 Fetched: Data Migration
@@ -1142,10 +1138,10 @@ Template deleted successfully
 === ekoDB Goals, Tasks & Agents Integration Example (Go) ===
 
 --- Creating goal ---
-Created goal: Deploy v2.0 (id: 2hE3pL_FZfCKJKlY-QAwhcM7ge__SFomSrDAcglFkaOG3fSuz8RvlOYrPJajgRS6D-hBZBRc_K_b90TXSoDByg)
+Created goal: Deploy v2.0 (id: 9nFT7pU0nORfKNojN6QoR_e8U15GQHfHDUQU00cDlForW7qDMpv7pgwps3lzBP-o3S5b0NRIBrfhwHHfaDMcsQ)
 
 --- Listing goals ---
-Goals response: map[count:1 goals:[map[created_at:map[type:DateTime value:2026-11-29T04:11:56.246947+00:00] description:map[type:String value:Ship the v2.0 release to production] id:2hE3pL_FZfCKJKlY-QAwhcM7ge__SFomSrDAcglFkaOG3fSuz8RvlOYrPJajgRS6D-hBZBRc_K_b90TXSoDByg owner:map[type:Object value:map[key_id:3a0cdba0da7c060610042783cc758f1f key_label:default_admin]] status:map[type:String value:pending] steps:map[type:String value:[{"description":"Run integration tests"},{"description":"Build release artifacts"},{"description":"Deploy to staging"}]] title:map[type:String value:Deploy v2.0] updated_at:map[type:DateTime value:2026-11-29T04:11:56.246947+00:00]]] total:1]
+Goals response: map[count:1 goals:[map[created_at:map[type:DateTime value:2026-11-29T16:20:07.920188+00:00] description:map[type:String value:Ship the v2.0 release to production] id:9nFT7pU0nORfKNojN6QoR_e8U15GQHfHDUQU00cDlForW7qDMpv7pgwps3lzBP-o3S5b0NRIBrfhwHHfaDMcsQ owner:map[type:Object value:map[key_id:3a0cdba0da7c060610042783cc758f1f key_label:default_admin]] status:map[type:String value:pending] steps:map[type:String value:[{"description":"Run integration tests"},{"description":"Build release artifacts"},{"description":"Deploy to staging"}]] title:map[type:String value:Deploy v2.0] updated_at:map[type:DateTime value:2026-11-29T16:20:07.920188+00:00]]] total:1]
 
 --- Getting goal ---
 Fetched goal: Deploy v2.0
@@ -1154,7 +1150,7 @@ Fetched goal: Deploy v2.0
 Updated description: Ship the v2.0 release to production (with hotfix)
 
 --- Searching goals ---
-Search result: map[count:1 items:[map[_score:12.870000000000001 created_at:map[type:DateTime value:2026-11-29T04:11:56.246947+00:00] description:map[type:String value:Ship the v2.0 release to production (with hotfix)] id:2hE3pL_FZfCKJKlY-QAwhcM7ge__SFomSrDAcglFkaOG3fSuz8RvlOYrPJajgRS6D-hBZBRc_K_b90TXSoDByg owner:map[type:Object value:map[key_id:3a0cdba0da7c060610042783cc758f1f key_label:default_admin]] status:map[type:String value:pending] steps:map[type:String value:[{"description":"Run integration tests"},{"description":"Build release artifacts"},{"description":"Deploy to staging"}]] title:map[type:String value:Deploy v2.0] updated_at:map[type:DateTime value:2026-11-29T04:11:56.251571+00:00]]]]
+Search result: map[count:1 items:[map[_score:12.870000000000001 created_at:map[type:DateTime value:2026-11-29T16:20:07.920188+00:00] description:map[type:String value:Ship the v2.0 release to production (with hotfix)] id:9nFT7pU0nORfKNojN6QoR_e8U15GQHfHDUQU00cDlForW7qDMpv7pgwps3lzBP-o3S5b0NRIBrfhwHHfaDMcsQ owner:map[type:Object value:map[key_id:3a0cdba0da7c060610042783cc758f1f key_label:default_admin]] status:map[type:String value:pending] steps:map[type:String value:[{"description":"Run integration tests"},{"description":"Build release artifacts"},{"description":"Deploy to staging"}]] title:map[type:String value:Deploy v2.0] updated_at:map[type:DateTime value:2026-11-29T16:20:07.925375+00:00]]]]
 
 --- Goal step lifecycle ---
 Step 0 started
@@ -1170,10 +1166,10 @@ Goal status after approve: in_progress
 Goal status after reject: failed
 
 --- Creating task ---
-Created task: Run benchmarks (id: SaHwbhSzce8eKIfFdt1wM7aqv7gdyWjypRGpyco_cBgVLXKXzEGSBur1LHPnptnVoLlxpzoBBwtcZY0W5YG7UQ)
+Created task: Run benchmarks (id: pBh2PvmlI7X4WeheDw5fw9QDV82PtJDGz_LomdpzLKK0LnMD5oLGXvuSu5CkmDRcUCg2D_Lx53Gm3q3jrNI52Q)
 
 --- Listing tasks ---
-Tasks: map[count:1 items:[map[description:map[type:String value:Execute YCSB benchmarks against staging] due_at:map[type:String value:2026-11-29T23:11:56-05:00] id:SaHwbhSzce8eKIfFdt1wM7aqv7gdyWjypRGpyco_cBgVLXKXzEGSBur1LHPnptnVoLlxpzoBBwtcZY0W5YG7UQ name:map[type:String value:Run benchmarks] owner:map[type:Object value:map[key_id:3a0cdba0da7c060610042783cc758f1f key_label:default_admin]]]] total:1]
+Tasks: map[count:1 items:[map[description:map[type:String value:Execute YCSB benchmarks against staging] due_at:map[type:String value:2026-11-30T11:20:07-05:00] id:pBh2PvmlI7X4WeheDw5fw9QDV82PtJDGz_LomdpzLKK0LnMD5oLGXvuSu5CkmDRcUCg2D_Lx53Gm3q3jrNI52Q name:map[type:String value:Run benchmarks] owner:map[type:Object value:map[key_id:3a0cdba0da7c060610042783cc758f1f key_label:default_admin]]]] total:1]
 
 --- Getting task ---
 Fetched task: Run benchmarks
@@ -1194,10 +1190,10 @@ Due tasks: map[count:0 items:[]]
 Tasks deleted
 
 --- Creating agent ---
-Created agent: benchmark-runner (id: VHRR-M0Dsb5dCe3deA5_Yr5-rtcKa7hfTJwHuPzs_p1iFjueiqgv2ZuvGFbakHiCCz0xCUYgCwQ3ATSZtCk5xA)
+Created agent: benchmark-runner (id: mA4QR_aYHVPBrKuQb1TF1BhoRX5u2KI7XSpX1KNSN8ZheCi3J-H3zfMLRciBEc510pF0fcc2PobvCIzBUPFnJA)
 
 --- Listing agents ---
-Agents: map[count:1 items:[map[deployment_id:map[type:String value:deploy_prod_1] description:map[type:String value:Runs periodic benchmarks] id:VHRR-M0Dsb5dCe3deA5_Yr5-rtcKa7hfTJwHuPzs_p1iFjueiqgv2ZuvGFbakHiCCz0xCUYgCwQ3ATSZtCk5xA llm_model:map[type:String value:gpt-6-luna] name:map[type:String value:benchmark-runner] owner:map[type:Object value:map[key_id:3a0cdba0da7c060610042783cc758f1f key_label:default_admin]] run_policy:map[type:String value:{"trigger":{"allow_write_operations":false,"write_tools":[]},"eval":{"allow_write_operations":false,"write_tools":[]},"customer":{"allow_write_operations":false,"write_tools":[]}}]]] total:1]
+Agents: map[count:1 items:[map[deployment_id:map[type:String value:deploy_prod_1] description:map[type:String value:Runs periodic benchmarks] id:mA4QR_aYHVPBrKuQb1TF1BhoRX5u2KI7XSpX1KNSN8ZheCi3J-H3zfMLRciBEc510pF0fcc2PobvCIzBUPFnJA llm_model:map[type:String value:gpt-6-luna] name:map[type:String value:benchmark-runner] owner:map[type:Object value:map[key_id:3a0cdba0da7c060610042783cc758f1f key_label:default_admin]] run_policy:map[type:String value:{"trigger":{"allow_write_operations":false,"write_tools":[]},"eval":{"allow_write_operations":false,"write_tools":[]},"customer":{"allow_write_operations":false,"write_tools":[]}}]]] total:1]
 
 --- Getting agent by ID ---
 Fetched agent: benchmark-runner
@@ -1225,8 +1221,8 @@ Setting up sample data...
 
 1. Single collection join (users with departments):
 Found 2 users with department data
-  - Alice Johnson: Engineering
   - Bob Smith: Sales
+  - Alice Johnson: Engineering
 
 2. Join with filtering:
 Found 1 users in Engineering
@@ -1234,8 +1230,8 @@ Found 1 users in Engineering
 
 3. Join with user profiles:
 Found 2 users with profile data
-  - Alice Johnson: Senior Software Engineer
   - Bob Smith: Sales Manager
+  - Alice Johnson: Senior Software Engineer
 
 4. Join orders with user data:
 Found 2 completed orders
@@ -1266,8 +1262,8 @@ Call them like:
 === ekoDB KV Links Integration Example (Go) ===
 
 --- Inserting documents ---
-Inserted doc1: PeV_ng1urxSbHMkseja75wqKcB_5-n9lK_-QkbjiZvmCSpHV-Js1LLCzvDGvieFxt_EiWymroEvvYe1khoibWA
-Inserted doc2: zXzBDxfvlDzVwzu6lds_L104xh9egBqbtJ_WHmnbcskJ5l6w3fhPn0EHvja_rycJ-ldMHBQDOj1E643ZqW-Q0g
+Inserted doc1: Cvje2V9oX0TwRQ8w8bAvQBa2xGmC_0xdzndCfoZ2xrJvK1PS3qpArO6FJz6Pk1zqwdkArJ20hDo6ncO6_ipXvw
+Inserted doc2: h2gzSCODtqCOCZpEBO8DmEtzcxEPr8Fp4pLr81HO6zAHfBspqAut5GHl1KVCI7DrgPFXG2uFTcCkf6DB9tgJFA
 
 --- Setting KV entry ---
 KV entry set: team:engineering:go
@@ -1277,13 +1273,13 @@ Linked doc1: map[]
 Linked doc2: map[]
 
 --- Getting links ---
-Links for team:engineering:go: [map[collection:kv_links_example_go created_at:2026-11-29T04:11:57.923346Z document_id:PeV_ng1urxSbHMkseja75wqKcB_5-n9lK_-QkbjiZvmCSpHV-Js1LLCzvDGvieFxt_EiWymroEvvYe1khoibWA field_path:<nil> last_accessed:2026-11-29T04:11:57.923797Z metadata:map[]] map[collection:kv_links_example_go created_at:2026-11-29T04:11:57.923581Z document_id:zXzBDxfvlDzVwzu6lds_L104xh9egBqbtJ_WHmnbcskJ5l6w3fhPn0EHvja_rycJ-ldMHBQDOj1E643ZqW-Q0g field_path:<nil> last_accessed:2026-11-29T04:11:57.923797Z metadata:map[]]]
+Links for team:engineering:go: [map[collection:kv_links_example_go created_at:2026-11-29T16:20:09.424948Z document_id:h2gzSCODtqCOCZpEBO8DmEtzcxEPr8Fp4pLr81HO6zAHfBspqAut5GHl1KVCI7DrgPFXG2uFTcCkf6DB9tgJFA field_path:<nil> last_accessed:2026-11-29T16:20:09.425145Z metadata:map[]] map[collection:kv_links_example_go created_at:2026-11-29T16:20:09.424659Z document_id:Cvje2V9oX0TwRQ8w8bAvQBa2xGmC_0xdzndCfoZ2xrJvK1PS3qpArO6FJz6Pk1zqwdkArJ20hDo6ncO6_ipXvw field_path:<nil> last_accessed:2026-11-29T16:20:09.425145Z metadata:map[]]]
 
 --- Unlinking doc2 ---
 Unlink result: map[]
 
 --- Verifying links after unlink ---
-Links after unlink: [map[collection:kv_links_example_go created_at:2026-11-29T04:11:57.923346Z document_id:PeV_ng1urxSbHMkseja75wqKcB_5-n9lK_-QkbjiZvmCSpHV-Js1LLCzvDGvieFxt_EiWymroEvvYe1khoibWA field_path:<nil> last_accessed:2026-11-29T04:11:57.924123Z metadata:map[]]]
+Links after unlink: [map[collection:kv_links_example_go created_at:2026-11-29T16:20:09.424659Z document_id:Cvje2V9oX0TwRQ8w8bAvQBa2xGmC_0xdzndCfoZ2xrJvK1PS3qpArO6FJz6Pk1zqwdkArJ20hDo6ncO6_ipXvw field_path:<nil> last_accessed:2026-11-29T16:20:09.425522Z metadata:map[]]]
 
 --- Cleanup ---
 Cleaned up all resources
@@ -1413,7 +1409,7 @@ Found 2 users (bypassed cache)
 === ekoDB Raw Completion Stream (SSE) Example ===
 
 --- Basic SSE Raw Completion ---
-Response: It depends on the context: **red, yellow, and blue** are the traditional art primaries; **red, green, and blue** are primaries of light.
+Response: It depends on the context: **red, yellow, and blue** are the traditional primary colors for paint; **red, green, and blue** are the primary colors of light.
 
 --- Structured Output via SSE ---
 JSON response: [
@@ -1429,10 +1425,10 @@ Blocking response: Hello!
 === ekoDB Schedules Integration Example (Go) ===
 
 --- Creating schedule ---
-Created schedule: nightly-backup (id: 98d48312-a934-49d4-aae4-50fe634d4e54)
+Created schedule: nightly-backup (id: cd14e4b2-8811-4c98-b5e7-5d048c449ee8)
 
 --- Listing schedules ---
-Schedules: map[count:1 schedules:[map[created_at:2026-11-29T04:12:04.263867Z created_by:map[key_id:3a0cdba0da7c060610042783cc758f1f key_label:default_admin] cron_expression:0 0 0 * * * description:Runs a database backup every night at midnight enabled:true function_label:schedule_noop_go_35120 id:98d48312-a934-49d4-aae4-50fe634d4e54 last_execution:<nil> name:nightly-backup next_execution:2026-11-30T00:00:00Z parameters:map[] stats:map[avg_execution_time_ms:0 failed_executions:0 last_error:<nil> successful_executions:0 total_executions:0] timezone:UTC updated_at:2026-11-29T04:12:04.263867Z]]]
+Schedules: map[count:1 schedules:[map[created_at:2026-11-29T16:20:14.879994Z created_by:map[key_id:3a0cdba0da7c060610042783cc758f1f key_label:default_admin] cron_expression:0 0 0 * * * description:Runs a database backup every night at midnight enabled:true function_label:schedule_noop_go_47052 id:cd14e4b2-8811-4c98-b5e7-5d048c449ee8 last_execution:<nil> name:nightly-backup next_execution:2026-11-30T00:00:00Z parameters:map[] stats:map[avg_execution_time_ms:0 failed_executions:0 last_error:<nil> successful_executions:0 total_executions:0] timezone:UTC updated_at:2026-11-29T16:20:14.879994Z]]]
 
 --- Schedule stats ---
 Active schedules: 0
@@ -1444,7 +1440,7 @@ Fetched schedule: nightly-backup (cron: 0 0 0 * * *)
 Updated cron: 0 0 2 * * *
 
 --- Triggering schedule ---
-Trigger response: map[schedule_id:98d48312-a934-49d4-aae4-50fe634d4e54 status:triggered]
+Trigger response: map[schedule_id:cd14e4b2-8811-4c98-b5e7-5d048c449ee8 status:triggered]
 
 --- Pausing schedule ---
 Schedule enabled: false
@@ -1518,15 +1514,15 @@ Found 1 results (matches: work, working, worked)
 
 6. Vector search (semantic search):
 Found 3 semantically similar documents
-  1. Score: 0.753
-  2. Score: 0.751
-  3. Score: 0.740
+  1. Score: 0.757
+  2. Score: 0.753
+  3. Score: 0.721
 
 7. Hybrid search (text + vector):
 Found 3 results using hybrid search (text + vector)
-  1. Score: 1.500
-  2. Score: 0.901
-  3. Score: 0.296
+  1. Score: 1.501
+  2. Score: 0.903
+  3. Score: 0.288
 
 8. Case-sensitive search:
 Found 1 results (case-sensitive)
@@ -1547,10 +1543,10 @@ Query search execution path: index
 ✓ Client created (token exchange happens automatically)
 
 === Insert Document ===
-Inserted: map[id:N7r5Q2JIqWgm2_7oaWcRrR1WLAsku80BuKqJXBewsMF1mkb8V0pIC-hcllOdgJ3PKgc8FccLxQs0Z7kNt7y2tw]
+Inserted: map[id:ISUGKvQjHntH-ATo6PvnumCRcP6vQH4y0EyFNwXPWpce9cE8zsVQmxBSc2_bMLDUmOWfYP6dgQEx426f0qvIWg]
 
 === Find by ID ===
-Found: map[active:map[type:Boolean value:true] categories:map[type:Array value:[electronics computers]] created_at:map[type:String value:2026-11-28T23:12:06-05:00] data:map[type:String value:aGVsbG8gd29ybGQ=] embedding:map[type:Array value:[0.1 0.2 0.3 0.4 0.5]] id:N7r5Q2JIqWgm2_7oaWcRrR1WLAsku80BuKqJXBewsMF1mkb8V0pIC-hcllOdgJ3PKgc8FccLxQs0Z7kNt7y2tw metadata:map[type:Object value:map[key:value nested:map[deep:true]]] name:map[type:String value:Test Record] price:map[type:Float value:99.99] tags:map[type:Array value:[tag1 tag2 tag3]] user_id:map[type:String value:550e8400-e29b-41d4-a716-446655440000] value:map[type:Integer value:42]]
+Found: map[active:map[type:Boolean value:true] categories:map[type:Array value:[electronics computers]] created_at:map[type:String value:2026-11-29T11:20:16-05:00] data:map[type:String value:aGVsbG8gd29ybGQ=] embedding:map[type:Array value:[0.1 0.2 0.3 0.4 0.5]] id:ISUGKvQjHntH-ATo6PvnumCRcP6vQH4y0EyFNwXPWpce9cE8zsVQmxBSc2_bMLDUmOWfYP6dgQEx426f0qvIWg metadata:map[type:Object value:map[key:value nested:map[deep:true]]] name:map[type:String value:Test Record] price:map[type:Float value:99.99] tags:map[type:Array value:[tag1 tag2 tag3]] user_id:map[type:String value:550e8400-e29b-41d4-a716-446655440000] value:map[type:Integer value:42]]
 
 === Extract Field Values (All Types) ===
 Extracted values:
@@ -1558,20 +1554,20 @@ Extracted values:
   value (Integer): 42
   active (Boolean): true
   price (Decimal): 99.990000
-  created_at (DateTime): 2026-11-28 23:12:06 -0500 EST
+  created_at (DateTime): 2026-11-29 11:20:16 -0500 EST
   user_id (UUID): 550e8400-e29b-41d4-a716-446655440000
   tags (Array): [tag1 tag2 tag3]
   metadata (Object): map[key:value nested:map[deep:true]]
   embedding (Vector): [0.1 0.2 0.3 0.4 0.5]
   categories (Set): [electronics computers]
   data (Bytes): 11 bytes
-Plain record: map[active:true categories:[electronics computers] created_at:2026-11-28T23:12:06-05:00 data:aGVsbG8gd29ybGQ= embedding:[0.1 0.2 0.3 0.4 0.5] id:N7r5Q2JIqWgm2_7oaWcRrR1WLAsku80BuKqJXBewsMF1mkb8V0pIC-hcllOdgJ3PKgc8FccLxQs0Z7kNt7y2tw metadata:map[key:value nested:map[deep:true]] name:Test Record price:99.99 tags:[tag1 tag2 tag3] user_id:550e8400-e29b-41d4-a716-446655440000 value:42]
+Plain record: map[active:true categories:[electronics computers] created_at:2026-11-29T11:20:16-05:00 data:aGVsbG8gd29ybGQ= embedding:[0.1 0.2 0.3 0.4 0.5] id:ISUGKvQjHntH-ATo6PvnumCRcP6vQH4y0EyFNwXPWpce9cE8zsVQmxBSc2_bMLDUmOWfYP6dgQEx426f0qvIWg metadata:map[key:value nested:map[deep:true]] name:Test Record price:99.99 tags:[tag1 tag2 tag3] user_id:550e8400-e29b-41d4-a716-446655440000 value:42]
 
 === Find with Query ===
 Found documents: 1
 
 === Update Document ===
-Updated: map[active:map[type:Boolean value:true] categories:map[type:Array value:[electronics computers]] created_at:map[type:String value:2026-11-28T23:12:06-05:00] data:map[type:String value:aGVsbG8gd29ybGQ=] embedding:map[type:Array value:[0.1 0.2 0.3 0.4 0.5]] id:N7r5Q2JIqWgm2_7oaWcRrR1WLAsku80BuKqJXBewsMF1mkb8V0pIC-hcllOdgJ3PKgc8FccLxQs0Z7kNt7y2tw metadata:map[type:Object value:map[key:value nested:map[deep:true]]] name:map[type:String value:Updated Record] price:map[type:Float value:99.99] tags:map[type:Array value:[tag1 tag2 tag3]] user_id:map[type:String value:550e8400-e29b-41d4-a716-446655440000] value:map[type:Integer value:100]]
+Updated: map[active:map[type:Boolean value:true] categories:map[type:Array value:[electronics computers]] created_at:map[type:String value:2026-11-29T11:20:16-05:00] data:map[type:String value:aGVsbG8gd29ybGQ=] embedding:map[type:Array value:[0.1 0.2 0.3 0.4 0.5]] id:ISUGKvQjHntH-ATo6PvnumCRcP6vQH4y0EyFNwXPWpce9cE8zsVQmxBSc2_bMLDUmOWfYP6dgQEx426f0qvIWg metadata:map[type:Object value:map[key:value nested:map[deep:true]]] name:map[type:String value:Updated Record] price:map[type:Float value:99.99] tags:map[type:Array value:[tag1 tag2 tag3]] user_id:map[type:String value:550e8400-e29b-41d4-a716-446655440000] value:map[type:Integer value:100]]
 
 === Delete Document ===
 Deleted document
@@ -1583,7 +1579,7 @@ Deleted document
 ✓ Client created
 
 === Inserting Test Data ===
-✓ Inserted test record: UGWN3Ac-9_aTZi1ww5zKGZ7rtsNeR1XX0lQYPPkYf8WyFx6dlF2tMqW4rvIxdLLbIhgvPXZSAXPL6PtrAEexRA
+✓ Inserted test record: veX1o0mCQkZBJ8TBJg9SKFljn5BTRtcmgclQGkcuhGkJ8ukqt55K4TimQwpU3V_b4B2d23jS_6eX92cJNzNiVg
 
 === Connecting to WebSocket ===
 ✓ WebSocket connected
@@ -1610,22 +1606,22 @@ Deleted document
 Example 1: Basic Native SWR
 ────────────────────────────────────────────────────────────────────────────────
 Single function replaces KvGet → If → HttpRequest → KvSet pipeline
-✓ Created native SWR script: github_user_native_go (lvvFWbHt9fcWwvw-Ab15gTDQdf0OHUXX5D_hdmgQTWXU_yyFLF8ShKmoXKXjZivaJo3A0q4-79zbBoww2pFF6g)
+✓ Created native SWR script: github_user_native_go (GmgfppyihIf3tl8KfE0Pu_MEnHYP2hF5UkUS8_1qKqVAlu5hSGouEgBYvIfQZpuRpmasMRS_9vBRNwlJzw0jbw)
 
 First call (cache miss - will fetch from GitHub API):
-  Response time: 183ms
+  Response time: 121ms
   Records returned: 1
 
 Second call (cache hit - instant from KV store):
-  Response time: 1ms
-  Speedup: 183.0x faster 🚀
+  Response time: 0ms
+  Speedup: 0.0x faster 🚀
   Records returned: 1
 
 
 Example 2: SWR with Built-in Audit Trail
 ────────────────────────────────────────────────────────────────────────────────
 Optional collection parameter for automatic request logging
-✓ Created SWR script with audit trail: product_swr_audit_go (pzJDu35MhglYrev8f23KyhorH1bTO1dAUDwTpJPYfaGCdEUGjH6MNOWHcQx01ceQ2XwGC9F3N9hBqmkZQiI7qg)
+✓ Created SWR script with audit trail: product_swr_audit_go (QR5R56l3M57GBrrdqXH2PARmtolCD5CT_oqdGmlW9kRbEp5-xXUsoc1OqXrd78sEYyE_jZAzVShZqiKFqCn_CA)
 
 Fetching product (will create audit trail entry):
   ✓ Product fetched and cached
@@ -1636,7 +1632,7 @@ Fetching product (will create audit trail entry):
 Example 3: SWR in Multi-Function Pipeline
 ────────────────────────────────────────────────────────────────────────────────
 Fetch external data → Process → Store in collection
-✓ Created enrichment pipeline: user_enrichment_pipeline_go (XwwuEwtaUk6Vfm4wkweWhbzwcG91iuh0S5JUErLakxWRuazUrkA5aT9xaoEP9Uev_d1g3sEBlWWsz17vvd-sUg)
+✓ Created enrichment pipeline: user_enrichment_pipeline_go (KeDbyoWtCOhhsdB2zcYOqzfXvchijGSIWdULj4O1K98dSbg5Ys4i2G7YdtNckBLDsrkxpPkgz337O9RXrRejiw)
 
 Running pipeline:
   ✓ Data fetched from API (cached 30m)
@@ -1647,7 +1643,7 @@ Running pipeline:
 Example 4: Dynamic TTL Configuration
 ────────────────────────────────────────────────────────────────────────────────
 TTL as parameter - supports duration strings, integers, ISO timestamps
-✓ Created dynamic TTL script: flexible_cache_go (SlzLJOD-oUmzzaHMduPWEqcrOdeXNrwFcSoXjWOCWgJcW_9xYiJWi7G7XJIX-ZbEIphb0fXuFclW84Yx0R2-Xg)
+✓ Created dynamic TTL script: flexible_cache_go (sOpRCfigGQPu1Pi1GTfcTcCy9I1rD9W1v9zFeQ4yvx4oYX0fSg2umEwmwtW4Fv0wzBrrEZFjWuTlN5a93hRdkg)
   ✓ Cached with TTL: 5m (5 minutes)
   ✓ Cached with TTL: 1h (1 hour)
   ✓ Cached with TTL: 30s (30 seconds)
@@ -1673,7 +1669,7 @@ Result:         60% fewer functions, cleaner code, same behavior 🎯
 === ekoDB SWR (Stale-While-Revalidate) Pattern ===
 
 Step 1: Create SWR function that acts as edge cache
-✓ Created SWR script: fetch_api_user_go (MlVvb5Oy4yhoS5X6O24qc1BgM9WOzt3B52Pj2pYh3qN6ckGhpfUS1U5wNIh2R4eEqBWUZm8uHfPzr5Q2euTeLg)
+✓ Created SWR script: fetch_api_user_go (E1CDhNwCAO1ezmFh6TnacIXZ23dpiS69rrVPYBilHKd-mf2zFTyPJxIHFZFhmGln59NJA3BkG1LyCnVZU38OPA)
 
 Step 2: First call - Cache miss, fetches from API
 Result: {
@@ -1681,7 +1677,7 @@ Result: {
     {
       "cached_at": {
         "type": "DateTime",
-        "value": "2026-11-29T04:12:08+00:00"
+        "value": "2026-11-29T16:20:18+00:00"
       },
       "data": {
         "type": "Object",
@@ -1723,7 +1719,7 @@ Result: {
 ✓ Data fetched from external API and cached
 
 Step 3: Second call - Cache hit, instant response from ekoDB
-Response time: 7ms (served from cache)
+Response time: 0ms (served from cache)
 ✓ Lightning fast cache hit
 
 === SWR Pattern Summary ===
@@ -1736,11 +1732,11 @@ Response time: 7ms (served from cache)
 ✓ Client created
 
 === Setup: Creating Test Accounts ===
-Created Alice: $1000 - ID: key9iEgVfqiau1IEWQd69u1dhMUL2-HN-k2RDsC8hEPRfeNl5JpJLqna1Qci03IRTE2FSOEYMNTry5IzK8jHPg
-Created Bob: $500 - ID: ZNjk01fYJ5Emw4wGc46xkel0KpOk599A-xVf187ngHR-6lKohora_jVutHYbpjw_fe3l2Vsbcyh5KB5dCZmJqA
+Created Alice: $1000 - ID: pwnIpjthDwMzs4OQ1M3SmCb8hH7eDn2OQ63CqMqs00rsuSDcbkeAX2Yd4R5oq_ddVDMr0Wjfd7O9lDLUcobC3g
+Created Bob: $500 - ID: hdI4Q_m6ZiPL8bbsRrQbeypDmkXnuawPzjCm1yqjcoyfTViokdsbdD-Xk7GOygUEYUQhQjSr-PlNz0pqeFz1rQ
 
 === Example 1: Begin Transaction ===
-Transaction ID (server-default isolation): 937acfe1-a00e-4178-9c68-4c398b06eb27
+Transaction ID (server-default isolation): 97410f99-03e5-4bc8-a649-adb6911c036f
 
 === Example 2: Operations within Transaction ===
 Updated Alice: $1000 → $800
@@ -1756,7 +1752,7 @@ Operations: 2
 ✓ Verified committed balances: Alice=$800, Bob=$700
 
 === Example 5: Rollback Demo ===
-New transaction: 2ca44d28-b432-4e27-a076-99387b6fbf29
+New transaction: 79682fea-14c7-4bfe-bd3b-20a31a675314
 Updated Bob: $700 → $600 (in transaction)
 Status before rollback: Active
 ✓ Transaction rolled back
@@ -1770,7 +1766,7 @@ Status before rollback: Active
 ✓ Client created
 
 === Create User Function ===
-Created user function with ID: sNquU2TcL6O7Klu5kImgj17tYfCK2uPGTzV0gfTUiOVG6uaDVky7cDewdTen6575eOp2LhWaqJHh4bClWTEDxw
+Created user function with ID: bmUrfFNtLC_KIR7zYes7L2KhcQeKJPpgeq1eH9Tfgc7E0YkfWpFtzQD1ZEh55pXJUo1bQCkgpzHB-f-A67ro5Q
 
 === Get User Function ===
 Retrieved: get_active_users_go - Get Active Users
@@ -1793,41 +1789,41 @@ User function deleted successfully
 ✓ User Functions API example complete
 === WebSocket Chat Streaming Example (Go) ===
 
-Created chat session: TKe5EkxKxCmXBl3fkFDvwlMqiriay7gJjL3qgwK54OJ-WMLrpJzog9-EubuB0_RHFL-VMjGj3a8ahcRao0gX8g
+Created chat session: Cv-kZKR2er9uZVu_acrwht2FJgzkeB_k9aDrt90fUGokiJtUIZmHAp6ufjrFo8ux4Aha5TywL5Tw85E1A2N2tA
 
 Sending message: 'What is the capital of France?'
-{"__progress":"received"}{"__progress":"generating","model":"gpt-5.6-luna","provider":"openai"}The capital of France is **Paris**.
+{"__progress":"received"}{"__progress":"generating","model":"gpt-5.6-luna","provider":"openai"}The capital of France is Paris.
 
 --- Stream ended ---
-Message ID: fd1OL_eI5qnrUGFt_AKY7Alhg4ESKlgNHL7KtKyv_vxS_Hd28BPEdQoCvHwvJRtxidPBjJVnKJY88GfbS0P4ww
-Execution time: 741ms
-Token usage: {"cached_input_tokens":0,"completion_tokens":13,"prompt_tokens":23,"thinking_tokens":0,"total_tokens":36}
+Message ID: 8TksksDh2EDSpnckA99GXSW1h6OYWJPiggD2K4GgRMImexLOX6tmwKrpkCoJFSgCxCzT3_F-zVYPPuahlbhT3g
+Execution time: 798ms
+Token usage: {"cached_input_tokens":0,"completion_tokens":11,"prompt_tokens":23,"thinking_tokens":0,"total_tokens":34}
 
-Full response: {"__progress":"received"}{"__progress":"generating","model":"gpt-5.6-luna","provider":"openai"}The capital of France is **Paris**....
+Full response: {"__progress":"received"}{"__progress":"generating","model":"gpt-5.6-luna","provider":"openai"}The capital of France is Paris....
 === WebSocket Subscription Example (Go) ===
 
 ✓ Authentication successful
 ✓ WebSocket connected
 
 === Subscribing to 'ws_subscribe_example_go' ===
-✓ Subscribed (subscription_id: sub_b0aecde5bf934272923d4e113fb805c1)
+✓ Subscribed (subscription_id: sub_4e29b5078f074df2abcbe28db46ba160)
 
 === Performing mutations to trigger notifications ===
 Inserting record 1...
-✓ Inserted: Z9ht24zpj0Nlc_6My-4IUcKglFnhV2SNwPmGfrQiexhod0tZxJLnCxE6SP0IJF0IdcZMkNm-BObGprnwYECArQ
+✓ Inserted: dk65XzG4C3x7T6Fvdgpk-MUdPVtx4hz8Q1-_ts7If17br-TauBbD6o8jJtyyjxfl_t4zb79zFNyyZmkE3R92hQ
 
   📡 Notification received:
      Event:      insert
      Collection: ws_subscribe_example_go
-     Record IDs: [Z9ht24zpj0Nlc_6My-4IUcKglFnhV2SNwPmGfrQiexhod0tZxJLnCxE6SP0IJF0IdcZMkNm-BObGprnwYECArQ]
-     Timestamp:  2026-11-29T04:12:10.771278+00:00
+     Record IDs: [dk65XzG4C3x7T6Fvdgpk-MUdPVtx4hz8Q1-_ts7If17br-TauBbD6o8jJtyyjxfl_t4zb79zFNyyZmkE3R92hQ]
+     Timestamp:  2026-11-29T16:20:20.850911+00:00
 
 Inserting record 2...
-✓ Inserted: gY_Xm7vinqYBN160lNEMBFYrQhdheboT341z62omOjKE3FmzHNxRpboEaMBq1qn5hcvTc_RjXI6Tj9K-tnYh1w
+✓ Inserted: NwvrbGdLeQB8IAKyY9pPXpT_L7lOBCSJsdfDAFZHT1aRihcByAZXq_a2UiK7YYbn01C0GKGzAmnR-r4TgUr7Hg
 
   📡 Notification received:
      Event:      insert
-     Record IDs: [gY_Xm7vinqYBN160lNEMBFYrQhdheboT341z62omOjKE3FmzHNxRpboEaMBq1qn5hcvTc_RjXI6Tj9K-tnYh1w]
+     Record IDs: [NwvrbGdLeQB8IAKyY9pPXpT_L7lOBCSJsdfDAFZHT1aRihcByAZXq_a2UiK7YYbn01C0GKGzAmnR-r4TgUr7Hg]
 
 === Unsubscribing ===
 ✓ Unsubscribed
@@ -1836,7 +1832,7 @@ Inserting record 2...
 ✓ Client created
 
 === Insert Test Data with TTL ===
-✓ Inserted document with TTL: pOeIzDNcm8A7hHogXTa13YFaN4SBvUGZhLsDMekVcjilPtaJXp7xTdlSiodIzSm1BCVI2cFopDQJ1nsq3tsFeQ
+✓ Inserted document with TTL: mfPOY1QCa6CInThWdRfeD2HuItjtS8S4jpo0e4cgtOZgRodIPYKooFpd1P_mr52yWAVnmxx92gpweY37pf2akA
 
 === Query via WebSocket ===
 ✓ WebSocket connected
@@ -1849,10 +1845,10 @@ Inserting record 2...
 ✓ WebSocket TTL example completed successfully
 
 💡 Note: Documents with TTL will automatically expire after the specified duration
-Inserted with ripple: map[id:YPfwfjFSyTSaIxaOcWUnETYk_gwpt5FOaO7PxQMqoEUjMk8YCQIKfUjedYq32pzGEU0VNVaBGWvPW50BgRbbBQ]
-Inserted with bypass_ripple: map[id:z2AEB_qkFudCtfD6p0YXatDfCgysNmvFlnLzslwnEJT3PfBTG6GYyt3A6lHY78x3ra9srq0ZbWATv03Y5ZwUOQ]
-Inserted with TTL and bypass_ripple: map[id:ncH5TlnFOQ_q-uqUV7JKobwNC0Nwwym4myQDhVh_xXfuH67rxvfsDNtpW4abaN_iJSbF_Emtn2z1v2KTWIpWHg]
-Updated with bypass_ripple: map[id:YPfwfjFSyTSaIxaOcWUnETYk_gwpt5FOaO7PxQMqoEUjMk8YCQIKfUjedYq32pzGEU0VNVaBGWvPW50BgRbbBQ name:map[type:String value:Product 1] price:map[type:Integer value:150]]
+Inserted with ripple: map[id:y8Wc-ufxXqupVw26zvIoxb9PyW-2-t_TCf0DqaMPdrhVU7Xl6UeWOwfkcZRmAu91o8bVdYRMcFOBz2_JNCud1g]
+Inserted with bypass_ripple: map[id:KdE4oktqLdRiaRXTzt0xjyVUZ2vxOcgnekT6fh7Nj5f0aQdG9WKn0tPvqyEDNRUwduJpxu0-BvTigK7z7QUgwg]
+Inserted with TTL and bypass_ripple: map[id:3s9KXyDOSGEqDIO3jrLxtUD_xAwm3QReifT18RJnkWfYgTH7TnS8DFVWyCztpMwmq1fJY8Cu1SlM0GZK3FWD7g]
+Updated with bypass_ripple: map[id:y8Wc-ufxXqupVw26zvIoxb9PyW-2-t_TCf0DqaMPdrhVU7Xl6UeWOwfkcZRmAu91o8bVdYRMcFOBz2_JNCud1g name:map[type:String value:Product 1] price:map[type:Integer value:150]]
 Deleted with bypass_ripple
 Batch inserted with bypass_ripple: 2 records
 Upserted with bypass_ripple: map[id:custom-id]

@@ -43,7 +43,7 @@ SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 Admin permissions read successfully
 
-BUILD SUCCESSFUL in 8s
+BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientAdvancedCrud.kt ===
@@ -62,16 +62,16 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Kotlin Client - Advanced CRUD Example ===
 
 --- Inserting base record ---
-Inserted: x4bAUzYioTop8-njP2gQFIVnxsxtElKyqgh6wxBA0eoSIn1BXRGAe-DihSa8IU9Co33dQ8FT00Z0zGC04c1aeQ
+Inserted: hrzyhARSweUx7RTVVKdkPCeTiNMftish0PJr8sexaPFTdQxrvMH4jlFGpEC1y9DWq72I3yWkGk4Whe1kF51_cw
 
 --- updateWithAction: increment views ---
-After increment: EkoRecord(fields={views=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=15)}), tags=ObjectValue(value={value=ArrayValue(value=[StringValue(value=kotlin), StringValue(value=example)]), type=StringValue(value=Array)}), score=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=100.0)}), name=ObjectValue(value={value=StringValue(value=Counter Record), type=StringValue(value=String)}), id=StringValue(value=x4bAUzYioTop8-njP2gQFIVnxsxtElKyqgh6wxBA0eoSIn1BXRGAe-DihSa8IU9Co33dQ8FT00Z0zGC04c1aeQ)})
+After increment: EkoRecord(fields={views=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=15)}), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=kotlin), StringValue(value=example)])}), score=ObjectValue(value={value=FloatValue(value=100.0), type=StringValue(value=Float)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Counter Record)}), id=StringValue(value=hrzyhARSweUx7RTVVKdkPCeTiNMftish0PJr8sexaPFTdQxrvMH4jlFGpEC1y9DWq72I3yWkGk4Whe1kF51_cw)})
 
 --- updateWithAction: push to tags ---
-After push: EkoRecord(fields={views=ObjectValue(value={value=IntegerValue(value=15), type=StringValue(value=Integer)}), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=kotlin), StringValue(value=example), StringValue(value=advanced)])}), id=StringValue(value=x4bAUzYioTop8-njP2gQFIVnxsxtElKyqgh6wxBA0eoSIn1BXRGAe-DihSa8IU9Co33dQ8FT00Z0zGC04c1aeQ), name=ObjectValue(value={value=StringValue(value=Counter Record), type=StringValue(value=String)}), score=ObjectValue(value={value=FloatValue(value=100.0), type=StringValue(value=Float)})})
+After push: EkoRecord(fields={id=StringValue(value=hrzyhARSweUx7RTVVKdkPCeTiNMftish0PJr8sexaPFTdQxrvMH4jlFGpEC1y9DWq72I3yWkGk4Whe1kF51_cw), score=ObjectValue(value={value=FloatValue(value=100.0), type=StringValue(value=Float)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Counter Record)}), views=ObjectValue(value={value=IntegerValue(value=15), type=StringValue(value=Integer)}), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=kotlin), StringValue(value=example), StringValue(value=advanced)])})})
 
 --- updateWithActionSequence: multiple operations ---
-After sequence: EkoRecord(fields={score=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=75.0)}), tags=ObjectValue(value={value=ArrayValue(value=[StringValue(value=kotlin), StringValue(value=example), StringValue(value=advanced), StringValue(value=sequenced)]), type=StringValue(value=Array)}), name=ObjectValue(value={value=StringValue(value=Counter Record), type=StringValue(value=String)}), id=StringValue(value=x4bAUzYioTop8-njP2gQFIVnxsxtElKyqgh6wxBA0eoSIn1BXRGAe-DihSa8IU9Co33dQ8FT00Z0zGC04c1aeQ), views=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=115)})})
+After sequence: EkoRecord(fields={id=StringValue(value=hrzyhARSweUx7RTVVKdkPCeTiNMftish0PJr8sexaPFTdQxrvMH4jlFGpEC1y9DWq72I3yWkGk4Whe1kF51_cw), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Counter Record)}), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=kotlin), StringValue(value=example), StringValue(value=advanced), StringValue(value=sequenced)])}), views=ObjectValue(value={value=IntegerValue(value=115), type=StringValue(value=Integer)}), score=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=75.0)})})
 
 --- Cleanup ---
 Deleted collection: kotlin_advanced_crud_example
@@ -98,7 +98,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === Batch Insert ===
 ✓ Inserted 5 records
-  IDs: N0ov8cMnt0oW-bnZGg6TXxAYZp5C6LibJIOoeppFLV_Ha9ni9INLfH2AnFGGIUgYQd4XEaORzzcRApnejyUi-w, _G66bLZlY19Hzd1_aCfIZk7kJARxEA-lWeltN7RPlc1Aaie2lyShvlvNHlPfyvDT9UipqRFt9u_e8dp5EUvbrA, _KohXIPROS54MmkVodEnu6Eyc54U4rLshIdxSpPyM9YX_FWgFrrwuuEk4E07MZNwFdA4IpZVqoOPLItjUbTnYQ...
+  IDs: JFMd_GLumLE_7kGxQuTrPrtc3KxqrdaH1iePZFyXWoUAQL1QjNdVlvp-pX1oo5dCUlNoKQGMNJHTqGUTgeo3Wg, UAykP3BjDT2z9Xtu6wrhIGcOlb8D1NI0-4uhUtIvvS2BCcFdOepwHXlev6utGMTXJXCl9BskuFmTk6tx2JLWDg, 0O0DP7HDVmesNp0MNeEwvXlLmAzdcN8x-ebE2cdOke5H0qLY8gaJfWLSCEGSh4rdfpgXsi7Jw5aUniEm7vNm8w...
 
 === Batch Update ===
 ✓ Updated 3 records; 0 failed
@@ -111,7 +111,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === Example Complete ===
 
-BUILD SUCCESSFUL in 9s
+BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientChatAdvanced.kt ===
@@ -133,17 +133,17 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Inserted sample product
 
 === Creating Chat Session ===
-✓ Created session: 95SM7eUMrvm1_u4GoXLKV6gub0p5Y692aF8PIp1udsbDWKnN3NUT7r5G-dgsTBA8a2LsYGuMEyv2INE9zgqU6A
+✓ Created session: xGqLjIGVvRoePkWDLNLRZvDDt29IAgDGELycJ3ZB51mNgndIKAvxBgVCnsApXaXPSJw6espO7CT_yMpMO-GcFA
 
 === Sending Initial Message ===
 ✓ Message sent
-  Responses: ["The available product is **ekoDB**, a high-performance database product, priced at **$99**."]
+  Responses: ["The available product is **ekoDB**, described as a high-performance database product, priced at **$99**."]
 
 ✓ Second message sent
 
 === Regenerating AI Response ===
 ✓ AI response regenerated
-  New responses: ["ekoDB is priced at **99**. The currency isn’t specified."]
+  New responses: ["ekoDB costs **99**. The currency isn’t specified."]
 
 === Updating Message ===
 ✓ Updated message content
@@ -152,7 +152,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Marked message as forgotten (excluded from context)
 
 === Creating Second Session for Merge ===
-✓ Created second session: _BX7hVmOA-tufjif2twQDbuozZ1jUEDn1BXdEZ6fjiBdeyMmT98tkttZQ87rmtVWNsMCo6A6HWnjKGorcRPSvw
+✓ Created second session: Ih3q9rUpSY5g6RXBcpCJVk5yLuZYN_RDHkIBx_xOEhLxylf6BChKPIj7UTDI2S_AcVh1UCaQawLIhH9D5xnqXg
 
 === Merging Sessions ===
 ✓ Merged sessions
@@ -162,13 +162,13 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Deleted message
 
 === Cleanup ===
-✓ Deleted chat session: _BX7hVmOA-tufjif2twQDbuozZ1jUEDn1BXdEZ6fjiBdeyMmT98tkttZQ87rmtVWNsMCo6A6HWnjKGorcRPSvw
-✓ Deleted chat session: 95SM7eUMrvm1_u4GoXLKV6gub0p5Y692aF8PIp1udsbDWKnN3NUT7r5G-dgsTBA8a2LsYGuMEyv2INE9zgqU6A
+✓ Deleted chat session: Ih3q9rUpSY5g6RXBcpCJVk5yLuZYN_RDHkIBx_xOEhLxylf6BChKPIj7UTDI2S_AcVh1UCaQawLIhH9D5xnqXg
+✓ Deleted chat session: xGqLjIGVvRoePkWDLNLRZvDDt29IAgDGELycJ3ZB51mNgndIKAvxBgVCnsApXaXPSJw6espO7CT_yMpMO-GcFA
 ✓ Deleted collection: kotlin_chat_advanced_example
 
 ✓ Advanced chat features example completed successfully
 
-BUILD SUCCESSFUL in 13s
+BUILD SUCCESSFUL in 14s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientChatBasic.kt ===
@@ -190,12 +190,12 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Inserted 3 sample documents
 
 === Creating Chat Session ===
-✓ Created session: 8B1HW2j7ES0ptK-7XYMwFUwdduqzylFsTGpPAgtMTNzJecP7tzI8V8OnLqSmIYQUTgstG9nqX0yUkJDKxrqUBg
+✓ Created session: PB8XxZ4j14LPeqyFrQ3WVfKEYUMbccf_KNwMDzHv5pC---X4kjKMhuH0EVDPXkHUHk0zRymD1-T7WmK6qeWWEQ
 
 === Sending Chat Message ===
 ✓ Chat response:
-  Message ID: "2MDkuPBDsKm7lpdomfqOZ7NvhegEU4C3FXAluUwiEd_bAwB8fOBrW6oeGe5R8OCk93GjZqkXgmqtzWIjvVN1AQ"
-  Responses: ["ekoDB is a high-performance database with intelligent caching, real-time capabilities, and AI integration. Its features include natural-language AI chat for querying your database, plus full-text, vector, and hybrid search with automatic context retrieval."]
+  Message ID: "0Lt9btnVEIW7lXS4LPhAG5SX42MjF0dz2Y2W0575uuPaG_ADPT76-H1_3v4eGuAjgu_8H-0DcgzMOg3yY3xttA"
+  Responses: ["ekoDB is a high-performance database with intelligent caching, real-time capabilities, and AI integration. Its features include natural-language chat for querying your database, plus full-text, vector, and hybrid search with automatic context retrieval."]
 
 === Cleanup ===
 ✓ Deleted chat session
@@ -203,7 +203,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✓ Basic chat example completed successfully
 
-BUILD SUCCESSFUL in 9s
+BUILD SUCCESSFUL in 10s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientChatMessageStream.kt ===
@@ -221,22 +221,20 @@ Daemon will be stopped at the end of the build
 SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
-Created session: O-DYaZiiNxqGLRRt0qSTuHjtt9i5PXiX0teU3r4UxSXN5wzKtTLN56zUB6weN4mqv-SOGqRIla3Ima_xd2EGjA
+Created session: e4fdH3M57sPUv6XCbpbjgVXuqQEj-GCYpEMicElqHm_YkyCmqyxnlsU83oBo9Wze-i8LgWw94YkiGuBsyIMl6g
 
 Streaming response for: 'What is ekoDB?'
 
-{"__progress":"received"}{"__progress":"generating","model":"gpt-6-luna","provider":"openai"}**ekoDB** is a product name used for database and backend tools, rather than a standard database technology like PostgreSQL. If you mean the ekoDB service, it’s a managed data layer for applications: it stores app data and lets software access it, typically without you running the database servers yourself.
-
-There are similarly named projects, so share a link or where you encountered it if you want details about a particular ekoDB.
+{"__progress":"received"}{"__progress":"generating","model":"gpt-6-luna","provider":"openai"}**ekoDB** is a database platform intended to give applications—particularly AI agents—persistent storage for data and memory. The name can refer to different projects, though, so if you share where you encountered it (a website, repo, or product), I can describe that specific ekoDB.
 
 --- Stream complete ---
-Message ID: -mR6B2GdmUntHRr4IW6ofCVupuPzY_wgNEtBYng45tOGTGvHCJfHX7NqY4471QCR9k5mWLXe7nt6YK-bIyzylA
-Execution time: 10857ms
+Message ID: t4w0Ym5hHQGyL9UZHjfZudK2XVYrOMxA8YJ8IDFF6YGpYpXlngjo_Hzl2ZJT4rXbO-vEVJXFBALmiCYAfHo8mg
+Execution time: 4457ms
 Context window: 128000 tokens
 
 ✓ Chat message stream example completed
 
-BUILD SUCCESSFUL in 19s
+BUILD SUCCESSFUL in 13s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientChatModels.kt ===
@@ -257,109 +255,109 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === List Chat Models ===
 Available chat models by provider:
   openai:
-    - omni-moderation-latest
-    - gpt-5.4-mini
-    - gpt-4o-2024-11-20
-    - tts-1-hd
-    - gpt-realtime-1.5
-    - gpt-realtime-2
-    - gpt-realtime
-    - gpt-5.1
-    - gpt-5-search-api
-    - gpt-5.5-2026-04-23
-    - whisper-1
-    - gpt-5-pro
-    - gpt-realtime-whisper
-    - gpt-5.2-pro
-    - gpt-live-1
-    - gpt-image-2.6-sunburst
-    - gpt-5-nano-2025-08-07
-    - gpt-4o-mini-tts-2025-03-20
-    - gpt-audio-mini
-    - gpt-4o-transcribe
-    - gpt-5.2
-    - gpt-4o-mini-2024-07-18
-    - gpt-4.1-2025-04-14
-    - gpt-4.1-mini-2025-04-14
-    - gpt-5.4-nano-2026-03-17
-    - gpt-image-2.5-flare
-    - gpt-6.1-sol
-    - gpt-6.2-sol-healthcare
-    - gpt-5
-    - gpt-4o
-    - gpt-4o-mini-transcribe
-    - gpt-image-2-2026-04-21
-    - gpt-4o-mini-tts-2025-12-15
-    - gpt-audio
-    - gpt-5.4-nano
-    - gpt-5.3-codex
-    - gpt-5-search-api-2025-10-14
-    - gpt-audio-mini-2025-12-15
-    - gpt-transcribe
-    - gpt-5-2025-08-07
-    - gpt-4o-mini-transcribe-2025-12-15
-    - chat-latest
-    - gpt-5.5-pro
-    - gpt-realtime-translate
-    - gpt-audio-2025-08-28
-    - gpt-4o-mini-transcribe-2025-03-20
-    - gpt-5.4-pro-2026-03-05
-    - gpt-5-pro-2025-10-06
-    - tts-1-1106
-    - gpt-5.5-pro-2026-04-23
-    - gpt-5.2-pro-2025-12-11
-    - gpt-5.6-sol
-    - gpt-6.2-astra
-    - gpt-6.2-astra-healthcare
-    - tts-1
-    - omni-moderation-2024-09-26
-    - gpt-realtime-2.1-mini
-    - gpt-realtime-2025-08-28
-    - gpt-live-transcribe
-    - gpt-5-mini
-    - gpt-5.4-2026-03-05
-    - gpt-5-mini-2025-08-07
-    - gpt-5-nano
-    - gpt-5.6-luna
-    - gpt-image-2.5-sunburst-2026-09-08
-    - gpt-image-2.6-flare
     - tts-1-hd-1106
     - gpt-realtime-mini
-    - gpt-4o-transcribe-diarize
     - gpt-5.4
-    - gpt-audio-1.5
+    - gpt-4o-transcribe-diarize
     - gpt-image-1-mini
     - gpt-image-1.5
     - gpt-5.1-2025-11-13
-    - text-embedding-3-small
     - gpt-5.6-terra
+    - text-embedding-3-small
+    - gpt-audio-1.5
     - gpt-6-astra
     - gpt-6.1-terra
     - gpt-6.1-sol-healthcare
     - gpt-6.2-sol
+    - gpt-4o-mini-transcribe-2025-12-15
+    - gpt-5-2025-08-07
+    - tts-1-1106
+    - gpt-5.5-pro
+    - gpt-5-pro-2025-10-06
+    - chat-latest
+    - gpt-5.2-pro-2025-12-11
+    - gpt-4o-mini-transcribe-2025-03-20
+    - gpt-audio-2025-08-28
+    - gpt-5.4-pro-2026-03-05
+    - gpt-realtime-translate
+    - gpt-5.6-sol
+    - gpt-5.5-pro-2026-04-23
+    - gpt-6.2-astra
+    - gpt-6.2-astra-healthcare
+    - gpt-realtime-2.1-mini
+    - tts-1
+    - gpt-5-mini
+    - omni-moderation-2024-09-26
+    - gpt-5-mini-2025-08-07
+    - gpt-realtime-2025-08-28
+    - gpt-5.4-2026-03-05
+    - gpt-live-transcribe
+    - gpt-5-nano
+    - gpt-5.6-luna
+    - gpt-image-2.5-sunburst-2026-09-08
+    - gpt-image-2.6-flare
     - gpt-5.4-mini-2026-03-17
     - gpt-image-2
     - gpt-5.4-pro
-    - gpt-4o-mini-tts
     - gpt-realtime-mini-2025-12-15
     - text-embedding-ada-002
+    - gpt-4o-mini-tts
     - gpt-4o-2024-08-06
-    - gpt-realtime-2.1
     - o3
+    - gpt-realtime-2.1
     - gpt-4.1
-    - text-embedding-3-large
     - gpt-5.5
+    - text-embedding-3-large
     - gpt-6-sol
     - gpt-live-1.1
     - o3-2025-04-16
-    - gpt-4.1-mini
     - gpt-5.2-2025-12-11
     - chatgpt-image-latest
+    - gpt-4.1-mini
     - gpt-4o-mini
     - gpt-image-2.5-sunburst
     - gpt-image-2.5-flare-2026-09-08
     - gpt-6-luna
     - gpt-6-astra-healthcare
+    - gpt-5-nano-2025-08-07
+    - gpt-audio-mini
+    - gpt-4o-mini-tts-2025-03-20
+    - gpt-5.2
+    - gpt-4.1-mini-2025-04-14
+    - gpt-4.1-2025-04-14
+    - gpt-4o-mini-2024-07-18
+    - gpt-5.4-nano-2026-03-17
+    - gpt-4o-transcribe
+    - gpt-image-2.5-flare
+    - gpt-6.1-sol
+    - gpt-6.2-sol-healthcare
+    - gpt-4o-2024-11-20
+    - omni-moderation-latest
+    - gpt-realtime
+    - tts-1-hd
+    - gpt-realtime-1.5
+    - gpt-realtime-2
+    - gpt-5-search-api
+    - gpt-5.5-2026-04-23
+    - gpt-5.1
+    - whisper-1
+    - gpt-5.4-mini
+    - gpt-5-pro
+    - gpt-realtime-whisper
+    - gpt-5.2-pro
+    - gpt-live-1
+    - gpt-image-2.6-sunburst
+    - gpt-4o
+    - gpt-4o-mini-tts-2025-12-15
+    - gpt-image-2-2026-04-21
+    - gpt-4o-mini-transcribe
+    - gpt-audio
+    - gpt-5.4-nano
+    - gpt-5.3-codex
+    - gpt-5
+    - gpt-audio-mini-2025-12-15
+    - gpt-transcribe
+    - gpt-5-search-api-2025-10-14
   anthropic:
     - claude-fable-5-2
     - claude-haiku-5-5
@@ -449,7 +447,7 @@ Provider status:
   perplexity: not_configured (unverified) No Perplexity API Key
 
 === Get OpenAI Models ===
-OpenAI models: omni-moderation-latest, gpt-5.4-mini, gpt-4o-2024-11-20, tts-1-hd, gpt-realtime-1.5, gpt-realtime-2, gpt-realtime, gpt-5.1, gpt-5-search-api, gpt-5.5-2026-04-23, whisper-1, gpt-5-pro, gpt-realtime-whisper, gpt-5.2-pro, gpt-live-1, gpt-image-2.6-sunburst, gpt-5-nano-2025-08-07, gpt-4o-mini-tts-2025-03-20, gpt-audio-mini, gpt-4o-transcribe, gpt-5.2, gpt-4o-mini-2024-07-18, gpt-4.1-2025-04-14, gpt-4.1-mini-2025-04-14, gpt-5.4-nano-2026-03-17, gpt-image-2.5-flare, gpt-6.1-sol, gpt-6.2-sol-healthcare, gpt-5, gpt-4o, gpt-4o-mini-transcribe, gpt-image-2-2026-04-21, gpt-4o-mini-tts-2025-12-15, gpt-audio, gpt-5.4-nano, gpt-5.3-codex, gpt-5-search-api-2025-10-14, gpt-audio-mini-2025-12-15, gpt-transcribe, gpt-5-2025-08-07, gpt-4o-mini-transcribe-2025-12-15, chat-latest, gpt-5.5-pro, gpt-realtime-translate, gpt-audio-2025-08-28, gpt-4o-mini-transcribe-2025-03-20, gpt-5.4-pro-2026-03-05, gpt-5-pro-2025-10-06, tts-1-1106, gpt-5.5-pro-2026-04-23, gpt-5.2-pro-2025-12-11, gpt-5.6-sol, gpt-6.2-astra, gpt-6.2-astra-healthcare, tts-1, omni-moderation-2024-09-26, gpt-realtime-2.1-mini, gpt-realtime-2025-08-28, gpt-live-transcribe, gpt-5-mini, gpt-5.4-2026-03-05, gpt-5-mini-2025-08-07, gpt-5-nano, gpt-5.6-luna, gpt-image-2.5-sunburst-2026-09-08, gpt-image-2.6-flare, tts-1-hd-1106, gpt-realtime-mini, gpt-4o-transcribe-diarize, gpt-5.4, gpt-audio-1.5, gpt-image-1-mini, gpt-image-1.5, gpt-5.1-2025-11-13, text-embedding-3-small, gpt-5.6-terra, gpt-6-astra, gpt-6.1-terra, gpt-6.1-sol-healthcare, gpt-6.2-sol, gpt-5.4-mini-2026-03-17, gpt-image-2, gpt-5.4-pro, gpt-4o-mini-tts, gpt-realtime-mini-2025-12-15, text-embedding-ada-002, gpt-4o-2024-08-06, gpt-realtime-2.1, o3, gpt-4.1, text-embedding-3-large, gpt-5.5, gpt-6-sol, gpt-live-1.1, o3-2025-04-16, gpt-4.1-mini, gpt-5.2-2025-12-11, chatgpt-image-latest, gpt-4o-mini, gpt-image-2.5-sunburst, gpt-image-2.5-flare-2026-09-08, gpt-6-luna, gpt-6-astra-healthcare
+OpenAI models: tts-1-hd-1106, gpt-realtime-mini, gpt-5.4, gpt-4o-transcribe-diarize, gpt-image-1-mini, gpt-image-1.5, gpt-5.1-2025-11-13, gpt-5.6-terra, text-embedding-3-small, gpt-audio-1.5, gpt-6-astra, gpt-6.1-terra, gpt-6.1-sol-healthcare, gpt-6.2-sol, gpt-4o-mini-transcribe-2025-12-15, gpt-5-2025-08-07, tts-1-1106, gpt-5.5-pro, gpt-5-pro-2025-10-06, chat-latest, gpt-5.2-pro-2025-12-11, gpt-4o-mini-transcribe-2025-03-20, gpt-audio-2025-08-28, gpt-5.4-pro-2026-03-05, gpt-realtime-translate, gpt-5.6-sol, gpt-5.5-pro-2026-04-23, gpt-6.2-astra, gpt-6.2-astra-healthcare, gpt-realtime-2.1-mini, tts-1, gpt-5-mini, omni-moderation-2024-09-26, gpt-5-mini-2025-08-07, gpt-realtime-2025-08-28, gpt-5.4-2026-03-05, gpt-live-transcribe, gpt-5-nano, gpt-5.6-luna, gpt-image-2.5-sunburst-2026-09-08, gpt-image-2.6-flare, gpt-5.4-mini-2026-03-17, gpt-image-2, gpt-5.4-pro, gpt-realtime-mini-2025-12-15, text-embedding-ada-002, gpt-4o-mini-tts, gpt-4o-2024-08-06, o3, gpt-realtime-2.1, gpt-4.1, gpt-5.5, text-embedding-3-large, gpt-6-sol, gpt-live-1.1, o3-2025-04-16, gpt-5.2-2025-12-11, chatgpt-image-latest, gpt-4.1-mini, gpt-4o-mini, gpt-image-2.5-sunburst, gpt-image-2.5-flare-2026-09-08, gpt-6-luna, gpt-6-astra-healthcare, gpt-5-nano-2025-08-07, gpt-audio-mini, gpt-4o-mini-tts-2025-03-20, gpt-5.2, gpt-4.1-mini-2025-04-14, gpt-4.1-2025-04-14, gpt-4o-mini-2024-07-18, gpt-5.4-nano-2026-03-17, gpt-4o-transcribe, gpt-image-2.5-flare, gpt-6.1-sol, gpt-6.2-sol-healthcare, gpt-4o-2024-11-20, omni-moderation-latest, gpt-realtime, tts-1-hd, gpt-realtime-1.5, gpt-realtime-2, gpt-5-search-api, gpt-5.5-2026-04-23, gpt-5.1, whisper-1, gpt-5.4-mini, gpt-5-pro, gpt-realtime-whisper, gpt-5.2-pro, gpt-live-1, gpt-image-2.6-sunburst, gpt-4o, gpt-4o-mini-tts-2025-12-15, gpt-image-2-2026-04-21, gpt-4o-mini-transcribe, gpt-audio, gpt-5.4-nano, gpt-5.3-codex, gpt-5, gpt-audio-mini-2025-12-15, gpt-transcribe, gpt-5-search-api-2025-10-14
 
 === Get Anthropic Models ===
 Anthropic models: claude-fable-5-2, claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5, claude-fable-5-1, claude-opus-5, claude-sonnet-5, claude-fable-5, claude-opus-4-8, claude-opus-4-7, claude-sonnet-4-6, claude-opus-4-6, claude-opus-4-5-20251101, claude-haiku-4-5-20251001, claude-sonnet-4-5-20250929
@@ -459,7 +457,7 @@ Expected error for non-existent provider: Request failed with status 404: {"erro
 
 === Chat Models Example Complete ===
 
-BUILD SUCCESSFUL in 8s
+BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientChatSessions.kt ===
@@ -481,18 +479,18 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Inserted sample product
 
 === Creating Chat Session ===
-✓ Created session: yglMEn08OrnKziodDWK_tTbLbHpOstO5ICdms9_zTJreoMwxeKScdtOMAsfxLdCb1_79vg6C6dkid9LhAvlGMA
+✓ Created session: 5Ld1NDf96gqmxHV7Wtf0Rt46VGXUqSw_re9i1d-ce7kPA7y176Wr8501uU4igHGRHC2Zt84jJ7zpa8NgteSohg
 
 === Sending Messages ===
 ✓ Message 1 sent
-  Responses: ["ekoDB is available for $99. It’s described as a high-performance database product with AI capabilities."]
+  Responses: ["The available product is **ekoDB**, a high-performance database with AI capabilities."]
 
 ✓ Message 2 sent
-  Responses: ["ekoDB is priced at 99. The currency isn’t specified in the product information."]
+  Responses: ["ekoDB is priced at **$99**."]
 
 === Getting Message History ===
 ✓ Retrieved message history
-  Total messages: [{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"yglMEn08OrnKziodDWK_tTbLbHpOstO5ICdms9_zTJreoMwxeKScdtOMAsfxLdCb1_79vg6C6dkid9LhAvlGMA"},"content":{"type":"String","value":"What products are available?"},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description"],"record":{"description":"A high-performance database product with AI capabilities","id":"H7NG2pqwk-Wb8C0XbREvhm8ozPP9vwVd4Mlxe3KzimppR2LVTwNH_kOqUQ_Rz0v5cFxRSq9yPxsT6NiBf9RapA","price":99,"product":"ekoDB"},"score":0.25}]},"created_at":{"type":"DateTime","value":"2026-11-29T04:16:22.979877+00:00"},"id":"I37w-F9jpcKGh-xgsUeZZ351ZUBj4QrCBEYN9jl0c_qa5L_Vf9P6vsQ7ia6nYjP51oxUJV5R-hwU5UpnlyNWHA","role":{"type":"String","value":"user"},"token_usage":{"type":"Object","value":{"completion_tokens":61,"prompt_tokens":27324,"total_tokens":27385}},"updated_at":{"type":"DateTime","value":"2026-11-29T04:16:22.979877+00:00"}},{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"yglMEn08OrnKziodDWK_tTbLbHpOstO5ICdms9_zTJreoMwxeKScdtOMAsfxLdCb1_79vg6C6dkid9LhAvlGMA"},"content":{"type":"String","value":"ekoDB is available for $99. It’s described as a high-performance database product with AI capabilities."},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description"],"record":{"description":"A high-performance database product with AI capabilities","id":"H7NG2pqwk-Wb8C0XbREvhm8ozPP9vwVd4Mlxe3KzimppR2LVTwNH_kOqUQ_Rz0v5cFxRSq9yPxsT6NiBf9RapA","price":99,"product":"ekoDB"},"score":0.25}]},"created_at":{"type":"DateTime","value":"2026-11-29T04:16:22.980124+00:00"},"id":"RwRf95U3AgJOttgjLRok1PzGOQeZdinqGY6oofbOVbepwwzWiFliq_uQSj9M7TGeSR9BpEoJKKWLGSuHSNKJ1A","llm_model":{"type":"String","value":"gpt-6-luna"},"llm_provider":{"type":"String","value":"openai"},"role":{"type":"String","value":"assistant"},"token_usage":{"type":"Object","value":{"completion_tokens":61,"prompt_tokens":27324,"total_tokens":27385}},"tool_call_count":{"type":"Number","value":2},"tool_call_history":{"type":"Object","value":{"iterations":2,"tool_calls":[{"arguments":{"collection":"kotlin_chat_sessions_example","limit":100,"select_fields":["product","description","price"]},"id":"call_6acfb3fb74ea4024bd554bedb808237e","name":"query_collection"}],"tool_results":[{"error":null,"result":{"count":1,"records":[{"description":"A high-performance database product with AI capabilities","id":"H7NG2pqwk-Wb8C0XbREvhm8ozPP9vwVd4Mlxe3KzimppR2LVTwNH_kOqUQ_Rz0v5cFxRSq9yPxsT6NiBf9RapA","price":99,"product":"ekoDB"}]},"success":true,"tool_call_id":"call_6acfb3fb74ea4024bd554bedb808237e","tool_name":"query_collection"}]}},"updated_at":{"type":"DateTime","value":"2026-11-29T04:16:22.980124+00:00"}},{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"yglMEn08OrnKziodDWK_tTbLbHpOstO5ICdms9_zTJreoMwxeKScdtOMAsfxLdCb1_79vg6C6dkid9LhAvlGMA"},"content":{"type":"String","value":"What is the price?"},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description","product","price"],"record":{"description":"A high-performance database product with AI capabilities","id":"H7NG2pqwk-Wb8C0XbREvhm8ozPP9vwVd4Mlxe3KzimppR2LVTwNH_kOqUQ_Rz0v5cFxRSq9yPxsT6NiBf9RapA","price":99,"product":"ekoDB"},"score":1.008695652173913}]},"created_at":{"type":"DateTime","value":"2026-11-29T04:16:23.893960+00:00"},"id":"zrh50auQ_H_cNTjTFOuoObzErhiejEbcyny9E_DdBJVFvwgNjwOnwAuE7ffRP6iKmGC5Nx95xHM66COQfPsMgw","role":{"type":"String","value":"user"},"token_usage":{"type":"Object","value":{"completion_tokens":41,"prompt_tokens":13613,"total_tokens":13654}},"updated_at":{"type":"DateTime","value":"2026-11-29T04:16:23.893960+00:00"}},{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"yglMEn08OrnKziodDWK_tTbLbHpOstO5ICdms9_zTJreoMwxeKScdtOMAsfxLdCb1_79vg6C6dkid9LhAvlGMA"},"content":{"type":"String","value":"ekoDB is priced at 99. The currency isn’t specified in the product information."},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description","product","price"],"record":{"description":"A high-performance database product with AI capabilities","id":"H7NG2pqwk-Wb8C0XbREvhm8ozPP9vwVd4Mlxe3KzimppR2LVTwNH_kOqUQ_Rz0v5cFxRSq9yPxsT6NiBf9RapA","price":99,"product":"ekoDB"},"score":1.008695652173913}]},"created_at":{"type":"DateTime","value":"2026-11-29T04:16:23.894520+00:00"},"id":"nlEXM8usm9L9jkN30fjSvsvzPOntHAstI_1wIb2_qYl6fCXVlQu_a1D2FBEoy_EEey0U63YDhMe87NXblEq1xQ","llm_model":{"type":"String","value":"gpt-6-luna"},"llm_provider":{"type":"String","value":"openai"},"role":{"type":"String","value":"assistant"},"token_usage":{"type":"Object","value":{"completion_tokens":41,"prompt_tokens":13613,"total_tokens":13654}},"updated_at":{"type":"DateTime","value":"2026-11-29T04:16:23.894520+00:00"}}]
+  Total messages: [{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"5Ld1NDf96gqmxHV7Wtf0Rt46VGXUqSw_re9i1d-ce7kPA7y176Wr8501uU4igHGRHC2Zt84jJ7zpa8NgteSohg"},"content":{"type":"String","value":"What products are available?"},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description"],"record":{"description":"A high-performance database product with AI capabilities","id":"7ue7MOmJXTcVkOEw3831SPquuI-9EOI969s0G8-4sK_H873YywlqSflPj20eo6fPK6WeYVhOTsPZ7B6ZGG1Irw","price":99,"product":"ekoDB"},"score":0.25}]},"created_at":{"type":"DateTime","value":"2026-11-29T16:24:29.599596+00:00"},"id":"lj2djluXcHsNlY4jrr8gPyKyRl1TkNJN3Yi8F4cZ8BRjC1PutS1Bmdp6HckdVusG8DIAyVb1H5yH7xjWXr-h6Q","role":{"type":"String","value":"user"},"token_usage":{"type":"Object","value":{"completion_tokens":52,"prompt_tokens":13573,"total_tokens":13625}},"updated_at":{"type":"DateTime","value":"2026-11-29T16:24:29.599596+00:00"}},{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"5Ld1NDf96gqmxHV7Wtf0Rt46VGXUqSw_re9i1d-ce7kPA7y176Wr8501uU4igHGRHC2Zt84jJ7zpa8NgteSohg"},"content":{"type":"String","value":"The available product is **ekoDB**, a high-performance database with AI capabilities."},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description"],"record":{"description":"A high-performance database product with AI capabilities","id":"7ue7MOmJXTcVkOEw3831SPquuI-9EOI969s0G8-4sK_H873YywlqSflPj20eo6fPK6WeYVhOTsPZ7B6ZGG1Irw","price":99,"product":"ekoDB"},"score":0.25}]},"created_at":{"type":"DateTime","value":"2026-11-29T16:24:29.600181+00:00"},"id":"upJsNixPQjLMmRhcVSeZ-CYacGD7lKumxhCy8mKEDPWV8zsAiShdrYTsnGYlpaNjHkHsxlruhLDiTR1WomBAtQ","llm_model":{"type":"String","value":"gpt-6-luna"},"llm_provider":{"type":"String","value":"openai"},"role":{"type":"String","value":"assistant"},"token_usage":{"type":"Object","value":{"completion_tokens":52,"prompt_tokens":13573,"total_tokens":13625}},"updated_at":{"type":"DateTime","value":"2026-11-29T16:24:29.600181+00:00"}},{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"5Ld1NDf96gqmxHV7Wtf0Rt46VGXUqSw_re9i1d-ce7kPA7y176Wr8501uU4igHGRHC2Zt84jJ7zpa8NgteSohg"},"content":{"type":"String","value":"What is the price?"},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description","product","price"],"record":{"description":"A high-performance database product with AI capabilities","id":"7ue7MOmJXTcVkOEw3831SPquuI-9EOI969s0G8-4sK_H873YywlqSflPj20eo6fPK6WeYVhOTsPZ7B6ZGG1Irw","price":99,"product":"ekoDB"},"score":1.0210526315789474}]},"created_at":{"type":"DateTime","value":"2026-11-29T16:24:30.362375+00:00"},"id":"ajK3Q1CRkPHkrEj-d6Jv9LL3ndBSfogPNi6NdLsX0FWk8p0onSfNucRlMl-y8cNxeTjwoSOvKs7SJnWwUDbl8A","role":{"type":"String","value":"user"},"token_usage":{"type":"Object","value":{"completion_tokens":14,"prompt_tokens":13608,"total_tokens":13622}},"updated_at":{"type":"DateTime","value":"2026-11-29T16:24:30.362375+00:00"}},{"author":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"chat_id":{"type":"String","value":"5Ld1NDf96gqmxHV7Wtf0Rt46VGXUqSw_re9i1d-ce7kPA7y176Wr8501uU4igHGRHC2Zt84jJ7zpa8NgteSohg"},"content":{"type":"String","value":"ekoDB is priced at **$99**."},"context_snippets":{"type":"Array","value":[{"collection":"kotlin_chat_sessions_example","matched_fields":["description","product","price"],"record":{"description":"A high-performance database product with AI capabilities","id":"7ue7MOmJXTcVkOEw3831SPquuI-9EOI969s0G8-4sK_H873YywlqSflPj20eo6fPK6WeYVhOTsPZ7B6ZGG1Irw","price":99,"product":"ekoDB"},"score":1.0210526315789474}]},"created_at":{"type":"DateTime","value":"2026-11-29T16:24:30.362672+00:00"},"id":"VC3cdQ1JMemMHibQR7thaVVvVLaeZidYAl0CWM0nVN06b402e9gx7d0oeUBqsXsHskoVbB5N5zUakvBLC0xEXA","llm_model":{"type":"String","value":"gpt-6-luna"},"llm_provider":{"type":"String","value":"openai"},"role":{"type":"String","value":"assistant"},"token_usage":{"type":"Object","value":{"completion_tokens":14,"prompt_tokens":13608,"total_tokens":13622}},"updated_at":{"type":"DateTime","value":"2026-11-29T16:24:30.362672+00:00"}}]
 
 === Updating Session ===
 ✓ Updated session system prompt
@@ -501,7 +499,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Total sessions: 1
 
 === Branching Session ===
-✓ Created branched session: AcvbZlC991F-VtmdyBZm9-TmD7d0Q315McisPvSVvfWZ_I504b5rRdvuWw33NxcCwHXeMDwqSX4miye9ZaP_Lg
+✓ Created branched session: 1ceYFYUnfdF0gZnm-CfojmWaMaOFiSfagrkELm1J3U4hQOtdKgWzhLEmX2-iQaJ5Ifu3OJU2Z-dnCoZx_kL4zw
 
 === Cleanup ===
 ✓ Deleted chat sessions
@@ -509,7 +507,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✓ Chat session management example completed successfully
 
-BUILD SUCCESSFUL in 11s
+BUILD SUCCESSFUL in 10s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientCollectionManagement.kt ===
@@ -529,11 +527,11 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === List Collections ===
 ✓ Found 26 collections
-  - schema_products_client_go
-  - schema_employees_client_ts
+  - chat_turns__ek0_testing
+  - chat_tasks__ek0_testing
+  - schema_products_client_js
+  - schema_employees_client_go
   - schedules__ek0_testing
-  - schema_products_client_ts
-  - functions__ek0_testing
 
 === Check Collection Existence ===
 Collection 'kotlin_collection_example' exists: false
@@ -542,7 +540,7 @@ Collection 'kotlin_collection_example' exists: false
 ✓ Created collection with schema: kotlin_collection_example
 
 === Get Collection Schema ===
-✓ Schema: {"fields":{"name":{"field_type":"String","default":null,"unique":false,"required":true,"enums":[],"max":null,"min":null,"regex":null},"age":{"field_type":"Integer","default":null,"unique":false,"required":false,"enums":[],"max":null,"min":null,"regex":null}},"version":1,"created_at":"2026-11-29T04:16:32.643694Z","last_modified":"2026-11-29T04:16:32.643695Z","bypass_ripple":false,"primary_key_alias":"id"}
+✓ Schema: {"fields":{"age":{"field_type":"Integer","default":null,"unique":false,"required":false,"enums":[],"max":null,"min":null,"regex":null},"name":{"field_type":"String","default":null,"unique":false,"required":true,"enums":[],"max":null,"min":null,"regex":null}},"version":1,"created_at":"2026-11-29T16:24:39.389114Z","last_modified":"2026-11-29T16:24:39.389115Z","bypass_ripple":false,"primary_key_alias":"id"}
 
 === Cleanup ===
 ✓ Deleted collection: kotlin_collection_example
@@ -580,40 +578,40 @@ Collection 'collection_utils_test_kt' exists: true
 Document count in 'collection_utils_test_kt': 5
 
 === Get Collection Metadata ===
-Collection metadata: {"analytics":["collection_utils_test_kt",{"manifest_backed":false,"record_count":5,"resident_record_ids":5,"total_size":675}],"collection":{"bypass_ripple":false,"created_at":"2026-11-29T04:16:41.504233Z","fields":{"index":{"default":null,"enums":[],"field_type":"Integer","max":null,"min":null,"regex":null,"required":false,"unique":false},"name":{"default":null,"enums":[],"field_type":"String","max":null,"min":null,"regex":null,"required":false,"unique":false}},"last_modified":"2026-11-29T04:16:41.504512Z","primary_key_alias":"id","version":1}}
+Collection metadata: {"analytics":["collection_utils_test_kt",{"manifest_backed":false,"record_count":5,"resident_record_ids":5,"total_size":675}],"collection":{"bypass_ripple":false,"created_at":"2026-11-29T16:24:48.553019Z","fields":{"index":{"default":null,"enums":[],"field_type":"Integer","max":null,"min":null,"regex":null,"required":false,"unique":false},"name":{"default":null,"enums":[],"field_type":"String","max":null,"min":null,"regex":null,"required":false,"unique":false}},"last_modified":"2026-11-29T16:24:48.553298Z","primary_key_alias":"id","version":1}}
 
 === List Collections ===
 All collections (27):
-  - schema_products_client_go
-  - schema_employees_client_ts
+  - chat_turns__ek0_testing
+  - chat_tasks__ek0_testing
+  - schema_products_client_js
+  - schema_employees_client_go
   - schedules__ek0_testing
-  - schema_products_client_ts
-  - functions__ek0_testing
-  - agent_function_versions__ek0_testing
-  - schema_users_client_ts
-  - test_accounts
   - schema_users_client_js
   - chat_agent_configs__ek0_testing
-  - collection_utils_test_kt
+  - schema_products_client_ts
+  - agent_function_versions__ek0_testing
+  - test_accounts
   - schema_documents_client_js
   - schema_documents_client_go
-  - test_collection
-  - schema_employees_client_js
-  - audit__ek0_testing
+  - schema_employees_client_ts
+  - collection_utils_test_kt
   - schema_users_client_go
-  - schema_documents_client_ts
-  - chat_turns__ek0_testing
-  - chat_raw_completions__ek0_testing
-  - chat_goal_templates__ek0_testing
-  - schema_products_client_js
+  - schema_employees_client_js
   - chat_goals__ek0_testing
-  - schema_employees_client_go
+  - functions__ek0_testing
+  - schema_products_client_go
   - chat_configurations__ek0_testing
-  - chat_tasks__ek0_testing
+  - schema_users_client_ts
+  - test_collection
   - chat_messages__ek0_testing
+  - audit__ek0_testing
+  - chat_goal_templates__ek0_testing
+  - schema_documents_client_ts
+  - chat_raw_completions__ek0_testing
 
 === Check Non-Existent Collection ===
-Collection 'nonexistent_collection_xyz_473079484206916' exists: false
+Collection 'nonexistent_collection_xyz_516766471101375' exists: false
 
 === Cleanup ===
 Deleted collection 'collection_utils_test_kt'
@@ -650,7 +648,7 @@ Invoke them like:
 
 ✓ Cleaned up demo functions
 
-BUILD SUCCESSFUL in 8s
+BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientConvenienceMethods.kt ===
@@ -669,14 +667,14 @@ SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === Native Object Creation ===
-✓ Created record: EkoRecord(fields={id=StringValue(value=lrzPxN9w5gMYtJ5oXHdbblIs9kuj43Kax-FPWHwLF6BmrQe09mcWihDBz4EAx4vYhX_1B25bp98PrHFUZXYE5Q)})
+✓ Created record: EkoRecord(fields={id=StringValue(value=GMSBg6-3J5GKrcugYdWOW__9TAQg73uJffwspO5olae_r2083vAWQOn1dk4COrIhwsnrbVVuA4tvsiFb5xuqTQ)})
 
 === Upsert Operation ===
-✓ First upsert (update): EkoRecord(fields={age=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=29)}), name=ObjectValue(value={value=StringValue(value=Alice Johnson), type=StringValue(value=String)}), email=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=alice.j@newdomain.com)}), id=StringValue(value=lrzPxN9w5gMYtJ5oXHdbblIs9kuj43Kax-FPWHwLF6BmrQe09mcWihDBz4EAx4vYhX_1B25bp98PrHFUZXYE5Q), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)})})
+✓ First upsert (update): EkoRecord(fields={active=ObjectValue(value={type=StringValue(value=Boolean), value=BooleanValue(value=true)}), email=ObjectValue(value={value=StringValue(value=alice.j@newdomain.com), type=StringValue(value=String)}), age=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=29)}), id=StringValue(value=GMSBg6-3J5GKrcugYdWOW__9TAQg73uJffwspO5olae_r2083vAWQOn1dk4COrIhwsnrbVVuA4tvsiFb5xuqTQ), name=ObjectValue(value={value=StringValue(value=Alice Johnson), type=StringValue(value=String)})})
 ✓ Second upsert (insert): EkoRecord(fields={id=StringValue(value=new-user-id)})
 
 === Find One Operation ===
-✓ Found user by email: EkoRecord(fields={email=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=alice.j@newdomain.com)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Alice Johnson)}), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)}), id=StringValue(value=lrzPxN9w5gMYtJ5oXHdbblIs9kuj43Kax-FPWHwLF6BmrQe09mcWihDBz4EAx4vYhX_1B25bp98PrHFUZXYE5Q), age=ObjectValue(value={value=IntegerValue(value=29), type=StringValue(value=Integer)})})
+✓ Found user by email: EkoRecord(fields={id=StringValue(value=GMSBg6-3J5GKrcugYdWOW__9TAQg73uJffwspO5olae_r2083vAWQOn1dk4COrIhwsnrbVVuA4tvsiFb5xuqTQ), active=ObjectValue(value={type=StringValue(value=Boolean), value=BooleanValue(value=true)}), age=ObjectValue(value={value=IntegerValue(value=29), type=StringValue(value=Integer)}), name=ObjectValue(value={value=StringValue(value=Alice Johnson), type=StringValue(value=String)}), email=ObjectValue(value={value=StringValue(value=alice.j@newdomain.com), type=StringValue(value=String)})})
 ✓ User not found (as expected)
 
 === Exists Check ===
@@ -694,7 +692,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✅ All convenience methods demonstrated successfully!
 
-BUILD SUCCESSFUL in 8s
+BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientCryptoStages.kt ===
@@ -764,20 +762,20 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === Insert with TTL ===
 ✓ Inserted document with 10s TTL
-  Document ID: gNUwQwIa0uFfWYBNE9rw1rJogSi-UKGUt2bUbmGkgpzxoF_4q8tmpDmf1tIuiFNWKdxLyE4kLstkzX2nowi90g
+  Document ID: JjD5pHt02bZWnBiNgf8sCpIW1ElZVLZhKy7gnP2hYrQ5lEUbWmM-h3BHYp-I7uAbIC1wtEujl8T5yUl799eboA
 
 === Verify Document Exists ===
-✓ Document found: session_id, id, created_at, user_id, ttl
+✓ Document found: session_id, user_id, created_at, id, ttl
 
 === Insert with Longer TTL ===
 ✓ Inserted document with 1h TTL
-  Document ID: vS_Qs19--1W4RFMIR-F6dx-N5WXvwz2O-so-0IenXinbDqAtdO02drgH32Nqp6XzAR5bKjSYFjRcDF613i7i5w
+  Document ID: zg0tPvvDknKl4RawDnUKYAGItxgJewMF4g9LOm7P9lRSjgUQZqqsXqH_fctkLKiSEKGwHJ58XKlyC1kzkvT8iA
 
 === TTL Expiration ===
 ✓ Document will automatically expire after 10 seconds
 
 === Verify Long TTL Document ===
-✓ Long TTL document still exists: value, id, cache_key, ttl
+✓ Long TTL document still exists: id, cache_key, value, ttl
 
 === Delete Document ===
 ✓ Deleted document
@@ -809,11 +807,11 @@ Setting up edge cache collection...
 ✓ Cache entry created
 
 Creating edge cache lookup function...
-✓ Edge cache function created: lEQD6kh_oyRSfp3Os7iYRU0c0HGGHw5Oc6mu6A6lcM_ajAT888Wv5NtfD2Ug6eQLNer6BbgznNOC2dXMaYX6NQ
+✓ Edge cache function created: dnpyBs9Ds2gO9PfX6WRlojKespH0SVxMPivzWRQqp-Dxeiv1ows5_L23nfhUe4sdN6c1iXSdTP8VDp1d7foNTw
 
 Call 1: Cache lookup
 Found 1 cached entries
-Response time: 14ms
+Response time: 18ms
 
 Call 2: Cache lookup (connection warm)
 Found 1 cached entries
@@ -832,7 +830,7 @@ Response time: 3ms
 
 ✓ Example complete!
 
-BUILD SUCCESSFUL in 8s
+BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientFunctionComposition.kt ===
@@ -863,8 +861,8 @@ Building reusable functions that call each other...
 
 📊 Result from composed function:
    Records: 1
-   Name: {"type":"String","value":"User 1"}
-   Department: {"value":"engineering","type":"String"}
+   Name: {"value":"User 1","type":"String"}
+   Department: {"type":"String","value":"engineering"}
 
 🎯 Key Benefit: fetch_user can be reused by ANY function!
    No code duplication, single source of truth
@@ -877,13 +875,13 @@ Using KV cache + CallFunction for fast cache-aside pattern...
 ✅ Saved SWR function using composition: swr_user
 
 First call (cache miss - will fetch from API):
-   ⏱️  Duration: 73ms
+   ⏱️  Duration: 116ms
    📊 Records: 1
 
 Second call (cache hit - from cache):
    ⏱️  Duration: 3ms
    📊 Records: 1
-   🚀 Cache speedup: 24.3x faster!
+   🚀 Cache speedup: 38.7x faster!
 
 📝 Example 3: Multi-Level Function Composition
 
@@ -895,7 +893,7 @@ Building complex workflows from small, reusable pieces...
 
 📊 Result from 3-level nested composition:
    Records: 1
-   Name: {"type":"String","value":"User 1"}
+   Name: {"value":"User 1","type":"String"}
    Department: {"type":"String","value":"engineering"}
 
 🎯 Key Benefit: Each function is independently testable and reusable!
@@ -948,7 +946,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 📝 Example 1: Simple Query Function
 
-✅ Function saved: 7XoM5Q0mxTfqrcwUjPCrG_XR6eIo0TNhZWKDlNs5DflkBF0eUAQc5dM0oh8_Pd0PjGx4050dR5XT83Q2otBhcg
+✅ Function saved: QZnqfnB2M7t3e8FL7Gc--Iob9rm3xhxp54889tvtlC2jvjyPb2pZUOOQyEXYFT7q0EVoHSflDV684uHwMQPcpA
 📊 Found 5 records
 ⏱️  Execution time: 0ms
 
@@ -962,8 +960,8 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✅ Function saved
 📊 Statistics: 2 groups
-   {"status":{"value":"inactive","type":"String"},"count":{"type":"Integer","value":5},"avg_score":{"type":"Float","value":50.0}}
-   {"avg_score":{"type":"Float","value":60.0},"count":{"type":"Integer","value":5},"status":{"value":"active","type":"String"}}
+   {"count":{"type":"Integer","value":5},"avg_score":{"type":"Float","value":50.0},"status":{"value":"inactive","type":"String"}}
+   {"avg_score":{"type":"Float","value":60.0},"count":{"value":5,"type":"Integer"},"status":{"type":"String","value":"active"}}
 ⏱️  Execution time: 0ms
 
 📝 Example 4: function Management
@@ -1031,8 +1029,8 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✅ Function saved
 📊 Category breakdown:
-   {"category":{"type":"String","value":"Furniture"},"count":{"type":"Integer","value":3},"avg_price":{"value":365.6666666666667,"type":"Float"}}
-   {"category":{"type":"String","value":"Electronics"},"count":{"value":5,"type":"Integer"},"avg_price":{"type":"Float","value":367.0}}
+   {"count":{"type":"Integer","value":3},"category":{"type":"String","value":"Furniture"},"avg_price":{"value":365.6666666666667,"type":"Float"}}
+   {"count":{"type":"Integer","value":5},"category":{"value":"Electronics","type":"String"},"avg_price":{"type":"Float","value":367.0}}
 ⏱️  Execution time: 0ms
 
 🧹 Cleaning up...
@@ -1065,15 +1063,16 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✅ Chat function saved
 🤖 AI Response:
-   Vector databases are designed to store and search **embeddings**—numeric representations of text, images, audio, and other data. Their main benefits include:
+   Vector databases store and search **embeddings**—numeric representations of text, images, audio, or other data. Their main benefits include:
 
-- **Semantic search:** Find items with similar meaning, even when they don’t share exact keywords.
-- **Fast similarity lookup at scale:** Specialized indexes can efficiently search large collections of vectors.
-- **Better AI applications:** They can retrieve relevant context for chatbots, recommendation systems, and retrieval-augmented generation (RAG).
-- **Multimodal search:** Compare or retrieve content across formats, such as finding images from a text description.
-- **Metadata filtering:** Combine similarity search with filters like date, category, or access permissions.
+- **Semantic search:** Find items with similar meaning, even when they don’t share the same keywords.
+- **Fast similarity matching:** Search large collections for the nearest vectors efficiently.
+- **Better handling of unstructured data:** Support use cases involving documents, images, audio, and more.
+- **Personalization and recommendations:** Match users or items based on similarity.
+- **Support for AI applications:** Retrieve relevant information for retrieval-augmented generation (RAG) and other AI workflows.
+- **Metadata filtering:** Combine similarity search with filters such as date, category, or access permissions.
 
-They complement rather than replace traditional databases, which are generally better for exact matches, transactions, and structured data.
+They’re most useful when similarity matters more than exact matching; traditional databases are often better for structured queries and transactions.
 ⏱️  Execution time: 0ms
 
 📝 Example 2: Generate Embeddings
@@ -1092,7 +1091,7 @@ They complement rather than replace traditional databases, which are generally b
    ✅ Chat completions with system/user messages
    ✅ Embedding generation for text
 
-BUILD SUCCESSFUL in 12s
+BUILD SUCCESSFUL in 11s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientFunctionsComplete.kt ===
@@ -1117,7 +1116,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 📝 Example 1: FindAll + Group (Simple Aggregation)
 
-✅ Function saved: 7zHt78rofe3LsBI_Vgpwcdu5cqJ_Xt7ONE4CnEXMxWnSPU2jkxbUt2BFEGIgn2MT64dJkIkjP50wVpasE-XEzg
+✅ Function saved: lsnWdlLRMGPgKrG8y_WHkDf18RrSy90pkYDVSivGsFx_wyUdcbijKGK6yAHCxoqLkw3RE-nxLIGfEZkAZOvRgg
 📊 Found 2 category groups
 
 📝 Example 2: Simple Product Listing
@@ -1146,7 +1145,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
    ✅ Multi-stage pipelines (FindAll → Group → Count)
    ✅ Function management (save, call, delete)
 
-BUILD SUCCESSFUL in 8s
+BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientFunctionsCrud.kt ===
@@ -1177,8 +1176,8 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✅ Function saved
 📊 User counts by status:
+   {"status":{"type":"String","value":"active"},"count":{"type":"Integer","value":7}}
    {"status":{"value":"inactive","type":"String"},"count":{"type":"Integer","value":3}}
-   {"count":{"type":"Integer","value":7},"status":{"type":"String","value":"active"}}
 ⏱️  Execution time: 0ms
 
 🧹 Cleaning up...
@@ -1214,31 +1213,31 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 📝 Example 1: Inserting Records with Wrapped Types
 
-✅ Inserted order: StringValue(value=CiS1rKpyPXGiexrjQIyQ_CwIBtaafAko-iK4Y5MmC4zoexIxCuhfPifz08j2Xvit1UTARn2Zj2tMpktzmmvZIw)
+✅ Inserted order: StringValue(value=mMbS9s4SeqL5EFjZqYTKBR4UVb9J61CQ_e9CWItmj4H7uVOc_ok4V-lB6V5y0Eg4Z_ZnHcHQDKxn47Zvs3P9Qg)
 ✅ Inserted 2 products
 
 📝 Example 2: function with Wrapped Type Parameters
 
-✅ Function saved: bqYY5VjWNTGewC1CUx3dTah3w5yDIHA5I54soBuQW-EUhLMpfOSff6Bjg50kifqqZn7jKzivBOh-iYDburywAA
+✅ Function saved: j9-UuUo6FU0wB8CQnNoZ2dG6bpcEpwcvcTTy-2eotzFKO3Q5e0_WgxEMl842jBPelrpiaCBnkYJpMQvlatrh5A
 📊 Created order via function
 ⏱️  Execution time: 0ms
 
 📝 Example 3: Basic KV Store Operations
 
 ✅ Set session data
-📊 Retrieved session: {"value":{"role":"admin","userId":"user_abc"},"type":"Object"}
+📊 Retrieved session: {"type":"Object","value":{"role":"admin","userId":"user_abc"}}
 ✅ Set cached data with 1 hour TTL
 🗑️  Deleted session
 
 📝 Example 4: KV Operations in Functions
 
-✅ Function saved: t_BSTcrbgxRxn7jqseQ8YJMzhaiKOBOO_WNfsGOwfgSsYK_cfICh_gal0wsoO091ojwOYCTdXX0mfXNGEXrHXA
+✅ Function saved: bti7Z6SJancwTb87PJoJTQcKAAyGaZ7NlrMpUH7tBh69i-OHbcasha21u4PF9JgXAvKNZHgCQjHBCgVmxzbnGg
 📊 Cached and retrieved product data
 ⏱️  Execution time: 0ms
 
 📝 Example 5: Combined Wrapped Types + KV Function
 
-✅ Function saved: s2qhguEBJc5x7QFgXrDuRSK0H6rlmzscBcZ2PiwS1Cs3DR5kabeF-25PaUso6BbSU3XHQnKJ5HkI6Cs1FuoSuw
+✅ Function saved: AS8xO-bI4XbL8cwMkr1JA7K-jS7g3xHkTDCscH3Cj1iakDb7PrSzIdWTXegNshPGUapy7q9XkfXFYCbZt0R-vA
 📊 Processed order with caching
 ⏱️  Stages executed: 3
 ⏱️  Execution time: 0ms
@@ -1279,11 +1278,11 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✅ Function saved
 📊 Found 5 documents
-   1. {"type":"String","value":"Vector Databases Explained"} ({"value":"Database","type":"String"})
-   2. {"value":"Natural Language Processing","type":"String"} ({"value":"AI","type":"String"})
-   3. {"type":"String","value":"Introduction to Machine Learning"} ({"type":"String","value":"AI"})
-   4. {"type":"String","value":"Getting Started with ekoDB"} ({"value":"Database","type":"String"})
-   5. {"type":"String","value":"Database Design Principles"} ({"type":"String","value":"Database"})
+   1. {"type":"String","value":"Natural Language Processing"} ({"value":"AI","type":"String"})
+   2. {"type":"String","value":"Vector Databases Explained"} ({"type":"String","value":"Database"})
+   3. {"value":"Database Design Principles","type":"String"} ({"value":"Database","type":"String"})
+   4. {"type":"String","value":"Introduction to Machine Learning"} ({"value":"AI","type":"String"})
+   5. {"value":"Getting Started with ekoDB","type":"String"} ({"value":"Database","type":"String"})
 ⏱️  Execution time: 0ms
 
 📝 Example 2: Count Documents by Category
@@ -1291,7 +1290,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✅ Function saved
 📊 Documents by category:
    {"category":{"type":"String","value":"AI"},"count":{"type":"Integer","value":2}}
-   {"count":{"type":"Integer","value":3},"category":{"value":"Database","type":"String"}}
+   {"category":{"value":"Database","type":"String"},"count":{"value":3,"type":"Integer"}}
 ⏱️  Execution time: 0ms
 
 🧹 Cleaning up...
@@ -1318,10 +1317,10 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Kotlin Client - Goals, Tasks & Agents Example ===
 
 --- Creating goal ---
-Created goal: CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg
+Created goal: OpAsxSvX3x4SDqyMBXaRUdwIK7YtoZdgw9-HJNmfpkW1MfmZGR7YTi1nmTrVIs2lqnV1z5rWIOnQ9TEi9BNpBg
 
 --- Listing goals ---
-Goals: {"count":1,"goals":[{"created_at":{"type":"DateTime","value":"2026-11-29T04:19:13.525142+00:00"},"description":{"type":"String","value":"Ship the next major release"},"id":"CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg","owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"status":{"type":"String","value":"pending"},"steps":{"type":"String","value":"[{\"description\":\"Run test suite\"},{\"description\":\"Build release artifacts\"},{\"description\":\"Deploy to production\"}]"},"title":{"type":"String","value":"Deploy v2.0"},"updated_at":{"type":"DateTime","value":"2026-11-29T04:19:13.525142+00:00"}}],"total":1}
+Goals: {"count":1,"goals":[{"created_at":{"type":"DateTime","value":"2026-11-29T16:27:24.662604+00:00"},"description":{"type":"String","value":"Ship the next major release"},"id":"OpAsxSvX3x4SDqyMBXaRUdwIK7YtoZdgw9-HJNmfpkW1MfmZGR7YTi1nmTrVIs2lqnV1z5rWIOnQ9TEi9BNpBg","owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"status":{"type":"String","value":"pending"},"steps":{"type":"String","value":"[{\"description\":\"Run test suite\"},{\"description\":\"Build release artifacts\"},{\"description\":\"Deploy to production\"}]"},"title":{"type":"String","value":"Deploy v2.0"},"updated_at":{"type":"DateTime","value":"2026-11-29T16:27:24.662604+00:00"}}],"total":1}
 
 --- Getting goal ---
 Fetched: {"type":"String","value":"Deploy v2.0"}
@@ -1330,13 +1329,13 @@ Fetched: {"type":"String","value":"Deploy v2.0"}
 Updated description: {"type":"String","value":"Ship v2.0 with full test coverage"}
 
 --- Searching goals ---
-Search results: {"count":1,"items":[{"_score":12.870000000000001,"created_at":{"type":"DateTime","value":"2026-11-29T04:19:13.525142+00:00"},"description":{"type":"String","value":"Ship v2.0 with full test coverage"},"id":"CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg","owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"status":{"type":"String","value":"pending"},"steps":{"type":"String","value":"[{\"description\":\"Run test suite\"},{\"description\":\"Build release artifacts\"},{\"description\":\"Deploy to production\"}]"},"title":{"type":"String","value":"Deploy v2.0"},"updated_at":{"type":"DateTime","value":"2026-11-29T04:19:13.546350+00:00"}}]}
+Search results: {"count":1,"items":[{"_score":12.870000000000001,"created_at":{"type":"DateTime","value":"2026-11-29T16:27:24.662604+00:00"},"description":{"type":"String","value":"Ship v2.0 with full test coverage"},"id":"OpAsxSvX3x4SDqyMBXaRUdwIK7YtoZdgw9-HJNmfpkW1MfmZGR7YTi1nmTrVIs2lqnV1z5rWIOnQ9TEi9BNpBg","owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"status":{"type":"String","value":"pending"},"steps":{"type":"String","value":"[{\"description\":\"Run test suite\"},{\"description\":\"Build release artifacts\"},{\"description\":\"Deploy to production\"}]"},"title":{"type":"String","value":"Deploy v2.0"},"updated_at":{"type":"DateTime","value":"2026-11-29T16:27:24.682113+00:00"}}]}
 
 --- Goal step lifecycle ---
-Step 0 started: "CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg"
-Step 0 completed: "CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg"
-Step 1 started: "CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg"
-Step 1 failed: "CduxOlcXDf_79csNbw7ybkMqMBhyA5OQR1U0xLl9S1-iYabwhMtB16vV0f4bb2FpigQqVBeXyAOjt1q3aqm9Lg"
+Step 0 started: "OpAsxSvX3x4SDqyMBXaRUdwIK7YtoZdgw9-HJNmfpkW1MfmZGR7YTi1nmTrVIs2lqnV1z5rWIOnQ9TEi9BNpBg"
+Step 0 completed: "OpAsxSvX3x4SDqyMBXaRUdwIK7YtoZdgw9-HJNmfpkW1MfmZGR7YTi1nmTrVIs2lqnV1z5rWIOnQ9TEi9BNpBg"
+Step 1 started: "OpAsxSvX3x4SDqyMBXaRUdwIK7YtoZdgw9-HJNmfpkW1MfmZGR7YTi1nmTrVIs2lqnV1z5rWIOnQ9TEi9BNpBg"
+Step 1 failed: "OpAsxSvX3x4SDqyMBXaRUdwIK7YtoZdgw9-HJNmfpkW1MfmZGR7YTi1nmTrVIs2lqnV1z5rWIOnQ9TEi9BNpBg"
 
 --- Completing goal ---
 Goal status after complete: {"type":"String","value":"pending_review"}
@@ -1348,10 +1347,10 @@ Goal status after approve: {"type":"String","value":"in_progress"}
 Goal status after reject: {"type":"String","value":"failed"}
 
 --- Creating task ---
-Created task: DtpomDx3nfQcFb8-STn0v364KAUIcmRKGjbL6QAglakMTi2wgCK8FzcOn4a_leV6k9_Wa6ZNMr2Md806ooNMEA
+Created task: -hdOSI5c_bRV_TB-1AbiBxlfbjnUF1da_qqAIorinIX-ou6Sr4kfb4Rc4xQ6rW5OGIC-K5dQjX7Wzxwb3Tux8A
 
 --- Listing tasks ---
-Tasks: {"count":1,"items":[{"cron":{"type":"String","value":"0 2 * * *"},"description":{"type":"String","value":"Full database backup every night at 2 AM"},"id":"DtpomDx3nfQcFb8-STn0v364KAUIcmRKGjbL6QAglakMTi2wgCK8FzcOn4a_leV6k9_Wa6ZNMr2Md806ooNMEA","name":{"type":"String","value":"Nightly Backup"},"owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}}}],"total":1}
+Tasks: {"count":1,"items":[{"cron":{"type":"String","value":"0 2 * * *"},"description":{"type":"String","value":"Full database backup every night at 2 AM"},"id":"-hdOSI5c_bRV_TB-1AbiBxlfbjnUF1da_qqAIorinIX-ou6Sr4kfb4Rc4xQ6rW5OGIC-K5dQjX7Wzxwb3Tux8A","name":{"type":"String","value":"Nightly Backup"},"owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}}}],"total":1}
 
 --- Getting task ---
 Task name: {"type":"String","value":"Nightly Backup"}
@@ -1378,10 +1377,10 @@ Due tasks: {"count":0,"items":[]}
 Tasks deleted
 
 --- Creating agent ---
-Created agent: 6tw1f8xN0bFSu87iDGFxDY6ZslP1JcAylJ8mcZah3_lr--QiM8QXfw2YhxnvuaG0DIy7_0Aj_HeDl69YAhqd0w — null
+Created agent: gaXtqRsiio8m9Pw87Z65XReHAIdlAIROc3PcQRhpO0eQV95LCLu2EGmXK2-jCVHT_v3DEkGCEtQD_osNfOIUVA — null
 
 --- Listing agents ---
-Agents: {"count":1,"items":[{"deployment_id":{"type":"String","value":"deploy_kt_example"},"id":"6tw1f8xN0bFSu87iDGFxDY6ZslP1JcAylJ8mcZah3_lr--QiM8QXfw2YhxnvuaG0DIy7_0Aj_HeDl69YAhqd0w","llm_model":{"type":"String","value":"gpt-6-luna"},"name":{"type":"String","value":"DataBot"},"owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"run_policy":{"type":"String","value":"{\"trigger\":{\"allow_write_operations\":false,\"write_tools\":[]},\"eval\":{\"allow_write_operations\":false,\"write_tools\":[]},\"customer\":{\"allow_write_operations\":false,\"write_tools\":[]}}"},"system_prompt":{"type":"String","value":"You are a data analysis assistant."}}],"total":1}
+Agents: {"count":1,"items":[{"deployment_id":{"type":"String","value":"deploy_kt_example"},"id":"gaXtqRsiio8m9Pw87Z65XReHAIdlAIROc3PcQRhpO0eQV95LCLu2EGmXK2-jCVHT_v3DEkGCEtQD_osNfOIUVA","llm_model":{"type":"String","value":"gpt-6-luna"},"name":{"type":"String","value":"DataBot"},"owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"run_policy":{"type":"String","value":"{\"trigger\":{\"allow_write_operations\":false,\"write_tools\":[]},\"eval\":{\"allow_write_operations\":false,\"write_tools\":[]},\"customer\":{\"allow_write_operations\":false,\"write_tools\":[]}}"},"system_prompt":{"type":"String","value":"You are a data analysis assistant."}}],"total":1}
 
 --- Getting agent by ID ---
 Agent: {"type":"String","value":"DataBot"}
@@ -1394,7 +1393,7 @@ Updated agent system_prompt
 
 --- Agents by deployment ---
 Agents for deployment: {"count":0,"items":[]}
-WARNING: agents-by-deployment omitted created agent 6tw1f8xN0bFSu87iDGFxDY6ZslP1JcAylJ8mcZah3_lr--QiM8QXfw2YhxnvuaG0DIy7_0Aj_HeDl69YAhqd0w; TODO: check/fix the server-side deployment lookup
+WARNING: agents-by-deployment omitted created agent gaXtqRsiio8m9Pw87Z65XReHAIdlAIROc3PcQRhpO0eQV95LCLu2EGmXK2-jCVHT_v3DEkGCEtQD_osNfOIUVA; TODO: check/fix the server-side deployment lookup
 
 --- Deleting agent ---
 Agent deleted
@@ -1404,7 +1403,7 @@ Goals deleted
 
 === Example Complete ===
 
-BUILD SUCCESSFUL in 9s
+BUILD SUCCESSFUL in 10s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientGoalTemplates.kt ===
@@ -1423,10 +1422,10 @@ SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 --- Creating goal template ---
-Created template: Data Migration (id: 3OorVs9r2LQ8fPjZ8d1C5y92kH6TiWH8IM6GPMBElYQOstE4eIz8HAq5jIK6YPf7J9zZhw9OJgR0U44hscGBEA)
+Created template: Data Migration (id: 87YSRBeC6XZ5cuSBfkXSNgBmusfu_U2-IbuKt7qJZV4pXqolGZTknLaNzJqxX2NpsYTvX3p92AEMwe8aV84GQg)
 
 --- Listing templates ---
-Templates: {"count":1,"items":[{"description":{"type":"String","value":"Template for migrating data between schemas"},"id":"3OorVs9r2LQ8fPjZ8d1C5y92kH6TiWH8IM6GPMBElYQOstE4eIz8HAq5jIK6YPf7J9zZhw9OJgR0U44hscGBEA","owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"steps":{"type":"Array","value":[{"description":"Analyze source schema"},{"description":"Create target schema"},{"description":"Migrate records"},{"description":"Validate results"}]},"title":{"type":"String","value":"Data Migration"}}],"total":1}
+Templates: {"count":1,"items":[{"description":{"type":"String","value":"Template for migrating data between schemas"},"id":"87YSRBeC6XZ5cuSBfkXSNgBmusfu_U2-IbuKt7qJZV4pXqolGZTknLaNzJqxX2NpsYTvX3p92AEMwe8aV84GQg","owner":{"type":"Object","value":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"}},"steps":{"type":"Array","value":[{"description":"Analyze source schema"},{"description":"Create target schema"},{"description":"Migrate records"},{"description":"Validate results"}]},"title":{"type":"String","value":"Data Migration"}}],"total":1}
 
 --- Getting template ---
 Fetched: {"type":"String","value":"Data Migration"}
@@ -1489,7 +1488,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 ✓ Join operations example completed successfully
 
-BUILD SUCCESSFUL in 8s
+BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientJwtAuthFlow.kt ===
@@ -1545,13 +1544,13 @@ Linked order_002: null
 Linked inv_100: null
 
 --- Getting links ---
-Links for user:alice: [{"collection":"orders","document_id":"order_001","field_path":null,"created_at":"2026-11-29T04:19:49.924281Z","last_accessed":"2026-11-29T04:19:49.936698Z","metadata":{}},{"collection":"orders","document_id":"order_002","field_path":null,"created_at":"2026-11-29T04:19:49.927288Z","last_accessed":"2026-11-29T04:19:49.936698Z","metadata":{}},{"collection":"invoices","document_id":"inv_100","field_path":null,"created_at":"2026-11-29T04:19:49.933085Z","last_accessed":"2026-11-29T04:19:49.936698Z","metadata":{}}]
+Links for user:alice: [{"collection":"orders","document_id":"order_002","field_path":null,"created_at":"2026-11-29T16:28:01.658258Z","last_accessed":"2026-11-29T16:28:01.667520Z","metadata":{}},{"collection":"orders","document_id":"order_001","field_path":null,"created_at":"2026-11-29T16:28:01.655271Z","last_accessed":"2026-11-29T16:28:01.667520Z","metadata":{}},{"collection":"invoices","document_id":"inv_100","field_path":null,"created_at":"2026-11-29T16:28:01.663727Z","last_accessed":"2026-11-29T16:28:01.667520Z","metadata":{}}]
 
 --- Unlinking document ---
 Unlinked order_002: null
 
 --- Verifying remaining links ---
-Remaining links: [{"collection":"orders","document_id":"order_001","field_path":null,"created_at":"2026-11-29T04:19:49.924281Z","last_accessed":"2026-11-29T04:19:49.943118Z","metadata":{}},{"collection":"invoices","document_id":"inv_100","field_path":null,"created_at":"2026-11-29T04:19:49.933085Z","last_accessed":"2026-11-29T04:19:49.943118Z","metadata":{}}]
+Remaining links: [{"collection":"invoices","document_id":"inv_100","field_path":null,"created_at":"2026-11-29T16:28:01.663727Z","last_accessed":"2026-11-29T16:28:01.674022Z","metadata":{}},{"collection":"orders","document_id":"order_001","field_path":null,"created_at":"2026-11-29T16:28:01.655271Z","last_accessed":"2026-11-29T16:28:01.674022Z","metadata":{}}]
 
 --- Cleanup ---
 Unlinked remaining documents
@@ -1581,26 +1580,26 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Set key: user:123
 
 === KV Get ===
-✓ Retrieved value: {"value":{"email":"alice@example.com","role":"admin","name":"Alice"},"type":"Object"}
+✓ Retrieved value: {"value":{"name":"Alice","email":"alice@example.com","role":"admin"},"type":"Object"}
 
 === KV Set with TTL ===
 ✓ Set key with 10s TTL: session:abc123
 
 === Verify TTL Key ===
-✓ Session value: {"type":"Object","value":{"user_id":"123","created_at":1795925998982}}
+✓ Session value: {"value":{"created_at":1795969690800,"user_id":"123"},"type":"Object"}
   (Will expire in 10 seconds)
 
 === KV Batch Set ===
 ✓ Batch set 3 keys
-  kv_ops_kt_1795925998876:config:db: success
-  kv_ops_kt_1795925998876:config:cache: success
-  kv_ops_kt_1795925998876:config:api: success
+  kv_ops_kt_1795969690690:config:db: success
+  kv_ops_kt_1795969690690:config:cache: success
+  kv_ops_kt_1795969690690:config:api: success
 
 === KV Batch Get ===
 ✓ Batch retrieved 3 values
-  kv_ops_kt_1795925998876:config:db: {"port":5432,"host":"localhost"}
-  kv_ops_kt_1795925998876:config:cache: {"enabled":true,"ttl":"2026-11-29T05:19:58.993656Z"}
-  kv_ops_kt_1795925998876:config:api: {"timeout":30,"retries":3}
+  kv_ops_kt_1795969690690:config:db: {"host":"localhost","port":5432}
+  kv_ops_kt_1795969690690:config:cache: {"enabled":true,"ttl":"2026-11-29T17:28:10.814460Z"}
+  kv_ops_kt_1795969690690:config:api: {"retries":3,"timeout":30}
 
 === KV Exists ===
 ✓ Key exists: true
@@ -1619,9 +1618,9 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === KV Batch Delete ===
 ✓ Batch deleted 3 keys
-  kv_ops_kt_1795925998876:config:db: deleted
-  kv_ops_kt_1795925998876:config:cache: deleted
-  kv_ops_kt_1795925998876:config:api: deleted
+  kv_ops_kt_1795969690690:config:db: deleted
+  kv_ops_kt_1795969690690:config:cache: deleted
+  kv_ops_kt_1795969690690:config:api: deleted
 
 === Example Complete ===
 
@@ -1782,8 +1781,8 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === Query 3: Sort by score (descending) ===
 ✓ Top 3 scores:
   - Score: ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=95)})
-  - Score: ObjectValue(value={value=IntegerValue(value=92), type=StringValue(value=Integer)})
-  - Score: ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=88)})
+  - Score: ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=92)})
+  - Score: ObjectValue(value={value=IntegerValue(value=88), type=StringValue(value=Integer)})
 
 === Query 4: Complex (score > 80 AND age >= 25) ===
 ✓ Found 4 high-scoring adults
@@ -1794,7 +1793,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === Query 6: Pagination (skip 2, limit 2) ===
 ✓ Page 2 (2 records):
   - ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Charlie)})
-  - ObjectValue(value={value=StringValue(value=Diana), type=StringValue(value=String)})
+  - ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Diana)})
 
 === Query 7: Contains (name contains 'a') ===
 ✓ Found 2 names containing 'a'
@@ -1823,17 +1822,17 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Raw Completion Stream (SSE) Example ===
 
 --- Basic SSE Raw Completion ---
-Response: It depends on the color system: **red, yellow, and blue** are the traditional paint primaries; **red, green, and blue** are the primaries of light.
+Response: It depends on the context: **red, yellow, and blue** are the traditional paint primaries; **red, green, and blue** are the primary colors of light.
 
 --- Structured Output via SSE ---
 JSON response: [
   {"name": "Earth", "diameter_km": 12742},
   {"name": "Mars", "diameter_km": 6779},
-  {"name": "Jupiter", "diameter_km": 139820}
+  {"name": "Venus", "diameter_km": 12104}
 ]
 
 --- Blocking HTTP (for comparison) ---
-Blocking response: Hello!
+Blocking response: Hello! I hope you’re having a great day.
 
 === Done ===
 
@@ -1856,10 +1855,10 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Kotlin Client - Schedules Example ===
 
 --- Creating schedule ---
-Created schedule: 9e5a6509-e79b-4980-8477-391dbdeb1924 — "Hourly Health Check"
+Created schedule: 59fac551-54ef-43c5-b056-a9a256eaabcd — "Hourly Health Check"
 
 --- Listing schedules ---
-Schedules: {"count":1,"schedules":[{"created_at":"2026-11-29T04:20:57.186914Z","created_by":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"},"cron_expression":"0 0 * * * *","description":"Ping all services every hour","enabled":true,"function_label":"schedule_noop_kotlin_62444_1795926057065","id":"9e5a6509-e79b-4980-8477-391dbdeb1924","last_execution":null,"name":"Hourly Health Check","next_execution":"2026-11-29T05:00:00Z","parameters":{},"stats":{"avg_execution_time_ms":0.0,"failed_executions":0,"last_error":null,"successful_executions":0,"total_executions":0},"timezone":"UTC","updated_at":"2026-11-29T04:20:57.186914Z"}]}
+Schedules: {"count":1,"schedules":[{"created_at":"2026-11-29T16:29:08.171972Z","created_by":{"key_id":"3a0cdba0da7c060610042783cc758f1f","key_label":"default_admin"},"cron_expression":"0 0 * * * *","description":"Ping all services every hour","enabled":true,"function_label":"schedule_noop_kotlin_31765_1795969748047","id":"59fac551-54ef-43c5-b056-a9a256eaabcd","last_execution":null,"name":"Hourly Health Check","next_execution":"2026-11-29T17:00:00Z","parameters":{},"stats":{"avg_execution_time_ms":0.0,"failed_executions":0,"last_error":null,"successful_executions":0,"total_executions":0},"timezone":"UTC","updated_at":"2026-11-29T16:29:08.171972Z"}]}
 
 --- Schedule stats ---
 Active schedules: 0
@@ -1871,7 +1870,7 @@ Fetched: "Hourly Health Check" (cron: "0 0 * * * *")
 Updated cron: "0 */30 * * * *"
 
 --- Triggering schedule ---
-Trigger response: {"schedule_id":"9e5a6509-e79b-4980-8477-391dbdeb1924","status":"triggered"}
+Trigger response: {"schedule_id":"59fac551-54ef-43c5-b056-a9a256eaabcd","status":"triggered"}
 
 --- Pausing schedule ---
 Enabled after pause: false
@@ -1884,7 +1883,7 @@ Schedule deleted successfully
 
 === Example Complete ===
 
-BUILD SUCCESSFUL in 9s
+BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientSchemaManagement.kt ===
@@ -1906,16 +1905,16 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Created collection 'kotlin_schema_example' with schema
 
 === Inserting Valid Documents ===
-✓ Inserted user 1: StringValue(value=RE9dCVZ76-HEZl02ztqzaSXXNvUdbS-6lJNW7EbkqXP2_o-VuyXQtJlxrLzHXcIOdywDifsDlwyrO_O0PPHlZQ)
-✓ Inserted user 2: StringValue(value=V77PpPrLrophZ-iv591wtSbxzw_09awScJmtldwuCCHRBQB4pfiHgVh4vEQN7T2fQtEz_7tkAEZWqOdF8TE6nQ)
+✓ Inserted user 1: StringValue(value=hN-NosjkYyovvFR9zXPHu5d6eEDxFSY1FlWM4loFF5HPRggLZVFwDwndjxTR9ow0I53vvx24U75AUXgAAseCkw)
+✓ Inserted user 2: StringValue(value=aiu3HYdSSHLh5h9-IHp9PJPXV7n9Ttbz2YcFuth08OFoKQ0eFV_GnMRdbOxVNlrgUIrxle5PZYBjLJ45rRv4Lw)
 
 === Getting Schema ===
 ✓ Schema for kotlin_schema_example:
-  Fields: {"age":{"field_type":"Integer","default":null,"unique":false,"required":false,"enums":[],"max":null,"min":null,"regex":null},"status":{"field_type":"String","default":null,"unique":false,"required":false,"enums":[],"max":null,"min":null,"regex":null},"title":{"field_type":"String","default":null,"unique":false,"required":true,"enums":[],"max":null,"min":null,"regex":null},"email":{"field_type":"String","default":null,"unique":false,"required":true,"enums":[],"max":null,"min":null,"regex":null}}
+  Fields: {"status":{"field_type":"String","default":null,"unique":false,"required":false,"enums":[],"max":null,"min":null,"regex":null},"age":{"field_type":"Integer","default":null,"unique":false,"required":false,"enums":[],"max":null,"min":null,"regex":null},"title":{"field_type":"String","default":null,"unique":false,"required":true,"enums":[],"max":null,"min":null,"regex":null},"email":{"field_type":"String","default":null,"unique":false,"required":true,"enums":[],"max":null,"min":null,"regex":null}}
 
 === Listing Collections ===
 ✓ Total collections: 27
-  Sample: [schema_products_client_go, schema_employees_client_ts, schedules__ek0_testing, schema_products_client_ts, functions__ek0_testing]
+  Sample: [chat_turns__ek0_testing, chat_tasks__ek0_testing, schema_products_client_js, schema_employees_client_go, schedules__ek0_testing]
 
 === Updating Constraints on an Existing Field ===
 ✓ status: required = true, enums = ["active","pending"]
@@ -1943,12 +1942,12 @@ SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 Text results: 2; execution time: 0 ms
-{"type":"String","value":"Rust Programming Question"}: score=0.9162907318741551, matched=[title]
-{"type":"String","value":"Rust Programming Answer"}: score=0.9162907318741551, matched=[title]
+{"value":"Rust Programming Answer","type":"String"}: score=0.9162907318741551, matched=[title]
+{"value":"Rust Programming Question","type":"String"}: score=0.9162907318741551, matched=[title]
 Paired vector search: document=Rust Programming Answer, query=Rust Programming Question
 Filtered vector results: 2
 Custom-weight hybrid results: 3
-Raw search: {"results":[{"record":{"category":{"type":"String","value":"programming"},"query_embedding":{"value":[1.0,0.0,0.0],"type":"Vector"},"document_embedding":{"value":[0.0,1.0,0.0],"type":"Vector"},"id":"8sdNgH0GmUwfKi2_y4Xqap9wKtdHNX9_BibwbD3Tn0eY3bQgXwjhmrzLKrOfcZFqSQRTcy8KkCXdyn5zLIiDgA","title":{"value":"Rust Programming Question","type":"String"}},"score":1.0,"matched_fields":[]},{"record":{"query_embedding":{"type":"Vector","value":[0.0,1.0,0.0]},"document_embedding":{"type":"Vector","value":[1.0,0.0,0.0]},"category":{"value":"programming","type":"String"},"title":{"value":"Rust Programming Answer","type":"String"},"id":"zT5h89Ot56KKLxzkjjg7NlT40VNartnmyqkEnWIddAL0ewxvFodQl-iWRJhB96LKUe-vfhe2_ik5FRX0o-45sw"},"score":1.0,"matched_fields":[]}],"total":2,"execution_time_ms":0}
+Raw search: {"results":[{"record":{"category":{"value":"programming","type":"String"},"query_embedding":{"type":"Vector","value":[0.0,1.0,0.0]},"id":"Zfq3Cqgi3ArH6b9IjBNbCvK3_Fqf7U4tyw-WcGfp2E-JldDMoCoJEo5p5tdoCr6oRE9cjXP7nzWu_gJEf6o_2A","document_embedding":{"value":[1.0,0.0,0.0],"type":"Vector"},"title":{"type":"String","value":"Rust Programming Answer"}},"score":1.0,"matched_fields":[]},{"record":{"document_embedding":{"type":"Vector","value":[0.0,1.0,0.0]},"id":"J25GkRBtP_SHz21oW5M-Fu7BzNoVHZkL0RW8vWTjZm-2M3CDXtY-_RbQf9Qvd9WuP40vujnqkd_8pI_1wL8KdQ","category":{"type":"String","value":"programming"},"title":{"value":"Rust Programming Question","type":"String"},"query_embedding":{"type":"Vector","value":[1.0,0.0,0.0]}},"score":1.0,"matched_fields":[]}],"total":2,"execution_time_ms":0}
 
 BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
@@ -1969,11 +1968,11 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Kotlin Client - Simple CRUD Example ===
 
 === Create ===
-✓ Inserted user: EkoRecord(fields={id=StringValue(value=Y3CqzMNveMcAhUqQ6ZxkG3f0hRBQCJKmUPtfTVqhK28l0zxWp5ncAwUeqvs06hN-MiP0I4oiRYS2LioDvnRlyg)})
-  User ID: Y3CqzMNveMcAhUqQ6ZxkG3f0hRBQCJKmUPtfTVqhK28l0zxWp5ncAwUeqvs06hN-MiP0I4oiRYS2LioDvnRlyg
+✓ Inserted user: EkoRecord(fields={id=StringValue(value=OcAfdUMbe1Bpq9NJ3EDL0Qm5y9X4XYSa3OxGNcqSodiTCJyU637-F1NN8Ffu5fkxFL-2MDFoPPYmMKYnyB4Qzg)})
+  User ID: OcAfdUMbe1Bpq9NJ3EDL0Qm5y9X4XYSa3OxGNcqSodiTCJyU637-F1NN8Ffu5fkxFL-2MDFoPPYmMKYnyB4Qzg
 
 === Read ===
-✓ Found user by ID: EkoRecord(fields={created_at=ObjectValue(value={value=StringValue(value=Sat Nov 28 23:21:25 EST 2026), type=StringValue(value=String)}), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)}), email=ObjectValue(value={value=StringValue(value=alice@example.com), type=StringValue(value=String)}), age=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=28)}), user_id=ObjectValue(value={value=StringValue(value=550e8400-e29b-41d4-a716-446655440000), type=StringValue(value=String)}), name=ObjectValue(value={value=StringValue(value=Alice Johnson), type=StringValue(value=String)}), price=ObjectValue(value={value=FloatValue(value=99.99), type=StringValue(value=Float)}), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=tag1), StringValue(value=tag2), StringValue(value=tag3)])}), metadata=ObjectValue(value={type=StringValue(value=Object), value=ObjectValue(value={nested=ObjectValue(value={deep=BooleanValue(value=true)}), key=StringValue(value=value)})}), embedding=VectorValue(value=[0.1, 0.2, 0.3, 0.4, 0.5]), categories=ObjectValue(value={value=ArrayValue(value=[StringValue(value=electronics), StringValue(value=computers)]), type=StringValue(value=Array)}), data=ObjectValue(value={value=ArrayValue(value=[IntegerValue(value=104), IntegerValue(value=101), IntegerValue(value=108), IntegerValue(value=108), IntegerValue(value=111), IntegerValue(value=32), IntegerValue(value=119), IntegerValue(value=111), IntegerValue(value=114), IntegerValue(value=108), IntegerValue(value=100)]), type=StringValue(value=Array)}), id=StringValue(value=Y3CqzMNveMcAhUqQ6ZxkG3f0hRBQCJKmUPtfTVqhK28l0zxWp5ncAwUeqvs06hN-MiP0I4oiRYS2LioDvnRlyg)})
+✓ Found user by ID: EkoRecord(fields={name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Alice Johnson)}), metadata=ObjectValue(value={type=StringValue(value=Object), value=ObjectValue(value={nested=ObjectValue(value={deep=BooleanValue(value=true)}), key=StringValue(value=value)})}), email=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=alice@example.com)}), embedding=VectorValue(value=[0.1, 0.2, 0.3, 0.4, 0.5]), categories=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=electronics), StringValue(value=computers)])}), created_at=ObjectValue(value={value=StringValue(value=Sun Nov 29 11:29:35 EST 2026), type=StringValue(value=String)}), user_id=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=550e8400-e29b-41d4-a716-446655440000)}), data=ObjectValue(value={value=ArrayValue(value=[IntegerValue(value=104), IntegerValue(value=101), IntegerValue(value=108), IntegerValue(value=108), IntegerValue(value=111), IntegerValue(value=32), IntegerValue(value=119), IntegerValue(value=111), IntegerValue(value=114), IntegerValue(value=108), IntegerValue(value=100)]), type=StringValue(value=Array)}), id=StringValue(value=OcAfdUMbe1Bpq9NJ3EDL0Qm5y9X4XYSa3OxGNcqSodiTCJyU637-F1NN8Ffu5fkxFL-2MDFoPPYmMKYnyB4Qzg), tags=ObjectValue(value={value=ArrayValue(value=[StringValue(value=tag1), StringValue(value=tag2), StringValue(value=tag3)]), type=StringValue(value=Array)}), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)}), price=ObjectValue(value={value=FloatValue(value=99.99), type=StringValue(value=Float)}), age=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=28)})})
 
 === Extract Field Values (All Types) ===
 Extracted values:
@@ -1982,24 +1981,24 @@ Extracted values:
   age (Integer): 28
   active (Boolean): true
   price (Decimal): 99.99
-  created_at (DateTime): Sat Nov 28 23:21:25 EST 2026
+  created_at (DateTime): Sun Nov 29 11:29:35 EST 2026
   user_id (UUID): 550e8400-e29b-41d4-a716-446655440000
   tags (Array): [tag1, tag2, tag3]
   metadata (Object): {nested={deep=true}, key=value}
   embedding (Vector): [0.1, 0.2, 0.3, 0.4, 0.5]
   categories (Set): [electronics, computers]
   data (Bytes): 11 bytes
-Record fields: created_at, active, email, age, user_id, name, price, tags, metadata, embedding, categories, data, id
+Record fields: name, metadata, email, embedding, categories, created_at, user_id, data, id, tags, active, price, age
 
 === Update ===
-✓ Updated user: EkoRecord(fields={id=StringValue(value=Y3CqzMNveMcAhUqQ6ZxkG3f0hRBQCJKmUPtfTVqhK28l0zxWp5ncAwUeqvs06hN-MiP0I4oiRYS2LioDvnRlyg), created_at=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Sat Nov 28 23:21:25 EST 2026)}), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=tag1), StringValue(value=tag2), StringValue(value=tag3)])}), city=ObjectValue(value={value=StringValue(value=San Francisco), type=StringValue(value=String)}), data=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[IntegerValue(value=104), IntegerValue(value=101), IntegerValue(value=108), IntegerValue(value=108), IntegerValue(value=111), IntegerValue(value=32), IntegerValue(value=119), IntegerValue(value=111), IntegerValue(value=114), IntegerValue(value=108), IntegerValue(value=100)])}), email=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=alice@example.com)}), user_id=ObjectValue(value={value=StringValue(value=550e8400-e29b-41d4-a716-446655440000), type=StringValue(value=String)}), embedding=VectorValue(value=[0.1, 0.2, 0.3, 0.4, 0.5]), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)}), categories=ObjectValue(value={value=ArrayValue(value=[StringValue(value=electronics), StringValue(value=computers)]), type=StringValue(value=Array)}), metadata=ObjectValue(value={value=ObjectValue(value={nested=ObjectValue(value={deep=BooleanValue(value=true)}), key=StringValue(value=value)}), type=StringValue(value=Object)}), price=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=99.99)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Alice Johnson)}), age=ObjectValue(value={value=IntegerValue(value=29), type=StringValue(value=Integer)})})
+✓ Updated user: EkoRecord(fields={user_id=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=550e8400-e29b-41d4-a716-446655440000)}), data=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[IntegerValue(value=104), IntegerValue(value=101), IntegerValue(value=108), IntegerValue(value=108), IntegerValue(value=111), IntegerValue(value=32), IntegerValue(value=119), IntegerValue(value=111), IntegerValue(value=114), IntegerValue(value=108), IntegerValue(value=100)])}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Alice Johnson)}), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)}), metadata=ObjectValue(value={type=StringValue(value=Object), value=ObjectValue(value={nested=ObjectValue(value={deep=BooleanValue(value=true)}), key=StringValue(value=value)})}), id=StringValue(value=OcAfdUMbe1Bpq9NJ3EDL0Qm5y9X4XYSa3OxGNcqSodiTCJyU637-F1NN8Ffu5fkxFL-2MDFoPPYmMKYnyB4Qzg), city=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=San Francisco)}), embedding=VectorValue(value=[0.1, 0.2, 0.3, 0.4, 0.5]), price=ObjectValue(value={value=FloatValue(value=99.99), type=StringValue(value=Float)}), categories=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=electronics), StringValue(value=computers)])}), age=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=29)}), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=tag1), StringValue(value=tag2), StringValue(value=tag3)])}), email=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=alice@example.com)}), created_at=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Sun Nov 29 11:29:35 EST 2026)})})
 
 === Query ===
 ✓ Found 1 users matching query
-  - EkoRecord(fields={tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=tag1), StringValue(value=tag2), StringValue(value=tag3)])}), email=ObjectValue(value={value=StringValue(value=alice@example.com), type=StringValue(value=String)}), active=ObjectValue(value={value=BooleanValue(value=true), type=StringValue(value=Boolean)}), data=ObjectValue(value={value=ArrayValue(value=[IntegerValue(value=104), IntegerValue(value=101), IntegerValue(value=108), IntegerValue(value=108), IntegerValue(value=111), IntegerValue(value=32), IntegerValue(value=119), IntegerValue(value=111), IntegerValue(value=114), IntegerValue(value=108), IntegerValue(value=100)]), type=StringValue(value=Array)}), embedding=VectorValue(value=[0.1, 0.2, 0.3, 0.4, 0.5]), categories=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=electronics), StringValue(value=computers)])}), id=StringValue(value=Y3CqzMNveMcAhUqQ6ZxkG3f0hRBQCJKmUPtfTVqhK28l0zxWp5ncAwUeqvs06hN-MiP0I4oiRYS2LioDvnRlyg), age=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=29)}), metadata=ObjectValue(value={value=ObjectValue(value={nested=ObjectValue(value={deep=BooleanValue(value=true)}), key=StringValue(value=value)}), type=StringValue(value=Object)}), created_at=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Sat Nov 28 23:21:25 EST 2026)}), price=ObjectValue(value={type=StringValue(value=Float), value=FloatValue(value=99.99)}), city=ObjectValue(value={value=StringValue(value=San Francisco), type=StringValue(value=String)}), name=ObjectValue(value={value=StringValue(value=Alice Johnson), type=StringValue(value=String)}), user_id=ObjectValue(value={value=StringValue(value=550e8400-e29b-41d4-a716-446655440000), type=StringValue(value=String)})})
+  - EkoRecord(fields={user_id=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=550e8400-e29b-41d4-a716-446655440000)}), email=ObjectValue(value={value=StringValue(value=alice@example.com), type=StringValue(value=String)}), id=StringValue(value=OcAfdUMbe1Bpq9NJ3EDL0Qm5y9X4XYSa3OxGNcqSodiTCJyU637-F1NN8Ffu5fkxFL-2MDFoPPYmMKYnyB4Qzg), metadata=ObjectValue(value={value=ObjectValue(value={nested=ObjectValue(value={deep=BooleanValue(value=true)}), key=StringValue(value=value)}), type=StringValue(value=Object)}), tags=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=tag1), StringValue(value=tag2), StringValue(value=tag3)])}), active=ObjectValue(value={type=StringValue(value=Boolean), value=BooleanValue(value=true)}), price=ObjectValue(value={value=FloatValue(value=99.99), type=StringValue(value=Float)}), age=ObjectValue(value={value=IntegerValue(value=29), type=StringValue(value=Integer)}), created_at=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Sun Nov 29 11:29:35 EST 2026)}), embedding=VectorValue(value=[0.1, 0.2, 0.3, 0.4, 0.5]), categories=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[StringValue(value=electronics), StringValue(value=computers)])}), name=ObjectValue(value={value=StringValue(value=Alice Johnson), type=StringValue(value=String)}), data=ObjectValue(value={type=StringValue(value=Array), value=ArrayValue(value=[IntegerValue(value=104), IntegerValue(value=101), IntegerValue(value=108), IntegerValue(value=108), IntegerValue(value=111), IntegerValue(value=32), IntegerValue(value=119), IntegerValue(value=111), IntegerValue(value=114), IntegerValue(value=108), IntegerValue(value=100)])}), city=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=San Francisco)})})
 
 === Delete ===
-✓ Deleted user with ID: Y3CqzMNveMcAhUqQ6ZxkG3f0hRBQCJKmUPtfTVqhK28l0zxWp5ncAwUeqvs06hN-MiP0I4oiRYS2LioDvnRlyg
+✓ Deleted user with ID: OcAfdUMbe1Bpq9NJ3EDL0Qm5y9X4XYSa3OxGNcqSodiTCJyU637-F1NN8Ffu5fkxFL-2MDFoPPYmMKYnyB4Qzg
 
 ✓ Confirmed user was deleted
 
@@ -2008,7 +2007,7 @@ Record fields: created_at, active, email, age, user_id, name, price, tags, metad
 
 === Example Complete ===
 
-BUILD SUCCESSFUL in 9s
+BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientSimpleWebsocket.kt ===
@@ -2037,7 +2036,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === Find All via WebSocket ===
 ✓ WebSocket findAll result:
-  {"data":[{"name":{"type":"String","value":"Test User"},"id":"xnGEGPZs7EEyayEuFqWYnqSfRt_ZpXZxu_06xjzmxwnylGWGHO307Lrf3OnGILH1TdvamiD9QuzuSSD9PoyaPw","status":{"type":"String","value":"active"}}]}
+  {"data":[{"id":"WD0XhOD8kopoNQwYs-kfcFoWFrgnADc2dbrnVqvMAQyh4-Ggfu_uJgeeQAKh61njsn_DloAXjXCElJMS5fFCrw","name":{"type":"String","value":"Test User"},"status":{"type":"String","value":"active"}}]}
 
 === Close WebSocket ===
 ✓ WebSocket closed
@@ -2047,7 +2046,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 === Example Complete ===
 
-BUILD SUCCESSFUL in 7s
+BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientSwrNative.kt ===
@@ -2080,21 +2079,21 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 Example 1: Basic Native SWR
 ────────────────────────────────────────────────────────────────────────────────
 Single function replaces KvGet → If → HttpRequest → KvSet pipeline
-✓ Created native SWR function: github_user_native_kt (65Xkv67nn6pmqgE9u_LmTd7BrerOVcaybj8oOIIr3n6Ln0fvEmyB5QtpyasxRhRdqLYi0XMjTY07OCrCD5Cwfg)
+✓ Created native SWR function: github_user_native_kt (aOF5ACar0XfgH6rlPecX840_l6ie4M0AreXhvZx5SgJx2bfQfFnRAdGz__Ybe5DmSUssCLAHSgUnw-V9Ylcqcg)
 
 First call (cache miss - will fetch from GitHub API):
-  Response time: 141ms
+  Response time: 147ms
   Records returned: 1
 
 Second call (cache hit - instant from KV store):
-  Response time: 4ms
-  Speedup: 35.3x faster 🚀
+  Response time: 5ms
+  Speedup: 29.4x faster 🚀
 
 
 Example 2: SWR with Built-in Audit Trail
 ────────────────────────────────────────────────────────────────────────────────
 Optional collection parameter for automatic request logging
-✓ Created SWR function with audit trail: product_swr_audit_kt (FsbEvvpowaB8n1zqy8j6dRJUZOCu7DXtMgcs3F1XH3JjLCpn-gFsKQFdaMKvqQD2h4JocCj2FpOfOVLFGJX3CA)
+✓ Created SWR function with audit trail: product_swr_audit_kt (FPxfLyXY1r8BBqccBTkOwRlwH-WJBwsuuOhsdwKXj-wGKHXY24VSsGo6t6JMQlf8FY_oC9sxfGyTEOnZVgjQKQ)
 
 Fetching product (will create audit trail entry):
   ✓ Product fetched and cached
@@ -2105,7 +2104,7 @@ Fetching product (will create audit trail entry):
 Example 3: SWR in Multi-Function Pipeline
 ────────────────────────────────────────────────────────────────────────────────
 Fetch external data → Process → Store in collection
-✓ Created enrichment pipeline: user_enrichment_pipeline_kt (IdLONwUyu5EkGcAFIGMUsYEocUKPP3B9nZrhTHfwgY44tG2x3bjVIiwU0hzQLlnXLL57oUW7husgBBYkCssDjA)
+✓ Created enrichment pipeline: user_enrichment_pipeline_kt (LZaZRZ_xT7GB-ThULmdCBaZfXk9yOr2ZTaNMhV_p0xj8cRIXLOFIT06CuD6kjNUzqOgh2t5Hw-NE867bqhdsww)
 
 Running pipeline:
   ✓ Data fetched from API (cached 30m)
@@ -2116,7 +2115,7 @@ Running pipeline:
 Example 4: Dynamic TTL Configuration
 ────────────────────────────────────────────────────────────────────────────────
 TTL as parameter - supports duration strings, integers, ISO timestamps
-✓ Created dynamic TTL function: flexible_cache_kt (GD36QTZRxB8v0ymNT9Nz5mhgCDwAhFAi58qmwXQjlrPokipaXP0XviTh5km5oMpzvyteKnJoLLR2Dtvk4MYE_w)
+✓ Created dynamic TTL function: flexible_cache_kt (-2q2YHFXh0mR_p3-vD5DRW0P_HQEgaA6pNUp3w1yCxWTf7bAY4Mq45IjiB5GVKQf_n4NOQ8RmpiYmKY-hcJQHw)
   ✓ Cached with TTL: 5m (5 minutes)
   ✓ Cached with TTL: 1h (1 hour)
   ✓ Cached with TTL: 30s (30 seconds)
@@ -2162,7 +2161,7 @@ Step 1: Setting up cache collection...
 ✓ Cache entry created
 
 Step 2: Create SWR cache lookup function
-✓ Created SWR function: swr_cache_lookup_kt_1795926113171 (lxIwLTvcZNOfXMjTDyUxZ-yz-jG3h6hz23Jj0S15lM4AMI50ils7eFHtarhjFMbRnvbNz_LYEWhNUoTLmFoXPw)
+✓ Created SWR function: swr_cache_lookup_kt_1795969803688 (QqtxuToSRn4kDG4iFrStdLuyc44ThR-2YgSQjlNbnxLhtC6nwWGSRDhT_XFx4Td_Llwb1_Rrzw-NuS_QdJA8hw)
 
 Step 3: First call - Cache lookup
 Found 1 cached entries
@@ -2199,11 +2198,11 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ Client created
 
 === Setup: Creating Test Accounts ===
-Created Alice: $1000 - ID: xrolIeKoo9QjG268lxs28R4oIeujVCXdY3LruAcMODENqgrTRPCUqg2IiXrUb9JU54X9KN1Vm20UBEPuBrjgPA
-Created Bob: $500 - ID: g8KiTpUFLQ3ACwfJ1HtxAj82T8cJ8fYq8NH7Xys7lmhN1XiFuiWtWx1aHbKJOsF3GkLTJqVxSxRwnvsG2rMe9w
+Created Alice: $1000 - ID: 1wE0p2Ht5IWr73bBxWmeLite9IjTI9PWNVDqVsF77GlHnPCKSIVk7T64FlseocfRgYpifgHhOopTje0PVOPKnw
+Created Bob: $500 - ID: _rds9lfua_ZVyFKAOYJzvKeqG-eRNJVGVNY5p5ey0NkZt9Ml2t3atopiyb_6IJUG2Jf3lLkvGdENe73fObU_sA
 
 === Example 1: Begin Transaction ===
-Transaction ID (server-default isolation): 33b3bed9-b451-4e8d-8962-9552902b7bbe
+Transaction ID (server-default isolation): 060efb59-0a84-4b43-9cb7-148b64a0d541
 
 === Example 2: Operations within Transaction ===
 Updated Alice: $1000 → $800
@@ -2219,7 +2218,7 @@ Operations: 2
 ✓ Verified committed balances: Alice=$800, Bob=$700
 
 === Example 5: Rollback Demo ===
-New transaction: 9feb1e10-e37a-40f8-a9f9-70388afcda26
+New transaction: 9bc8024e-0c07-4b2c-871a-37ceeab64f18
 Updated Bob: $700 → $600 (in transaction)
 Status before rollback: Active
 ✓ Transaction rolled back
@@ -2250,7 +2249,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Kotlin Client - User Functions Example ===
 
 === Create User Function ===
-Created user function with ID: 6FwDsDZS2LD_KqdU3rFrKyD2yBIH0E2aUim9AsuW1lZFAqYxgpym3N2qAPtvrtAS4agbjlcjJGdlQhd2PaNkQQ
+Created user function with ID: vjkIl0yUmvIoE-ZKt1Ob6LEOWZ-2YFofTSdbmxX8lL-LyMtUCHYrW8G33dR6VOlbhhaWLzYQakd_jT40Pr5Huw
 
 === Get User Function ===
 Retrieved: "get_active_users_kt" - "Get Active Users (Kotlin)"
@@ -2258,11 +2257,11 @@ Description: "Fetches all users and filters by active status"
 
 === List All User Functions ===
 Found 10 user functions:
-  - "get_active_users_client_js": "Get Active Users (Updated)"
-  - "conc_demo_rl_fail_ts_39497_1795925554567": "Rate-limit (fail mode)"
-  - "get_active_users_kt": "Get Active Users (Kotlin)"
-  - "client_functions_get_active_users_kt": "Get Active Users (Updated)"
-  - "conc_demo_rl_fail_ts_50714_1795925672430": "Rate-limit (fail mode)"
+  - "conc_demo_rl_fail_ts_86599_1795969362882": "Rate-limit (fail mode)"
+  - "fetch_product_reviews_ts_89580_1795969374673": "Fetch Product with Reviews (Multi-API)"
+  - "fetch_product_reviews_ts_62433_1795969270788": "Fetch Product with Reviews (Multi-API)"
+  - "conc_demo_rl_skip_ts_86599_1795969362882": "Rate-limit (skip mode)"
+  - "conc_demo_rl_skip_ts_56246_1795969248887": "Rate-limit (skip mode)"
 
 === List User Functions by Tag ===
 Found 1 user functions with 'kotlin' tag:
@@ -2276,7 +2275,7 @@ User function deleted successfully
 
 === User Functions Example Complete ===
 
-BUILD SUCCESSFUL in 8s
+BUILD SUCCESSFUL in 9s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientWebsocketChatStream.kt ===
@@ -2294,14 +2293,14 @@ SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === WebSocket Chat Streaming Example (Kotlin) ===
 
-Created chat session: hA1MlS0Tb9THQBIGOfreDhuKFzh1y_oC4CS5Aka1mHlIE2NVbNAAeGLKAFC7mm0xwbPKZ85UwpzEayG4ocANPA
+Created chat session: s6JRGM505N7Ad5DFd2gxYTCYIXorHb3hF0YvAoK7gg-KEwmH8qvA-f26RquW9D3ZznRdgIG7YWKSKFBbLnhy6Q
 
 Sending message: 'What is the capital of France?'
 {"__progress":"received"}{"__progress":"generating","model":"gpt-5.6-luna","provider":"openai"}The capital of France is **Paris**.
 
 --- Stream ended ---
-Message ID: auYd8qribtntap5Rre5fVhOKSWzy-43nvz4O5POYZYL2hAwAEMyeB87kKJn5iWHbQ5FyuI2qJGNCBkn_iOo__Q
-Execution time: 879ms
+Message ID: elFSPSBWVRAsGkDp6uaLOs7fi-jqVhVzEtxBxlh0MOOKdI9bDKzA6IsHTgqkEemn_CgzS6ermEXvIVFodEei2w
+Execution time: 840ms
 Token usage: {"cached_input_tokens":0,"completion_tokens":13,"prompt_tokens":23,"thinking_tokens":0,"total_tokens":36}
 
 Full response: {"__progress":"received"}{"__progress":"generating","model":"gpt-5.6-luna","provider":"openai"}The capital of France is **Paris**....
@@ -2330,24 +2329,24 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ✓ WebSocket connected
 
 === Subscribing to 'ws_subscribe_example_kt' ===
-✓ Subscribed (subscription_id: sub_f385d2f682a14fd3b1088318aeaff288)
+✓ Subscribed (subscription_id: sub_1314c85fd88c4df39090a96c8c57d096)
 
 === Performing mutations to trigger notifications ===
 Inserting record 1...
-✓ Inserted: "khCbFhXGP6EHPzCYMr-ykO7q1_ARTSkrMl1hQKOuo2Ig7hPjhy4AFk-CBcSzLrNl2lgNDrZXbLc3DNCNbphB6w"
+✓ Inserted: "xL0MLPkx6BAVYQgU3P19xNEQh-ugQIS0JCNE-qA48N1piymDJ2jDQZcMf1Ati_tZLRL8MIrd9MZdlvqU_Eg0oQ"
 
   📡 Notification received:
      Event:      "insert"
      Collection: "ws_subscribe_example_kt"
-     Record IDs: ["khCbFhXGP6EHPzCYMr-ykO7q1_ARTSkrMl1hQKOuo2Ig7hPjhy4AFk-CBcSzLrNl2lgNDrZXbLc3DNCNbphB6w"]
-     Timestamp:  "2026-11-29T04:22:32.122164+00:00"
+     Record IDs: ["xL0MLPkx6BAVYQgU3P19xNEQh-ugQIS0JCNE-qA48N1piymDJ2jDQZcMf1Ati_tZLRL8MIrd9MZdlvqU_Eg0oQ"]
+     Timestamp:  "2026-11-29T16:30:41.644512+00:00"
 
 Inserting record 2...
-✓ Inserted: "XHizjteg6zyGWgtDoeSzethQRLT4HpNAbAX4agIr5JUXR6YD9gT2I4ttEsFBArYNZmJb4FLmS1fWkWX6XZAm7w"
+✓ Inserted: "FWWttgKXOydcvLVE3-AzJe4Adv3xFRilktfDfYQBE56fD348Jc53R4N-H7GBLA8Kv1DwlbYxmb2jMtUy0v70jg"
 
   📡 Notification received:
      Event:      "insert"
-     Record IDs: ["XHizjteg6zyGWgtDoeSzethQRLT4HpNAbAX4agIr5JUXR6YD9gT2I4ttEsFBArYNZmJb4FLmS1fWkWX6XZAm7w"]
+     Record IDs: ["FWWttgKXOydcvLVE3-AzJe4Adv3xFRilktfDfYQBE56fD348Jc53R4N-H7GBLA8Kv1DwlbYxmb2jMtUy0v70jg"]
 
 === Unsubscribing ===
 ✓ Unsubscribed: {"payload":{"data":{"collection":"ws_subscribe_example_kt","found":true,"unsubscribed":true}},"type":"Success"}
@@ -2355,7 +2354,7 @@ Inserting record 2...
 ✓ WebSocket subscription example completed successfully
 ✓ Deleted collection 'ws_subscribe_example_kt'
 
-BUILD SUCCESSFUL in 9s
+BUILD SUCCESSFUL in 8s
 2 actionable tasks: 2 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
 === Running Kotlin example: ClientWebsocketTtl.kt ===
@@ -2374,12 +2373,12 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 === ekoDB Kotlin Client - WebSocket TTL Example ===
 
 === Insert Test Data with TTL ===
-✓ Inserted document with TTL: StringValue(value=RjniiIRoMT3XuC-xRh-TjvXXLMU3Pbt2nlhWV0XH24KCsduWWTGc0tSt-bveYfzHvnSU69l7zgWU1D2ykNBXzA)
+✓ Inserted document with TTL: StringValue(value=2d0v9EJX5Pb7Nfb1Wt93K-Y5h8Gwz-bfoumC5tCfKNefWfK53e5gSSlf1ZtQuwKghGz_p9D0Q3-6n42kVvpYIw)
 
 === Query via WebSocket ===
 ✓ WebSocket connected
 ✓ Retrieved data via WebSocket:
-  {"data":[{"id":"RjniiIRoMT3XuC-xRh-TjvXXLMU3Pbt2nlhWV0XH24KCsduWWTGc0tSt-bveYfzHvnSU69l7zgWU1D2ykNBXzA","name":{"value":"WebSocket TTL Test","type":"String"},"created_at":{"value":1795926160803,"type":"Integer"},"value":{"value":42,"type":"Integer"},"ttl":"2026-11-29T05:22:40.903580Z"}]}
+  {"data":[{"id":"2d0v9EJX5Pb7Nfb1Wt93K-Y5h8Gwz-bfoumC5tCfKNefWfK53e5gSSlf1ZtQuwKghGz_p9D0Q3-6n42kVvpYIw","value":{"value":42,"type":"Integer"},"name":{"type":"String","value":"WebSocket TTL Test"},"created_at":{"type":"Integer","value":1795969850222},"ttl":"2026-11-29T17:30:50.325155Z"}]}
 
 ✓ WebSocket closed
 
@@ -2409,13 +2408,13 @@ SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 1. Basic insert (ripple enabled):
-   Inserted with ripple: EkoRecord(fields={id=StringValue(value=C86bWcsz5vXh85Lu_to9hAZ6vqvAZ28eC7PqLur4YmC8gicMNSP3c_8Mmb5wE8V8hKE6jLJbdLP99NSswYlTIw)})
+   Inserted with ripple: EkoRecord(fields={id=StringValue(value=vaBAqPGqZTk5n8k-_ahDLAG3-ECc5Fvfdj9iNeQCb4OfgxD2Veqr69xXsngpv8jE2P3Y-UIbSrrdR596bx9dDw)})
 
 2. Insert with bypass_ripple:
-   Inserted with bypass_ripple: EkoRecord(fields={id=StringValue(value=zd8NIhaR7ShNFMQPuHKpAiQL8N8hFnDHsiDc5MFViVwV2B18hvmQfEZgGV9Evoufcr8TjdEhB8_NvMIZ9A9tKw)})
+   Inserted with bypass_ripple: EkoRecord(fields={id=StringValue(value=scBLDUIe3ZvCSna9TmNkCQopdBZtzlvwVmIkRAOqBY0mp9RIos1qyOlDi9MGlKXapc3LwZac_t7ou5DTSizz1w)})
 
 3. Update with bypass_ripple:
-   Updated with bypass_ripple: EkoRecord(fields={price=ObjectValue(value={value=IntegerValue(value=150), type=StringValue(value=Integer)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Product 1)}), id=StringValue(value=C86bWcsz5vXh85Lu_to9hAZ6vqvAZ28eC7PqLur4YmC8gicMNSP3c_8Mmb5wE8V8hKE6jLJbdLP99NSswYlTIw)})
+   Updated with bypass_ripple: EkoRecord(fields={id=StringValue(value=vaBAqPGqZTk5n8k-_ahDLAG3-ECc5Fvfdj9iNeQCb4OfgxD2Veqr69xXsngpv8jE2P3Y-UIbSrrdR596bx9dDw), price=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=150)}), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Product 1)})})
 
 4. Delete with bypass_ripple:
    Deleted with bypass_ripple
@@ -2424,7 +2423,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
    Batch inserted with bypass_ripple: 2 records
 
 6. Upsert with bypass_ripple:
-   Upserted with bypass_ripple: EkoRecord(fields={id=StringValue(value=C86bWcsz5vXh85Lu_to9hAZ6vqvAZ28eC7PqLur4YmC8gicMNSP3c_8Mmb5wE8V8hKE6jLJbdLP99NSswYlTIw), name=ObjectValue(value={type=StringValue(value=String), value=StringValue(value=Upsert Product)}), price=ObjectValue(value={value=IntegerValue(value=500), type=StringValue(value=Integer)})})
+   Upserted with bypass_ripple: EkoRecord(fields={id=StringValue(value=vaBAqPGqZTk5n8k-_ahDLAG3-ECc5Fvfdj9iNeQCb4OfgxD2Veqr69xXsngpv8jE2P3Y-UIbSrrdR596bx9dDw), price=ObjectValue(value={type=StringValue(value=Integer), value=IntegerValue(value=500)}), name=ObjectValue(value={value=StringValue(value=Upsert Product), type=StringValue(value=String)})})
 
 ✅ All bypass_ripple operations completed successfully!
 
