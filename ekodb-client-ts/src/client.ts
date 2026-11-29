@@ -2713,7 +2713,7 @@ export class EkoDBClient {
    * `client_tool_timeout_secs`, default 60s) so that slow user confirmations or
    * long-running client tools don't get the turn timed out before
    * {@link submitChatToolResult} arrives. Send it periodically while a client tool
-   * is still working. See ekoDB#530.
+   * is still working.
    */
   async submitChatToolKeepalive(chatId: string, callId: string): Promise<void> {
     await this.makeRequest(
