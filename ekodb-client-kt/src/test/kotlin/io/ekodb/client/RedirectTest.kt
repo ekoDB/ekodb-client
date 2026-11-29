@@ -5,9 +5,14 @@ import io.ekodb.client.admin.CreateApiKeyRequest
 import io.ekodb.client.admin.EkoDBAdminClient
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.HttpRedirect
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.websocket.WebSockets
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -101,29 +106,36 @@ class RedirectTest {
         }
     }
 
+    private fun assertNames(message: String, status: Int, target: String) {
+        assertTrue(status.toString() in message, "the refusal does not name status $status")
+        assertTrue(target in message, "the refusal does not name the target")
+    }
+
+    /** Names the kind of a leaked secret only: neither the secret nor the message is printed. */
+    private fun assertNoLeak(message: String, pathToo: Boolean = false) {
+        mapOf(
+            "user name" to "someone",
+            "password" to "hunter2",
+            "query" to "query-secret",
+            "fragment" to "fragment-secret",
+            "API key" to API_KEY,
+        ).forEach { (kind, secret) -> assertFalse(secret in message, "the refusal leaked the $kind") }
+        assertFalse(pathToo && "/moved" in message, "the refusal leaked the path")
+    }
+
     private fun assertRefused(message: String, status: Int, target: Mock) {
-        assertTrue(status.toString() in message, "$status not named: $message")
-        assertTrue("${target.url}/moved" in message, "target not named: $message")
-        listOf("someone", "hunter2", "query-secret", "fragment-secret", API_KEY).forEach {
-            assertFalse(it in message, "$it in $message")
-        }
+        assertNames(message, status, "${target.url}/moved")
+        assertNoLeak(message)
     }
 
     /** An admin refusal names the target's origin and no path: an admin path can name a key. */
     private fun assertRefusedAdmin(message: String, status: Int, target: Mock) {
-        assertTrue(status.toString() in message, "$status not named: $message")
-        assertTrue("${target.url}:" in message, "target not named: $message")
-        listOf("/moved", "someone", "hunter2", "query-secret", "fragment-secret", API_KEY).forEach {
-            assertFalse(it in message, "$it in $message")
-        }
+        assertNames(message, status, "${target.url}:")
+        assertNoLeak(message, pathToo = true)
     }
 
     private fun assertNothingReceived(target: Mock, label: String) {
-        assertEquals(emptyList(), target.seen.toList(), label)
-    }
-
-    private fun assertNoToken(target: Mock) {
-        assertEquals(emptyList(), target.seen.mapNotNull { it.authorization })
+        assertEquals(0, target.seen.size, "$label: the target was asked")
     }
 
     @Test
@@ -175,9 +187,10 @@ class RedirectTest {
                 val builder = EkoDBClient.builder().baseUrl(server.url).apiKey(API_KEY)
                 if (supplied) builder.httpClient(eagerClient())
 
-                failure { builder.build().listCollections() }
+                val message = failure { builder.build().listCollections() }
 
-                assertNoToken(target)
+                assertNames(message, 307, "http://$host:${target.port}/moved")
+                assertNothingReceived(target, "$host supplied=$supplied")
             }
         }
     }
@@ -209,10 +222,8 @@ class RedirectTest {
             failure { client.rawCompletionStreamWithProgress("system", "hi") {} },
         )
 
-        assertNoToken(target)
-        messages.forEach {
-            assertTrue("307" in it && "${target.url}/moved" in it, "not a refused redirect: $it")
-        }
+        messages.forEach { assertNames(it, 307, "${target.url}/moved") }
+        assertNothingReceived(target, "streams")
     }
 
     @Test
@@ -240,8 +251,28 @@ class RedirectTest {
             val message = failure { EkoDBAdminClient(server.url, API_KEY).listApiKeys() }
 
             assertNothingReceived(target, "$status")
-            assertRefused(message, status, target)
+            assertRefusedAdmin(message, status, target)
             assertEquals(1, server.hits("/api/auth/token"), "$status retried")
+        }
+    }
+
+    @Test
+    fun `an admin refresh after a 401 names the origin only`() {
+        for (status in listOf(307, 308)) {
+            val target = other()
+            val server = mock { path, earlier ->
+                when {
+                    path != "/api/auth/token" -> Reply(401)
+                    earlier == 0 -> token
+                    else -> Reply(status, targetWithSecrets(target))
+                }
+            }
+
+            val message = failure { EkoDBAdminClient(server.url, API_KEY).listApiKeys() }
+
+            assertNothingReceived(target, "$status")
+            assertRefusedAdmin(message, status, target)
+            assertEquals(2, server.hits("/api/auth/token"), "$status retried")
         }
     }
 
@@ -338,8 +369,8 @@ class RedirectTest {
         )
 
         messages.forEach {
-            assertTrue("307" in it && "${server.url}/moved" in it, it)
-            assertTrue("the redirect policy follows no redirect" in it, it)
+            assertNames(it, 307, "${server.url}/moved")
+            assertTrue("the redirect policy follows no redirect" in it, "the refusal does not say why")
         }
         assertEquals(0, server.hits("/moved"))
     }
@@ -350,18 +381,20 @@ class RedirectTest {
 
         val message = failure { client(server.url).listCollections() }
 
-        assertTrue("too many redirects" in message, message)
+        assertTrue("too many redirects" in message, "the refusal does not say the limit was reached")
         assertEquals(11, server.hits("/api/collections"))
     }
 
     @Test
     fun `a target that cannot be read is not quoted`() {
-        val server = mock { _, _ -> Reply(307, "http://someone:hunter2@[::1") }
+        // The user information of this address must not reach the message.
+        val server = redirectingData(307, "http://someone:hunter2@[::1")
 
         val message = failure { client(server.url).listCollections() }
 
-        assertTrue("an unreadable address" in message, message)
-        assertFalse("hunter2" in message, message)
+        assertTrue("an unreadable address" in message, "the refusal does not say the address cannot be read")
+        assertTrue("the server named an address that cannot be read" in message, "the refusal gives another reason")
+        assertNoLeak(message)
     }
 
     @Test
@@ -371,8 +404,65 @@ class RedirectTest {
 
         val message = failure { EkoDBAdminClient(server.url, API_KEY).revokeApiKey("a-key-to-revoke") }
 
-        assertTrue("307" in message, message)
-        assertFalse("a-key-to-revoke" in message, message)
+        assertTrue("307" in message, "the refusal does not name the status")
+        assertFalse("a-key-to-revoke" in message, "the refusal leaked the key")
         assertNothingReceived(target, "revoke")
+    }
+
+    /**
+     * A client whose data request to [base] is redirected to [location], answered
+     * there with a collection list, and the URLs the engine was asked for.
+     */
+    private fun movedBy(base: String, location: String): Pair<EkoDBClient, List<String>> {
+        val asked = CopyOnWriteArrayList<String>()
+        val json = headersOf(HttpHeaders.ContentType, "application/json")
+        val engine = MockEngine { request ->
+            asked.add(request.url.toString())
+            when (request.url.encodedPath) {
+                "/api/auth/token" -> respond(token.body, headers = json)
+                "/moved" -> respond("""{"collections":["things"]}""", headers = json)
+                else -> respond("", HttpStatusCode.TemporaryRedirect, headersOf(HttpHeaders.Location, location))
+            }
+        }
+        val http = HttpClient(engine) { install(ContentNegotiation) { json() } }
+        return EkoDBClient.builder().baseUrl(base).apiKey(API_KEY).httpClient(http).build() to asked
+    }
+
+    @Test
+    fun `another spelling of the origin is followed`() = runBlocking<Unit> {
+        for ((base, location) in listOf(
+            "http://db.example" to "http://db.example:80/moved",
+            "https://db.example:443" to "https://db.example/moved",
+            "https://db.example" to "https://DB.Example:443/moved",
+            "https://db.example" to "HTTPS://db.example/moved",
+            "http://[::1]" to "http://[::1]:80/moved",
+            "http://[::1]:8080" to "http://[::1]:8080/moved",
+            "https://[2001:db8::a]" to "https://[2001:DB8::A]:443/moved",
+        )) {
+            val (sdk, asked) = movedBy(base, location)
+
+            assertEquals(listOf("things"), sdk.listCollections(), "$base to $location")
+            assertEquals(3, asked.size, "$base to $location")
+        }
+    }
+
+    @Test
+    fun `another origin is refused, a change of scheme included`() {
+        for ((base, location) in listOf(
+            "http://db.example" to "https://db.example/moved",
+            "https://db.example" to "http://db.example/moved",
+            "https://db.example:8443" to "http://db.example:8443/moved",
+            "http://db.example" to "http://db.example:443/moved",
+            "https://db.example" to "https://db.example:8443/moved",
+            "http://[::1]:8080" to "http://[::2]:8080/moved",
+            "https://db.example" to "https://a.db.example/moved",
+        )) {
+            val (sdk, asked) = movedBy(base, location)
+
+            val message = failure { sdk.listCollections() }
+
+            assertNames(message, 307, location)
+            assertEquals(2, asked.size, "$base to $location was followed")
+        }
     }
 }

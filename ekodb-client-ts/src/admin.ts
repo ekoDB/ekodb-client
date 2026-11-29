@@ -436,6 +436,8 @@ function editBody(
 // Only this unexported adapter accesses the protected transport.
 class AdminTransport extends EkoDBClient {
   protected override redactErrors = true;
+  protected override adminGuard = "admin" as const;
+  protected override tokenGuard = "admin-token-exchange" as const;
   async send<T>(
     method: string,
     path: string,

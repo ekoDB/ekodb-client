@@ -13,12 +13,7 @@ import {
   SchemaConstraintUpdate,
 } from "./schema";
 import { UserFunction, FunctionResult } from "./functions";
-import {
-  fetchGuarded,
-  upgradeRefusal,
-  type RedirectGuard,
-  type RedirectPolicy,
-} from "./redirect";
+import { fetchGuarded, upgradeRefusal, type RedirectPolicy } from "./redirect";
 
 export interface Record {
   [key: string]: any;
@@ -78,6 +73,8 @@ export interface ClientConfig {
    * Which redirects are followed (default: `"same-origin"`). The token exchange
    * never follows one, and neither does a WebSocket upgrade. A refused redirect
    * is an {@link EkoDBApiError} with the redirect status, and is never retried.
+   * A browser hides where a redirect points, so every redirect is refused there,
+   * with status 0.
    */
   redirectPolicy?: RedirectPolicy;
 }
@@ -776,6 +773,11 @@ export class EkoDBClient {
   // Used by the separate admin facade: never include a secret-bearing URL,
   // response body, or transport exception in errors or diagnostics.
   protected redactErrors = false;
+  // Set by the admin facade, whose requests follow no redirect whatever the
+  // policy and whose refusals name an origin only.
+  protected adminGuard?: "admin";
+  protected tokenGuard: "token-exchange" | "admin-token-exchange" =
+    "token-exchange";
   private baseURL: string;
   private apiKey: string;
   private token: string | null = null;
@@ -810,12 +812,14 @@ export class EkoDBClient {
     }
   }
 
-  /** Send a request that carries the bearer token, under the redirect policy. */
+  /** Send a request that carries the bearer token, under its redirect guard. */
   private fetchData(url: string, init: RequestInit): Promise<Response> {
-    const guard: RedirectGuard = this.redactErrors
-      ? "admin"
-      : this.redirectPolicy;
-    return fetchGuarded(url, init, guard, redirectRefused);
+    return fetchGuarded(
+      url,
+      init,
+      this.adminGuard ?? this.redirectPolicy,
+      redirectRefused,
+    );
   }
 
   /**
@@ -855,7 +859,7 @@ export class EkoDBClient {
           body: JSON.stringify({ api_key: this.apiKey }),
           signal: AbortSignal.timeout(this.requestTimeoutMs),
         },
-        "token-exchange",
+        this.tokenGuard,
         redirectRefused,
       );
 

@@ -126,8 +126,8 @@ redirected.
 
 A refused redirect is `Error::Api` with the redirect status, and it is not
 retried. Its message names the target without user information, query or
-fragment; an admin request names the target's origin only, because an admin path
-can hold a key.
+fragment; every `AdminClient` refusal, its token exchange included, names the
+target's origin only, because an admin path can hold a key.
 
 ```rust
 use ekodb_client::{Client, Error, RedirectPolicy};

@@ -188,11 +188,11 @@ a replacement before revoking the old key.
 The facade reuses token caching, proactive refresh, JSON transport and request
 timeouts. It permits one refresh after a definite 401, refuses redirects and
 does not retry ambiguous registration or edit failures. Errors omit response
-bodies, request URLs and exception causes. A refused redirect names the status
-and the origin (scheme, host and port) it pointed to, so the base URL can be
-corrected; its path is left out, because an admin path can hold a key. After
-ambiguous registration, look up the unique disposable label before retrying. No
-unrestricted request method is exposed.
+bodies, request URLs and exception causes. A refused redirect, of the token
+exchange too, names the status and the origin (scheme, host and port) it pointed
+to, so the base URL can be corrected; its path is left out, because an admin
+path can hold a key. After ambiguous registration, look up the unique disposable
+label before retrying. No unrestricted request method is exposed.
 
 Legacy tests retain the historical contract fixtures. The synthetic
 `test-fixtures/admin-contract-0.80.0.json` fixture specifies modern path

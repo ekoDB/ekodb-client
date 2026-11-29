@@ -316,7 +316,7 @@ impl AdminClient {
         let auth = Arc::new(AuthManager::new(
             api_key.into(),
             base_url.clone(),
-            client(Guard::TokenExchange)?,
+            client(Guard::AdminTokenExchange)?,
         ));
         Ok(Self {
             http,

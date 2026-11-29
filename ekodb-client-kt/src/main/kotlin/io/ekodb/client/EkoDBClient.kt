@@ -221,7 +221,7 @@ class EkoDBClient private constructor(
     internal suspend fun adminRequest(method: HttpMethod, path: String, body: JsonObject? = null, readDeleteBody: Boolean = false): JsonElement {
         try {
             for (attempt in 0..1) {
-                val token = getToken()
+                val token = getToken(admin = true)
                 check(token.isNotEmpty())
                 val response = client.request("$baseUrl$path") {
                     this.method = method
@@ -284,7 +284,7 @@ class EkoDBClient private constructor(
      * never need to handle token refresh themselves -- every `getToken()` call
      * returns a token that is valid for at least 60 more seconds.
      */
-    private suspend fun getToken(): String {
+    private suspend fun getToken(admin: Boolean = false): String {
         // Return cached token if available and not about to expire
         authToken?.let { cached ->
             val now = System.currentTimeMillis() / 1000
@@ -297,7 +297,10 @@ class EkoDBClient private constructor(
         // Exchange API key for JWT token
         val response = client.post("$baseUrl/api/auth/token") {
             // The body is the API key: no redirect is followed, whatever the policy.
-            attributes.put(unredirectedRequest, UnredirectedRequest.TOKEN_EXCHANGE)
+            attributes.put(
+                unredirectedRequest,
+                if (admin) UnredirectedRequest.ADMIN_TOKEN_EXCHANGE else UnredirectedRequest.TOKEN_EXCHANGE,
+            )
             contentType(getContentTypeForRequest())
             header("Accept", getContentTypeForRequest().toString())
             setBody(buildJsonObject {

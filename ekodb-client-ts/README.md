@@ -257,13 +257,14 @@ and closes.
 
 A refused redirect is an `EkoDBApiError` with the redirect `status` (the stream
 calls report it as their error event), and it is not retried. Its message names
-the target without user information, query or fragment; an admin request names
-the target's origin only, because an admin path can hold a key.
+the target without user information, query or fragment; every `EkoDBAdminClient`
+refusal, its token exchange included, names the target's origin only, because an
+admin path can hold a key.
 
-A browser hides a redirect's status and target from the page. There the `status`
-is `0`, and under `"same-origin"` the browser follows the redirect itself,
-without sending `Authorization` to another origin; the client refuses an answer
-that came from another origin, after the browser has sent the request there.
+A browser hides where a redirect points from the page, so the client cannot
+check it: **in a browser every redirect is refused**, under every policy, with
+`status` `0` and no second request. Set `baseURL` to the address the server
+answers on.
 
 ```typescript
 try {
