@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- Rust, Python, TypeScript, Kotlin: under the default same-origin policy, a 301,
+  302 or 303 answering anything other than `GET` or `HEAD` is now refused.
+  Before, the client followed it: a 301 or 302 of a `POST`, and a 303 of any
+  such method, as a `GET` without the body; a 301 or 302 of a `PUT`, `PATCH` or
+  `DELETE` with its method and body. A find or a search is a `POST`, so this
+  covers reads too. The server received the refused request and may already have
+  acted on it, so do not assume a refused write was not applied. A same-origin
+  307 or 308 is still followed with the method and body, and a redirect of a
+  `GET` or `HEAD` is still followed. The refusal is the same error as for other
+  refused redirects, names the status and says the redirect would change the
+  request. In a browser, TypeScript already refuses every redirect, with status
+  `0`. A Kotlin client passed to `httpClient(...)` whose engine is told to
+  follow redirects itself, below Ktor, is outside the client's reach (#438).
+
+### Added
+
+- A reading of the cached token that never contacts the server: Rust
+  `Client::cached_token` and `AuthManager::cached_token`, Python
+  `await client.cached_token()`, TypeScript `getCachedToken()`, Kotlin
+  `getCachedToken()`. It returns the token as cached, even when it is about to
+  expire or has expired, or nothing when there is none. Rust, Python and Kotlin
+  clear the cache before `refresh_token` / `refreshToken` asks, so a failed one
+  leaves none; TypeScript keeps the old token after a failed refresh until
+  `clearTokenCache()`. When the client asks for a token is unchanged (#438).
+
 ## [0.35.0] - 2026-11-29
 
 ### Security
