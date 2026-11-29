@@ -57,9 +57,11 @@ pub(crate) enum Guard {
 /// these has a `reqwest` client of its own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Sends {
-    /// `GET`, which stays a `GET` through every redirect.
+    /// `GET`, which stays a `GET` through every redirect. A `HEAD` belongs
+    /// here too, because it stays a `HEAD`; no data request is one.
     Get,
-    /// Any other method: a 301, 302 or 303 would change it or drop its body.
+    /// Any method but `GET` and `HEAD`: a 301, 302 or 303 would change it or
+    /// drop its body.
     Other,
 }
 
@@ -94,8 +96,9 @@ impl Reason {
                  address the server answers on"
             }
             Reason::ChangesRequest => {
-                "the redirect would change the request; set the base URL to the address \
-                 the server answers on"
+                "the redirect would change the request to a GET without its body; the \
+                 server or a proxy in front of it must answer this address without that \
+                 redirect"
             }
             Reason::TooMany => "too many redirects",
         }

@@ -348,6 +348,14 @@ def changing_requests(sdk):
     ]
 
 
+# The reason of a refused redirect that would change the request.
+WOULD_CHANGE = (
+    "the redirect would change the request to a GET without its body; "
+    "the server or a proxy in front of it must answer this address without that "
+    "redirect"
+)
+
+
 def moved_within(status):
     """Redirect every route but the token exchange to `/moved` on its origin."""
 
@@ -374,7 +382,7 @@ async def test_a_redirect_that_would_change_the_request_is_refused(status):
             assert caught.value.retryable is False, name
             assert_names(str(caught.value), status, f"{url}/moved")
             check(
-                "the redirect would change the request" in str(caught.value),
+                WOULD_CHANGE in str(caught.value),
                 f"{name}: the refusal does not say why",
             )
 
@@ -452,3 +460,20 @@ async def test_the_cached_token_is_read_without_a_request():
             await sdk.refresh_token()
         assert await sdk.cached_token() is None
         check(len(seen) == 3, "asked after a failed refresh")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+async def test_a_websocket_opened_with_an_http_address_sends_nothing(status):
+    # Not a WebSocket address: no upgrade is sent, so nothing can be redirected.
+    with moved_within(status) as (url, seen):
+        socket = await client(url).websocket(url)
+        with pytest.raises(Exception) as caught:
+            await socket.subscribe("things")
+
+        check(
+            "URL scheme not supported" in str(caught.value),
+            "the failure does not name the scheme",
+        )
+        # Only the token exchange reached the server.
+        assert [entry[1] for entry in seen] == ["/api/auth/token"]

@@ -241,6 +241,7 @@ class WebSocketClient(
         }
 
         session = httpClient.webSocketSession(url) {
+            attributes.put(unredirectedRequest, UnredirectedRequest.WEBSOCKET_UPGRADE)
             headers.append("Authorization", "Bearer $token")
         }
 

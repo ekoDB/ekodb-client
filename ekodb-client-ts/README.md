@@ -277,7 +277,7 @@ try {
   await client.listCollections();
 } catch (error) {
   if (error instanceof EkoDBApiError && error.status === 308) {
-    console.error(`fix the baseURL: ${error.message}`);
+    console.error(`redirect refused: ${error.message}`);
   }
 }
 ```

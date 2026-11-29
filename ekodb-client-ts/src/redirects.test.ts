@@ -275,6 +275,28 @@ describe("redirects", () => {
     expectNothingReceived(target);
   });
 
+  /** An upgrade is an upgrade whatever scheme the address was given with. */
+  it.each([301, 302, 303, 307, 308])(
+    "never follows a same-origin %i on an upgrade to an http address",
+    async (status) => {
+      const server = await redirectingData(status, "/moved");
+      const socket = client(server.url).websocket(server.url);
+
+      const error = await failure(() => socket.subscribe("things"));
+      socket.close();
+
+      expect(server.hits("/moved"), "the target was asked").toBe(0);
+      expect(error).toBeInstanceOf(EkoDBApiError);
+      expect((error as EkoDBApiError).status).toBe(status);
+      expectNames(error.message, status, `${server.url}/moved`);
+      expect(
+        error.message.includes("a WebSocket upgrade is never redirected"),
+        "the refusal does not say why",
+      ).toBe(true);
+      expect(server.hits("/api/ws")).toBe(1);
+    },
+  );
+
   it.each([307, 308])(
     "never follows a %i on the WebSocket upgrade",
     async (status) => {
@@ -401,6 +423,10 @@ describe("redirects", () => {
     },
   ];
 
+  /** The reason of a refused redirect that would change the request. */
+  const wouldChange =
+    "the redirect would change the request to a GET without its body; the server or a proxy in front of it must answer this address without that redirect";
+
   /** Redirects every route but the token exchange to `/moved` on its origin. */
   const movedWithin = (status: number) =>
     mock((response, path) => {
@@ -420,7 +446,7 @@ describe("redirects", () => {
 
         expectNames(error.message, status, `${server.url}/moved`);
         expect(
-          error.message.includes("the redirect would change the request"),
+          error.message.includes(wouldChange),
           `${name}: the refusal does not say why`,
         ).toBe(true);
         if (name !== "POST stream") {

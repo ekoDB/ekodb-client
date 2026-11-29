@@ -147,7 +147,7 @@ let client = Client::builder()
 if let Err(Error::Api { code: 301 | 302 | 303 | 307 | 308, message }) =
     client.list_collections().await
 {
-    eprintln!("fix the base URL: {message}");
+    eprintln!("redirect refused: {message}");
 }
 ```
 
