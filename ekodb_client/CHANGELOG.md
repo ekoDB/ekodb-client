@@ -8,8 +8,19 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Security
+
+- Require `url` 2.5.9 or newer in the Rust SDK and examples, and align the
+  Python binding and standalone example lockfiles. Refresh retained `rustix`
+  entries in the root and Python lockfiles to 1.1.6. Python wheels must be
+  rebuilt to include the corrected native dependencies (#448).
+
 ### Fixed
 
+- TypeScript publication stops when its required tests fail or are missing.
+  Python publication stops when no compatible local wheel is found or wheel
+  installation/import fails, and cleans up its temporary test environment. Both
+  individual and combined publishers propagate validation failures (#447).
 - The publish scripts check the tools and credentials of every selected registry
   before anything is built or published, and ask at a terminal for a missing
   login (`npm login`, `cargo login`, the PyPI token). Without a terminal they
