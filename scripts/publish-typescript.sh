@@ -56,12 +56,10 @@ fi
 
 echo "✅ Build successful"
 
-# Run tests if available
-if grep -q '"test"' package.json; then
-    echo ""
-    echo "🧪 Running tests..."
-    npm test || echo "⚠️  Tests failed or not configured"
-fi
+# Tests are required: a failed or missing test script stops before publication.
+echo ""
+echo "🧪 Running tests..."
+npm test
 
 # Check package contents
 echo ""

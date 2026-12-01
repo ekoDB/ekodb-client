@@ -22,11 +22,12 @@ stub() { # stub PATH <<body
 reset() {
     rm -rf "$REPO" "$BIN" "$STATE" "$ROOT/home"
     mkdir -p "$REPO/scripts" "$REPO/ekodb_client" "$REPO/ekodb-client-py" \
-        "$REPO/ekodb-client-ts" "$REPO/.venv/bin" "$BIN" "$STATE" "$ROOT/home"
+        "$REPO/ekodb-client-ts" "$REPO/ekodb-client-kt" "$REPO/.venv/bin" "$BIN" "$STATE" "$ROOT/home"
     cp "$SOURCE"/publish-*.sh "$SOURCE/check-publish-ready.sh" "$REPO/scripts/"
     printf 'version = "1.2.3"\n' >"$REPO/ekodb_client/Cargo.toml"
     printf 'version = "1.2.3"\n' >"$REPO/ekodb-client-py/Cargo.toml"
-    printf '{"name":"@ekodb/fixture","version":"1.2.3"}\n' >"$REPO/ekodb-client-ts/package.json"
+    printf '{"name":"@ekodb/fixture","version":"1.2.3","scripts":{"test":"fixture"}}\n' >"$REPO/ekodb-client-ts/package.json"
+    printf 'version = "1.2.3"\n' >"$REPO/ekodb-client-kt/build.gradle.kts"
     : >"$LOG"
 
     stub "$BIN/npm" <<'EOF'
@@ -35,13 +36,16 @@ case "$1" in
     whoami) [ -f "$STATE/npm-user" ] && cat "$STATE/npm-user" || exit 1 ;;
     login) [ -f "$STATE/npm-login-fails" ] && exit 1; echo someone >"$STATE/npm-user" ;;
     run) mkdir -p dist ;;
+    test) [ -f "$STATE/npm-test-fails" ] && exit 1; grep -q '"test"' package.json || exit 1 ;;
 esac
+exit 0
 EOF
     stub "$BIN/node" <<'EOF'
 case "$2" in *version*) echo 1.2.3 ;; *) echo @ekodb/fixture ;; esac
 EOF
     stub "$BIN/cargo" <<'EOF'
 echo "cargo $*" >>"$STATE/calls"
+[ "$1" = test ] && [ -f "$STATE/cargo-test-fails" ] && exit 1
 if [ "$1" = login ] && [ "${2:-}" != --help ]; then
     [ -f "$STATE/cargo-login-fails" ] && exit 1
     mkdir -p "$CARGO_HOME" && : >"$CARGO_HOME/credentials.toml"
@@ -67,11 +71,12 @@ EOF
     stub "$BIN/python3" <<'EOF'
 echo "python3 $*" >>"$STATE/calls"
 if [ "$1 $2" = "-m venv" ]; then
+    [ -f "$STATE/wheel-venv-fails" ] && exit 1
     mkdir -p "$3/bin"
     # As a real environment does, activating it puts its own tools on PATH.
     printf 'deactivate() { :; }\nPATH="$PWD/%s/bin:$PATH"\n' "$3" >"$3/bin/activate"
     for tool in python pip; do
-        printf '#!/bin/bash\necho "wheel-%s $*" >>"$STATE/calls"\n' "$tool" >"$3/bin/$tool"
+        printf '#!/bin/bash\necho "wheel-%s $*" >>"$STATE/calls"\n[ "$1 ${2:-}" = "-I -c" ] && [ -f "$STATE/wheel-import-fails" ] && exit 1\n[ "$1 ${2:-}" = "-m pip" ] && [ -f "$STATE/wheel-install-fails" ] && exit 1\nexit 0\n' "$tool" >"$3/bin/$tool"
         chmod 755 "$3/bin/$tool"
     done
 fi
@@ -80,8 +85,18 @@ EOF
 echo "venv-python $* user=${TWINE_USERNAME:-} password=${TWINE_PASSWORD:+set}" >>"$STATE/calls"
 [ -f "$STATE/pip-fails" ] && [ "$2" = pip ] && exit 1
 if [ "$2 ${3:-}" = "maturin build" ]; then
-    mkdir -p target/wheels && : >target/wheels/fixture-macos.whl
+    mkdir -p target/wheels
+    if [ -f "$STATE/no-compatible-wheel" ]; then
+        : >target/wheels/fixture-manylinux.whl
+    else
+        : >target/wheels/fixture-macos.whl
+    fi
 fi
+exit 0
+EOF
+    stub "$REPO/ekodb-client-kt/gradlew" <<'EOF'
+echo "kotlin-gradlew $*" >>"$STATE/calls"
+[ "$1" = test ] && [ -f "$STATE/kotlin-test-fails" ] && exit 1
 exit 0
 EOF
 }
@@ -118,6 +133,7 @@ not_called() { ! grep -qE -- "$1" "$LOG"; }
 says() { [[ "$OUTPUT" == *"$1"* ]]; }
 status() { [ "$STATUS" -eq "$1" ]; }
 failed() { [ "$STATUS" -ne 0 ]; }
+wheel_env_removed() { ! compgen -G "$ROOT/ekodb-publish-wheel.*" >/dev/null; }
 
 PUBLISHING='npm publish|cargo publish|twine upload'
 EXTRA=()
@@ -225,6 +241,7 @@ check "Python publish: installs tools into .venv" called 'venv-python -m pip ins
 check "Python publish: builds with the .venv maturin" called 'venv-python -m maturin build'
 check "Python publish: uploads with the .venv twine" called 'venv-python -m twine upload .*user=__token__ password=set'
 check "Python publish: the token is no argument" not_called 'pypi-fixture'
+check "Python publish: removes its temporary wheel environment" wheel_env_removed
 
 reset
 EXTRA=()
@@ -241,7 +258,82 @@ check "Python publish: the Linux wheel is built with rustls" \
 check "Python publish: the macOS wheel and sdist are built with rustls" \
     called 'venv-python -m maturin build --release --no-default-features --features rustls --sdist'
 
-# No release goes out without its Linux wheel.
+# Required package validation failures stop before publication.
+reset
+echo someone >"$STATE/npm-user"
+run 'y' bash scripts/publish-typescript.sh
+check "TypeScript publish: succeeds after tests" status 0
+check "TypeScript publish: runs tests" called '^npm test$'
+check "TypeScript publish: uploads the package" called '^npm publish --access public$'
+
+for test_state in failed missing; do
+    for combined in false true; do
+        reset
+        echo someone >"$STATE/npm-user"
+        if [ "$test_state" = failed ]; then
+            : >"$STATE/npm-test-fails"
+        else
+            printf '{"name":"@ekodb/fixture","version":"1.2.3"}\n' >"$REPO/ekodb-client-ts/package.json"
+        fi
+        if [ "$combined" = true ]; then
+            run 'yy' bash scripts/publish-all.sh --typescript
+        else
+            run 'y' bash scripts/publish-typescript.sh
+        fi
+        check "TypeScript tests $test_state (combined=$combined): fails" failed
+        check "TypeScript tests $test_state (combined=$combined): no pack or upload" not_called '^npm (pack|publish)'
+        check "TypeScript tests $test_state (combined=$combined): no publication confirmation" \
+            bash -c '[[ "$1" != *"Ready to publish"* ]]' _ "$OUTPUT"
+    done
+done
+
+for failure in wheel-venv-fails wheel-install-fails wheel-import-fails no-compatible-wheel; do
+    for combined in false true; do
+        reset
+        EXTRA=(MATURIN_PYPI_TOKEN=pypi-fixture)
+        : >"$STATE/$failure"
+        if [ "$combined" = true ]; then
+            run 'yy' bash scripts/publish-all.sh --python
+        else
+            run 'y' bash scripts/publish-python.sh
+        fi
+        check "Python $failure (combined=$combined): fails" failed
+        check "Python $failure (combined=$combined): no upload" not_called 'twine upload'
+        check "Python $failure (combined=$combined): no publication confirmation" \
+            bash -c '[[ "$1" != *"Ready to publish"* ]]' _ "$OUTPUT"
+        check "Python $failure (combined=$combined): removes its temporary wheel environment" wheel_env_removed
+    done
+done
+
+# Existing Rust validation must propagate through both entry points as well.
+for combined in false true; do
+    reset
+    EXTRA=(CARGO_REGISTRY_TOKEN=fixture)
+    : >"$STATE/cargo-test-fails"
+    if [ "$combined" = true ]; then
+        run 'yy' bash scripts/publish-all.sh --rust
+    else
+        run 'y' bash scripts/publish-rust.sh
+    fi
+    check "Rust tests fail (combined=$combined): fails" failed
+    check "Rust tests fail (combined=$combined): no build or upload" not_called '^cargo (build|package|publish)'
+done
+
+for combined in false true; do
+    reset
+    EXTRA=(OSSRH_USERNAME=fixture SIGNING_KEY=fixture)
+    : >"$STATE/kotlin-test-fails"
+    if [ "$combined" = true ]; then
+        run 'yy' bash scripts/publish-all.sh --kotlin
+    else
+        run 'y' bash scripts/publish-kotlin.sh
+    fi
+    check "Kotlin tests fail (combined=$combined): fails" failed
+    check "Kotlin tests fail (combined=$combined): no artifact build" not_called '^kotlin-gradlew (clean|sourcesJar)'
+    check "Kotlin tests fail (combined=$combined): no success claim" \
+        bash -c '[[ "$1" != *"Tests passed!"* ]]' _ "$OUTPUT"
+done
+
 reset
 EXTRA=(MATURIN_PYPI_TOKEN=pypi-fixture CARGO_REGISTRY_TOKEN=fixture)
 : >"$STATE/docker-down"

@@ -78,16 +78,19 @@ ls -lh target/wheels/
 # Test build in a virtual environment
 echo ""
 echo "🧪 Testing build..."
-python3 -m venv test_env
 # Install only the platform-specific wheel (exclude Linux wheels on macOS)
 WHEEL=$(ls -t target/wheels/*.whl | grep -v manylinux | grep -v musllinux | head -1)
-if [ -n "$WHEEL" ]; then
-    test_env/bin/python -m pip install "$WHEEL"
-    test_env/bin/python -c "import ekodb_client; print('✅ Import successful')" || echo "❌ Import failed"
-else
-    echo "❌ No compatible wheel found for current platform"
+if [ -z "$WHEEL" ]; then
+    echo "❌ No compatible wheel found for current platform" >&2
+    exit 1
 fi
-rm -rf test_env
+WHEEL_TEST_ENV=$(mktemp -d "${TMPDIR:-/tmp}/ekodb-publish-wheel.XXXXXX")
+trap 'rm -rf "$WHEEL_TEST_ENV"' EXIT
+python3 -m venv "$WHEEL_TEST_ENV"
+"$WHEEL_TEST_ENV/bin/python" -m pip install "$WHEEL"
+"$WHEEL_TEST_ENV/bin/python" -I -c "import ekodb_client; print('✅ Import successful')"
+rm -rf "$WHEEL_TEST_ENV"
+trap - EXIT
 
 # Confirm publication
 echo ""
