@@ -42,7 +42,9 @@ Python 3.10 or later is required. The native extension shares the Rust client's
 TLS dependencies; updating Python packages alone does not update TLS code
 embedded in an existing wheel. Rebuild source installations after refreshing
 `ekodb-client-py/Cargo.lock`, or install a wheel built with the patched
-lockfile.
+lockfile. The binding lockfile selects `url` 2.5.9 and `rustix` 1.1.6; the URL
+parser is part of the compiled Rust client, so this correction also requires a
+rebuilt native extension.
 
 For this repository's Python examples, install `examples/requirements.txt` in
 the project virtual environment. Its security minimums cover aiohttp 3.14.4,
