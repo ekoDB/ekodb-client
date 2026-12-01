@@ -13,6 +13,14 @@ respective package registries.
 
 ### What is checked before publishing
 
+Validation failures stop the selected publisher before its upload confirmation.
+TypeScript requires a successful `npm test`; a missing test script also fails.
+Python requires a compatible local wheel, a successful installation in a fresh
+temporary environment, and a successful `ekodb_client` import. That environment
+is removed on success or failure. The combined publisher reports a selected
+package's validation failure as a failed publication; it can still complete
+other selected packages, so a combined run is not an atomic release.
+
 Before anything is built or published, `publish-all.sh` and the Rust, Python and
 TypeScript scripts check the tools and credentials of each registry selected
 (`publish-preflight.sh`). At a terminal a missing login is asked for:
