@@ -30,7 +30,9 @@ cargo build
 Use the committed lockfile for reproducible checks
 (`cargo check --locked --examples`). It includes the rustls 0.23.46,
 rustls-webpki 0.103.16, webpki-roots 1.0.10, and Tokio 1.53.3 security patches.
-The legacy `dotenv` example helper retains an unmaintained-crate warning.
+The legacy `dotenv` example helper retains an unmaintained-crate warning. The
+examples and the client require `url` 2.5.9 or newer; the standalone lockfile
+selects that corrected URL parser.
 
 ## Examples
 

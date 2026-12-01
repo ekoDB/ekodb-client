@@ -124,6 +124,12 @@ This maintenance changes dependency resolutions and minimums without changing
 the public API or wire contract. Offline tests exercise existing HTTP/WebSocket
 fixtures; they do not prove production certificate-store or deployment state.
 
+The Rust SDK and direct Rust examples require `url` 2.5.9 or newer. All three
+Cargo lockfiles select that patch; root and Python lockfiles also retain
+`rustix` 1.1.6 entries. Python receives the URL correction through its compiled
+Rust binding and requires rebuilt wheels. TypeScript, Kotlin and Go retain their
+existing dependencies and transport behavior for this correction.
+
 The core parity baseline below was verified at v0.21.0. Search API coverage was
 updated through v0.26.4; the current stored-function and example-parity work is
 documented below. Language-specific differences are noted separately.
