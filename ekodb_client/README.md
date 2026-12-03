@@ -1059,3 +1059,10 @@ let permissions = admin.get_permissions().await?;
 See the matching `client_admin` scenario in [examples](../examples). It is
 read-only by default; `EKODB_ADMIN_LIVE=1` enables a uniquely labeled disposable
 key lifecycle with guarded revocation and verified cleanup.
+
+## Optional hybrid TLS
+
+The unreleased `pqc` Cargo feature selects AWS-LC for SDK-owned HTTP and
+WebSocket connections and prefers hybrid key exchange, with classical TLS
+fallback. Existing defaults stay unchanged. See the [TLS guide](../TLS.md) for
+build requirements, trust behavior and verification limits.

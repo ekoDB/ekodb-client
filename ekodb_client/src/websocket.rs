@@ -14,9 +14,7 @@ use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::Mutex;
-use tokio_tungstenite::{
-    MaybeTlsStream, WebSocketStream, connect_async, tungstenite::protocol::Message,
-};
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, tungstenite::protocol::Message};
 use url::Url;
 
 /// The language a WebSocket text search sends with its options: the server requires the field
@@ -567,7 +565,7 @@ impl WebSocketClient {
             .body(())
             .map_err(|e| Error::WebSocket(e.to_string()))?;
 
-        let (ws_stream, _) = connect_async(request)
+        let (ws_stream, _) = crate::tls::connect_websocket(request)
             .await
             .map_err(|e| crate::redirect::websocket_error(e, &url))?;
 

@@ -38,6 +38,7 @@ pyo3-build-config = "0.29"
 [features]
 default = ["rustls", "extension-module"]
 rustls = ["ekodb_client/rustls"]
+pqc = ["rustls", "ekodb_client/pqc"]
 native-tls = ["ekodb_client/native-tls"]
 # Enabled for the normal maturin build; disabled for `cargo test` so libpython
 # is linked instead of being treated as an external symbol.
