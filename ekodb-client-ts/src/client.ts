@@ -4336,8 +4336,7 @@ export interface SubscribeOptions {
  * used for the new socket instead of a stale snapshot captured once.
  */
 export type TokenProvider =
-  | string
-  | (() => string | null | Promise<string | null>);
+  string | (() => string | null | Promise<string | null>);
 
 /** Tunables for the WebSocket client's reconnect + request-timeout behavior. */
 export interface WebSocketClientOptions {

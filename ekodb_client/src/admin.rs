@@ -306,7 +306,7 @@ impl AdminClient {
             return Err(Error::InvalidConfig("Invalid admin configuration".into()));
         }
         let client = || {
-            redirect::Client::new(reqwest::Client::builder().timeout(timeout), true)
+            redirect::Client::new(crate::tls::http_client_builder().timeout(timeout), true)
                 .map_err(|_| safe_error())
         };
         let http = client()?;

@@ -5,6 +5,7 @@ SHELL := /bin/bash
 
 # Environment variables
 CARGO := cargo
+PYTHON_FEATURES ?=
 CLIENT_DIR := ekodb_client
 CLIENT_PY_DIR := ekodb-client-py
 CLIENT_TS_DIR := ekodb-client-ts
@@ -114,6 +115,11 @@ help:
 	@echo "  🐍 $(GREEN)make test-python$(RESET)    - Run Python client tests ($(or $(PY_TEST_COUNT),?) tests)"
 	@echo "  🟣 $(GREEN)make test-kotlin$(RESET)    - Run Kotlin client tests ($(or $(KT_TEST_COUNT),?) tests)"
 	@echo "  🤖 $(GREEN)make test-ci$(RESET)        - Run optimized CI tests"
+	@echo "  🔐 $(GREEN)make test-rust-pqc$(RESET) - Test opt-in native hybrid TLS preference"
+	@echo "  🔐 $(GREEN)make test-python-pqc$(RESET) - Rebuild/test the Python hybrid TLS profile"
+	@echo "  🔐 $(GREEN)make lint-pqc$(RESET) - Lint the native hybrid TLS profile"
+	@echo "  🔐 $(GREEN)make test-pqc-native-tls$(RESET) - Check coexistence with native-tls"
+	@echo "  🔐 $(GREEN)make check-pqc-examples$(RESET) - Compile native hybrid TLS examples"
 	@echo "  📋 $(GREEN)make test-ls-check$(RESET)  - Validate the test inventory ($(TESTS_INVENTORY))"
 	@echo ""
 	@echo "$(CYAN)━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━$(RESET)"
@@ -1044,7 +1050,7 @@ build-python-client: venv ensure-cargo
 		exit 1; \
 	}
 	@echo "🔨 $(CYAN)Building wheel...$(RESET)"
-	@cd ekodb-client-py && $(VENV_PY) -m maturin build --release
+	@cd ekodb-client-py && $(VENV_PY) -m maturin build --release $(if $(PYTHON_FEATURES),--features "$(PYTHON_FEATURES)")
 	@echo "📦 $(CYAN)Installing Python wheel into .venv...$(RESET)"
 	@WHEEL=$$(ls -t ekodb-client-py/target/wheels/*.whl | head -1); \
 	if [ -n "$$WHEEL" ]; then \
@@ -1634,3 +1640,22 @@ count-detailed:
 .PHONY: test-bump-version
 test-bump-version:
 	@bash scripts/test-bump-version.sh
+
+# Native opt-in TLS profile; default build/test targets retain their features.
+.PHONY: lint-pqc test-rust-pqc test-python-pqc
+lint-pqc:
+	$(CARGO) clippy -p ekodb_client --all-targets --features pqc -- -D warnings
+
+test-rust-pqc: function-stage-contract-check
+	$(CARGO) test -p ekodb_client --features pqc
+
+test-python-pqc:
+	$(MAKE) test-python PYTHON_FEATURES=pqc
+
+.PHONY: check-pqc-examples
+check-pqc-examples:
+	$(CARGO) check --manifest-path examples/rust/Cargo.toml --features ekodb_client/pqc --example client_simple_crud --example client_simple_websocket
+
+.PHONY: test-pqc-native-tls
+test-pqc-native-tls:
+	$(CARGO) test -p ekodb_client --features pqc,native-tls tls::tests

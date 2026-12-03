@@ -3511,7 +3511,7 @@ impl Client {
         let url = parsed_url.to_string();
 
         // No timeout: the subscription stays open.
-        let client = redirect::Client::new(reqwest::Client::builder(), false)?;
+        let client = redirect::Client::new(crate::tls::http_client_builder(), false)?;
         let response = client
             .get(&url)
             .header("Authorization", format!("Bearer {}", token))
@@ -3812,7 +3812,7 @@ impl ClientBuilder {
         let auth = AuthManager::new(
             api_key,
             base_url,
-            reqwest::Client::builder().timeout(timeout),
+            crate::tls::http_client_builder().timeout(timeout),
         )?;
 
         let schema_cache =

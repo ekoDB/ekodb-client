@@ -55,7 +55,7 @@ impl HttpClient {
         // aren't killed mid-stream. The overall timeout would kill the entire request
         // including incremental streaming — connect_timeout only limits the initial
         // TCP connection phase.
-        let client = reqwest::Client::builder()
+        let client = crate::tls::http_client_builder()
             .connect_timeout(timeout)
             .gzip(true); // Enable automatic gzip decompression
         let client =

@@ -600,3 +600,10 @@ MIT
 - [GitHub Repository](https://github.com/ekoDB/ekodb-client)
 - [Examples](https://github.com/ekoDB/ekodb-client/tree/main/examples/typescript)
 - [npm Package](https://www.npmjs.com/package/@ekodb/ekodb-client)
+
+## Hybrid TLS runtime guidance
+
+HTTP fetch and Node WebSocket connections inherit the executing runtime TLS
+implementation. See the [TLS guide](../TLS.md) for Node OpenSSL,
+custom-transport and browser limits; runtime capability is separate from
+observed negotiation.
