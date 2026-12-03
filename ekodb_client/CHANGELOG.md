@@ -17,6 +17,8 @@ and this project adheres to
 
 ### Security
 
+- Require ws 8.23.0 or newer within major 8 in the TypeScript/JavaScript SDK and
+  both npm example dependency graphs (#452).
 - Require `url` 2.5.9 or newer in the Rust SDK and examples, and align the
   Python binding and standalone example lockfiles. Refresh retained `rustix`
   entries in the root and Python lockfiles to 1.1.6. Python wheels must be
