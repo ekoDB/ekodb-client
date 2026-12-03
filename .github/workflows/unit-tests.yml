@@ -63,6 +63,11 @@ jobs:
         env:
           RUST_BACKTRACE: 1
 
+      - name: Check the opt-in native TLS profile
+        run: make lint-pqc test-rust-pqc test-pqc-native-tls check-pqc-examples
+        env:
+          RUST_BACKTRACE: 1
+
   typescript-tests:
     name: TypeScript Client Tests
     # No work on a draft PR; runs when the PR is marked ready. A no-op on
@@ -157,6 +162,12 @@ jobs:
         run: |
           source .venv/bin/activate
           python -m pytest tests/ -v
+
+      - name: Build and test the opt-in Python TLS profile
+        working-directory: ${{ github.workspace }}
+        env:
+          RUSTUP_TOOLCHAIN: 1.95.0
+        run: make test-python-pqc
 
   kotlin-tests:
     name: Kotlin Client Tests
