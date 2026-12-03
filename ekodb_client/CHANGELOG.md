@@ -8,6 +8,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Rust/Python: opt-in `pqc` build feature for hybrid TLS preference across
+  SDK-owned HTTP and WebSocket connections, retaining classical fallback and
+  existing defaults. Python requires a rebuilt native extension. Add native
+  profile checks and five-SDK runtime/engine guidance (#450).
+
 ### Security
 
 - Require `url` 2.5.9 or newer in the Rust SDK and examples, and align the
