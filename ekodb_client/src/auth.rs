@@ -20,6 +20,9 @@ impl AuthManager {
     /// Create a manager that exchanges `api_key` for tokens at `base_url`,
     /// sending through a client built from `client`.
     ///
+    /// TLS remains caller-configured here, including with the `pqc` feature.
+    /// SDK-created managers supply the SDK TLS builder.
+    ///
     /// The builder's redirect handling is replaced: the exchange carries the API
     /// key and follows no redirect.
     pub fn new(api_key: String, base_url: Url, client: reqwest::ClientBuilder) -> Result<Self> {

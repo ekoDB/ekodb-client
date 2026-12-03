@@ -830,3 +830,20 @@ Then:
 - **Server API Documentation:** See the ekoDB server documentation
 - **Current Client Status:** See this parity matrix
 - **Implementation Examples:** Review existing methods in client source files
+
+## Opt-in native hybrid TLS preference (unreleased)
+
+Rust and Python expose the `pqc` build feature for the same native TLS path.
+SDK-owned HTTP, auth, admin, streams, health and WebSocket connections use an
+explicit AWS-LC provider and prefer a hybrid group, retaining classical
+fallback. Defaults and wire contracts are unchanged; Python must rebuild its
+native extension. Native loopback tests check hybrid and classical peers and
+certificate/hostname rejection; Python profile tests exercise the rebuilt
+binding with existing boundary fixtures. These are distinct from a captured
+Python deployment handshake.
+
+Go and Node inherit hybrid preference from supported runtimes; their TLS
+behavior and APIs are unchanged by this feature. Kotlin retains CIO by default;
+its existing client-injection route can use a JSSE-backed Java engine on JDK 27.
+Those peer paths are source-assessed runtime capabilities, not completed live
+negotiation evidence. See [TLS guidance](TLS.md).

@@ -56,6 +56,7 @@ pub mod retry;
 pub mod schema;
 pub mod schema_cache;
 pub mod search;
+mod tls;
 pub mod types;
 mod utils;
 pub mod websocket;

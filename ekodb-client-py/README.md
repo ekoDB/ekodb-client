@@ -916,3 +916,11 @@ records; it is available through `ekodb_client.admin`.
 See the matching `client_admin` scenario in [examples](../examples). It is
 read-only by default; `EKODB_ADMIN_LIVE=1` enables a uniquely labeled disposable
 key lifecycle with guarded revocation and verified cleanup.
+
+## Optional hybrid TLS
+
+The unreleased native `pqc` feature is enabled with
+`make build-python-client PYTHON_FEATURES=pqc` from the repository root. Rebuild
+and install that extension to opt in to hybrid preference with classical TLS
+fallback. Updating Python OpenSSL alone does not change an existing wheel. See
+the [TLS guide](../TLS.md).

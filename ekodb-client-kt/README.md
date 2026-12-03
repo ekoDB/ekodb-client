@@ -1007,3 +1007,10 @@ EkoDBAdminClient(baseUrl, apiKey).use { admin ->
 See the matching `client_admin` scenario in [examples](../examples). It is
 read-only by default; `EKODB_ADMIN_LIVE=1` enables a uniquely labeled disposable
 key lifecycle with guarded revocation and verified cleanup.
+
+## Hybrid TLS engine guidance
+
+The default CIO engine does not become JSSE when the JVM is upgraded. The
+existing `httpClient(...)` builder can accept a Java-engine client on JDK 27 for
+hybrid preference with classical fallback. Supply the required JSON and
+WebSocket plugins on that client. See the [TLS guide](../TLS.md).

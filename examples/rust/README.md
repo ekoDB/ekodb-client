@@ -179,3 +179,10 @@ These examples show the same operations using the type-safe client library:
 - Always set `bypassCache: true` in WebSocket subscriptions for real-time data
 - Use proper error handling in production code
 - Check the [TTL Documentation](../../documentation/TTL.md) for best practices
+
+## Optional native hybrid TLS profile
+
+Run `make check-pqc-examples` from the repository root to compile the client
+CRUD and WebSocket examples with the unreleased SDK `pqc` feature. This changes
+SDK-owned TLS configuration; it does not configure raw API examples or prove
+deployment negotiation. See the [TLS guide](../../TLS.md).
