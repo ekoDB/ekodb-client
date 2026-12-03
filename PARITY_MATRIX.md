@@ -112,6 +112,11 @@ change is required.
 
 ### Security dependency maintenance (unreleased)
 
+The TypeScript/JavaScript SDK and both npm example manifests require `ws` 8.23.0
+or newer within major 8. Their lockfiles select the patched release; this
+changes dependency minimums only. Rust, Python, Kotlin and Go dependency graphs
+and public wire contracts are unchanged by this npm correction.
+
 | SDK                   | Transport dependency surface                    | Maintenance scope                                                                                                                                                                                          |
 | --------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Rust                  | reqwest and tokio-tungstenite with rustls       | Root and Rust-example lockfiles include rustls 0.23.46, rustls-webpki 0.103.16, webpki-roots 1.0.10, and Tokio 1.53.3.                                                                                     |
