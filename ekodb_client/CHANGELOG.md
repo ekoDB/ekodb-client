@@ -33,6 +33,10 @@ and this project adheres to
 - Requests answered 401 together share one token refresh when it gives a new
   token, where each used to make its own. In Rust, Python and Kotlin, callers
   that find the token expiring at the same moment share one too (#454).
+- Examples: the committed transcripts (`examples/test-examples.md`, the
+  per-language files and `test-examples-rag.md`) are refreshed from a
+  `make test-examples` run of this change against a live server, in all the
+  client languages, the token source example included (#454).
 
 ### Security
 
