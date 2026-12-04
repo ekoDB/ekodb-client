@@ -12,14 +12,14 @@
 
 ## Client Library Examples
 
-  rust: 47 examples
-  python: 47 examples
-  go: 47 examples
-  typescript: 47 examples
+  rust: 48 examples
+  python: 48 examples
+  go: 48 examples
+  typescript: 48 examples
   javascript: 27 examples
-  kotlin: 48 examples
+  kotlin: 49 examples
 
-  Total Client: 263
+  Total Client: 268
 
 ## RAG Conversation System Examples
 
@@ -31,14 +31,14 @@
 
   Total RAG: 5
 
-  Updated Total Client: 268
+  Updated Total Client: 273
 
 ## Summary
 
-  Total Examples: 319
+  Total Examples: 324
   Direct API: 51
-  Client Libraries: 268
+  Client Libraries: 273
 
   Languages: 6 (Rust, Python, Go, TypeScript, JavaScript, Kotlin)
   Full-Featured Clients: 5 (Rust, Python, Go, TypeScript, Kotlin)
-  Shared Scenarios Per SDK: 47
+  Shared Scenarios Per SDK: 48

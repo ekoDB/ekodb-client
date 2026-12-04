@@ -197,12 +197,25 @@ fun extractRecordId(record: JsonObject, extraCandidates: List<String> = emptyLis
  *
  * The upgrade carries the token and follows no redirect, whatever [httpClient]
  * is set to do: one is an [EkoDBHttpException] carrying the redirect status.
+ *
+ * [tokens] gives the token for an upgrade: called with null at every
+ * [connect], and with the rejected token when the server answers that upgrade
+ * 401 and [replacesTokens] is set, after which the upgrade is sent once more.
  */
-class WebSocketClient(
+class WebSocketClient private constructor(
     private val wsUrl: String,
-    private val token: String,
-    private val httpClient: HttpClient
+    private val httpClient: HttpClient,
+    private val replacesTokens: Boolean,
+    private val tokens: suspend (rejected: String?) -> String,
 ) {
+    /** A connection that sends [token] at every [connect]. */
+    constructor(wsUrl: String, token: String, httpClient: HttpClient) :
+        this(wsUrl, httpClient, replacesTokens = false, tokens = { token })
+
+    /** A connection that asks [tokens] at every [connect], and once more after a 401. */
+    internal constructor(wsUrl: String, httpClient: HttpClient, tokens: suspend (rejected: String?) -> String) :
+        this(wsUrl, httpClient, replacesTokens = true, tokens = tokens)
+
     private var session: DefaultClientWebSocketSession? = null
     private var dispatcherJob: Job? = null
 
@@ -251,8 +264,13 @@ class WebSocketClient(
             "$baseUrl/api/ws"
         }
 
-        session = upgradeClient().webSocketSession(url) {
-            headers.append("Authorization", "Bearer $token")
+        val token = tokens(null)
+        session = try {
+            upgrade(url, token, replaceable = replacesTokens)
+        } catch (_: RejectedUpgradeToken) {
+            // Answered 401: one replacement, one more upgrade. A second 401 is
+            // the plugin's own handshake failure.
+            upgrade(url, tokens(token), replaceable = false)
         }
 
         // Negotiate the wire format before the dispatcher starts so the Welcome
@@ -261,6 +279,13 @@ class WebSocketClient(
 
         spawnDispatcher()
     }
+
+    /** Send the upgrade with [token]. With [replaceable], a 401 answer is a [RejectedUpgradeToken]. */
+    private suspend fun upgrade(url: String, token: String, replaceable: Boolean): DefaultClientWebSocketSession =
+        upgradeClient().webSocketSession(url) {
+            headers.append("Authorization", "Bearer $token")
+            if (replaceable) attributes.put(replaceableUpgradeToken, Unit)
+        }
 
     /** The client that sends the upgrade: [httpClient] when it already follows no redirect. */
     private fun upgradeClient(): HttpClient =

@@ -26,6 +26,8 @@ import io.ktor.utils.io.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.*
 import kotlin.time.Duration.Companion.seconds
 
@@ -128,7 +130,9 @@ fun parseHealthStatus(body: JsonObject?): HealthStatus {
  */
 class EkoDBClient private constructor(
     private val baseUrl: String,
-    private val apiKey: String,
+    // Exactly one of these two is set: see [Builder.build].
+    private val apiKey: String?,
+    private val tokenSource: TokenSource?,
     private val timeout: Long = 30,
     private val maxRetries: Int = 3,
     private val format: SerializationFormat = SerializationFormat.JSON, // Default to JSON
@@ -223,7 +227,13 @@ class EkoDBClient private constructor(
     // Volatile: getCachedToken() may be read from another thread than the one that cached it.
     @Volatile
     private var authToken: String? = null
+
+    @Volatile
     private var tokenExpiry: Long = 0
+
+    // Held while a token is obtained, so callers that find the cache stale at
+    // the same moment share one exchange or one call to the source.
+    private val tokenLock = Mutex()
     private var lastRateLimitInfo: RateLimitInfo? = null
 
     // Shared authentication and HTTP transport for the separate admin facade.
@@ -287,24 +297,72 @@ class EkoDBClient private constructor(
     }
 
     /**
-     * Get authentication token (exchanges API key for JWT).
+     * Get authentication token: the API key exchanged for a JWT, or the
+     * [TokenSource]'s token.
      *
      * Returns a cached token if it has more than 60 seconds of validity remaining.
-     * Otherwise fetches a new one via `/api/auth/token`. This means callers
-     * never need to handle token refresh themselves -- every `getToken()` call
-     * returns a token that is valid for at least 60 more seconds.
+     * Otherwise obtains a new one, from `/api/auth/token` or from the source.
+     * This means callers never need to handle token refresh themselves -- every
+     * `getToken()` call returns a token that is valid for at least 60 more seconds.
      */
     private suspend fun getToken(admin: Boolean = false): String {
-        // Return cached token if available and not about to expire
-        authToken?.let { cached ->
-            val now = System.currentTimeMillis() / 1000
-            // Refresh 60s before expiry to avoid edge-case races
-            if (now + 60 < tokenExpiry) {
-                return cached
-            }
+        freshToken()?.let { return it }
+        return tokenLock.withLock {
+            // Another caller may have obtained one while this one waited.
+            freshToken() ?: fetchToken(admin)
         }
+    }
 
-        // Exchange API key for JWT token
+    /** The cached token, when it has more than 60 seconds of validity remaining. */
+    private fun freshToken(): String? {
+        val cached = authToken ?: return null
+        val now = System.currentTimeMillis() / 1000
+        // Refresh 60s before expiry to avoid edge-case races
+        return if (now + 60 < tokenExpiry) cached else null
+    }
+
+    /**
+     * Replace a token the server answered 401 to.
+     *
+     * Requests that were all sent with [rejected] share one replacement: the
+     * first obtains a new token, and the others take that one from the cache
+     * without asking the server or the source again. When the refresh gives
+     * [rejected] again there is nothing to take, and each of those requests asks
+     * once.
+     */
+    private suspend fun replaceRejectedToken(rejected: String): String = tokenLock.withLock {
+        val current = freshToken()
+        if (current != null && current != rejected) return@withLock current
+        clearTokenCache()
+        fetchToken(admin = false)
+    }
+
+    /**
+     * Open a streaming request with the current token. A client with a token
+     * source that is answered 401 sends it once more with a replaced token. A
+     * client with an API key gets the 401 back, as it always has.
+     */
+    private suspend fun openStream(send: suspend (String) -> HttpResponse): HttpResponse {
+        val token = getToken()
+        val response = send(token)
+        if (response.status != HttpStatusCode.Unauthorized || tokenSource == null) return response
+        return send(replaceRejectedToken(token))
+    }
+
+    /** Obtain a new token and cache it. Call with [tokenLock] held. */
+    private suspend fun fetchToken(admin: Boolean): String {
+        val token = tokenSource?.let { askTokenSource(it) } ?: exchangeApiKey(admin)
+
+        // Extract expiry from JWT payload (base64-decode the middle segment)
+        tokenExpiry = extractJWTExpiry(token)
+            ?: (System.currentTimeMillis() / 1000 + 3600) // Fallback: assume 1 hour from now
+
+        authToken = token
+        return token
+    }
+
+    /** Exchange the API key for a JWT at `/api/auth/token`. */
+    private suspend fun exchangeApiKey(admin: Boolean): String {
         val response = client.post("$baseUrl/api/auth/token") {
             if (admin) attributes.put(originOnlyRefusal, Unit)
             contentType(getContentTypeForRequest())
@@ -320,15 +378,8 @@ class EkoDBClient private constructor(
         }
 
         val tokenData = response.body<JsonObject>()
-        val token = tokenData["token"]?.jsonPrimitive?.content
+        return tokenData["token"]?.jsonPrimitive?.content
             ?: throw Exception("No token in authentication response")
-
-        // Extract expiry from JWT payload (base64-decode the middle segment)
-        tokenExpiry = extractJWTExpiry(token)
-            ?: (System.currentTimeMillis() / 1000 + 3600) // Fallback: assume 1 hour from now
-
-        authToken = token
-        return token
     }
 
     /**
@@ -348,11 +399,12 @@ class EkoDBClient private constructor(
     }
 
     /**
-     * Refresh the authentication token
+     * Refresh the authentication token: exchange the API key for a new one, or
+     * ask the [TokenSource] for one.
      */
-    suspend fun refreshToken(): String {
+    suspend fun refreshToken(): String = tokenLock.withLock {
         clearTokenCache()
-        return getToken()
+        fetchToken(admin = false)
     }
 
     /**
@@ -1375,7 +1427,6 @@ class EkoDBClient private constructor(
         model: String? = null,
         maxTokens: Int? = null,
     ): JsonObject {
-        val token = getToken()
         val body = buildJsonObject {
             put("system_prompt", systemPrompt)
             put("message", message)
@@ -1383,11 +1434,13 @@ class EkoDBClient private constructor(
             if (model != null) put("model", model)
             if (maxTokens != null) put("max_tokens", maxTokens)
         }
-        val response = client.post("$baseUrl/api/chat/complete/stream") {
-            header("Authorization", "Bearer $token")
-            contentType(ContentType.Application.Json)
-            header("Accept", ContentType.Text.EventStream.toString())
-            setBody(body)
+        val response = openStream { token ->
+            client.post("$baseUrl/api/chat/complete/stream") {
+                header("Authorization", "Bearer $token")
+                contentType(ContentType.Application.Json)
+                header("Accept", ContentType.Text.EventStream.toString())
+                setBody(body)
+            }
         }
         if (response.status != io.ktor.http.HttpStatusCode.OK) {
             val errBody = errorBodyText(response)
@@ -1427,7 +1480,6 @@ class EkoDBClient private constructor(
         maxTokens: Int? = null,
         onToken: (String) -> Unit,
     ): JsonObject {
-        val token = getToken()
         val body = buildJsonObject {
             put("system_prompt", systemPrompt)
             put("message", message)
@@ -1435,11 +1487,13 @@ class EkoDBClient private constructor(
             if (model != null) put("model", model)
             if (maxTokens != null) put("max_tokens", maxTokens)
         }
-        val response = client.post("$baseUrl/api/chat/complete/stream") {
-            header("Authorization", "Bearer $token")
-            contentType(ContentType.Application.Json)
-            header("Accept", ContentType.Text.EventStream.toString())
-            setBody(body)
+        val response = openStream { token ->
+            client.post("$baseUrl/api/chat/complete/stream") {
+                header("Authorization", "Bearer $token")
+                contentType(ContentType.Application.Json)
+                header("Accept", ContentType.Text.EventStream.toString())
+                setBody(body)
+            }
         }
         if (response.status != io.ktor.http.HttpStatusCode.OK) {
             val errBody = errorBodyText(response)
@@ -1839,7 +1893,8 @@ class EkoDBClient private constructor(
                 // Fetch the token fresh on every attempt. After a 401 triggers
                 // refreshToken() below, the retried attempt picks up the
                 // refreshed token here rather than reusing a stale captured one.
-                val response = block(getToken())
+                val token = getToken()
+                val response = block(token)
 
                 // Extract rate limit info from headers
                 extractRateLimitInfo(response)
@@ -1855,7 +1910,7 @@ class EkoDBClient private constructor(
                     attempt < maxRetries - 1
                 ) {
                     println("Authentication failed, refreshing token...")
-                    refreshToken()
+                    replaceRejectedToken(token)
                     tokenRefreshed = true
                     return@repeat
                 }
@@ -1898,6 +1953,8 @@ class EkoDBClient private constructor(
                 // concurrency (coroutine cancellation) keeps working.
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 if (e is EkoDBHttpException) throw e
+                // A token source that gave no token fails the call: asking it again is the caller's choice.
+                if (e is TokenSourceException) throw e
                 // A body that cannot be packed fails the same way every attempt and sends nothing,
                 // so retrying it only delays the error. A reply or a token that fails to decode is a
                 // different failure and keeps its retries.
@@ -2214,12 +2271,13 @@ class EkoDBClient private constructor(
      * ```
      */
     fun chatMessageStream(chatId: String, request: JsonObject): Flow<ChatStreamEvent> = flow {
-        val token = getToken()
-        val response = client.post("$baseUrl/api/chat/${chatId.encodeURLPathPart()}/messages/stream") {
-            header("Authorization", "Bearer $token")
-            contentType(ContentType.Application.Json)
-            header("Accept", ContentType.Text.EventStream.toString())
-            setBody(request)
+        val response = openStream { token ->
+            client.post("$baseUrl/api/chat/${chatId.encodeURLPathPart()}/messages/stream") {
+                header("Authorization", "Bearer $token")
+                contentType(ContentType.Application.Json)
+                header("Accept", ContentType.Text.EventStream.toString())
+                setBody(request)
+            }
         }
         if (response.status != io.ktor.http.HttpStatusCode.OK) {
             val errBody = errorBodyText(response)
@@ -2394,7 +2452,6 @@ class EkoDBClient private constructor(
         filterField: String? = null,
         filterValue: String? = null,
     ): Flow<MutationNotification> = flow {
-        val token = getToken()
         val params = buildList {
             filterField?.let { add("filter_field=${it.encodeURLQueryComponent(encodeFull = true)}") }
             filterValue?.let { add("filter_value=${it.encodeURLQueryComponent(encodeFull = true)}") }
@@ -2402,10 +2459,14 @@ class EkoDBClient private constructor(
         val query = if (params.isNotEmpty()) "?${params.joinToString("&")}" else ""
         val url = "$baseUrl/api/subscribe/${collection.encodeURLPathPart()}$query"
 
-        client.prepareGet(url) {
+        // Opens the subscription with [token] and reads it to its end. Returns
+        // false, having read nothing, when the server answers 401 and
+        // [replaceable] says the token can still be replaced.
+        suspend fun subscribe(token: String, replaceable: Boolean): Boolean = client.prepareGet(url) {
             header("Authorization", "Bearer $token")
             header("Accept", "text/event-stream")
         }.execute { response ->
+            if (response.status == HttpStatusCode.Unauthorized && replaceable) return@execute false
             if (response.status != HttpStatusCode.OK) {
                 val errBody = errorBodyText(response)
                 throw RuntimeException("SSE subscribe failed (${response.status}): $errBody")
@@ -2443,15 +2504,35 @@ class EkoDBClient private constructor(
                     dataLines.add(line.removePrefix("data: ").trim())
                 }
             }
+            true
+        }
+
+        // With a token source, a subscription answered 401 is opened once more
+        // with a replaced token.
+        val token = getToken()
+        if (!subscribe(token, replaceable = tokenSource != null)) {
+            subscribe(replaceRejectedToken(token), replaceable = false)
         }
     }
 
     /**
-     * Create a WebSocket client for real-time operations
+     * Create a WebSocket client for real-time operations.
+     *
+     * With an API key it carries the token current now, as it always has. With
+     * a [TokenSource] it asks the source at every [WebSocketClient.connect],
+     * and once more when the server answers the upgrade 401. Either way a
+     * token is obtained here first, so a credential that cannot produce one
+     * fails this call.
      */
     suspend fun websocket(wsUrl: String): WebSocketClient {
         val token = getToken()
-        val ws = WebSocketClient(wsUrl, token, client)
+        val ws = if (tokenSource == null) {
+            WebSocketClient(wsUrl, token, client)
+        } else {
+            WebSocketClient(wsUrl, client) { rejected ->
+                if (rejected == null) getToken() else replaceRejectedToken(rejected)
+            }
+        }
         // Share the client's schema cache so WS CRUD is alias-aware and
         // SchemaChanged events invalidate the same cache (no-op when disabled).
         ws.schemaCache = schemaCache
@@ -2470,7 +2551,8 @@ class EkoDBClient private constructor(
      */
     class Builder {
         private var baseUrl: String = "http://localhost:8080"
-        private var apiKey: String = ""
+        private var apiKey: String? = null
+        private var tokenSource: TokenSource? = null
         private var timeout: Long = 30
         private var maxRetries: Int = 3
         private var format: SerializationFormat = SerializationFormat.JSON // Default to JSON
@@ -2482,6 +2564,13 @@ class EkoDBClient private constructor(
         // Requests are built as "$baseUrl/api/...", so a trailing slash would make "//api/...".
         fun baseUrl(url: String) = apply { this.baseUrl = url.trimEnd('/') }
         fun apiKey(key: String) = apply { this.apiKey = key }
+
+        /**
+         * Authenticate with tokens from [source] in place of an API key: see
+         * [TokenSource]. A client takes exactly one credential, so [build]
+         * refuses a builder given both this and [apiKey], or neither.
+         */
+        fun tokenSource(source: TokenSource) = apply { this.tokenSource = source }
         fun timeout(seconds: Long) = apply {
             require(seconds > 0 && seconds <= Long.MAX_VALUE / 1000) { "Timeout must be a positive number of seconds" }
             this.timeout = seconds
@@ -2521,9 +2610,12 @@ class EkoDBClient private constructor(
         fun httpClient(client: HttpClient) = apply { this.httpClient = client }
 
         fun build(): EkoDBClient {
-            require(apiKey.isNotEmpty()) { "API key is required" }
+            require(apiKey == null || tokenSource == null) {
+                "API key and token source are both set: configure exactly one"
+            }
+            require(tokenSource != null || !apiKey.isNullOrEmpty()) { "API key or token source is required" }
             return EkoDBClient(
-                baseUrl, apiKey, timeout, maxRetries, format,
+                baseUrl, apiKey, tokenSource, timeout, maxRetries, format,
                 schemaCacheEnabled, schemaCacheTtlMs, schemaCacheMax, httpClient
             )
         }
