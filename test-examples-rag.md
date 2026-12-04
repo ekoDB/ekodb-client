@@ -6,16 +6,16 @@ make test-examples-rag
 🐍 Found CPython 3.15 at /Users/tek/.local/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.8 support
 💻 Using `MACOSX_DEPLOYMENT_TARGET=11.0` for aarch64-apple-darwin by default
-    Finished `release` profile [optimized] target(s) in 0.17s
-📦 Built wheel for abi3 Python ≥ 3.8 to ekoDB/ekodb-client/ekodb-client-py/target/wheels/ekodb_client-0.35.0-cp38-abi3-macosx_11_0_arm64.whl
+    Finished `release` profile [optimized] target(s) in 0.10s
+📦 Built wheel for abi3 Python ≥ 3.8 to ekoDB/ekodb-client/ekodb-client-py/target/wheels/ekodb_client-0.36.0-cp38-abi3-macosx_11_0_arm64.whl
 📦 Installing Python wheel into .venv...
-Processing ./ekodb-client-py/target/wheels/ekodb_client-0.35.0-cp38-abi3-macosx_11_0_arm64.whl
+Processing ./ekodb-client-py/target/wheels/ekodb_client-0.36.0-cp38-abi3-macosx_11_0_arm64.whl
 Installing collected packages: ekodb-client
   Attempting uninstall: ekodb-client
-    Found existing installation: ekodb_client 0.35.0
-    Uninstalling ekodb_client-0.35.0:
-      Successfully uninstalled ekodb_client-0.35.0
-Successfully installed ekodb-client-0.35.0
+    Found existing installation: ekodb_client 0.36.0
+    Uninstalling ekodb_client-0.36.0:
+      Successfully uninstalled ekodb_client-0.36.0
+Successfully installed ekodb-client-0.36.0
 🧪 Ensuring test dependencies (pytest) in .venv...
 ✅ Python client package built and installed!
 📦 Ensuring Python example dependencies in .venv...
@@ -68,75 +68,75 @@ Storing previous conversations with embeddings...
     • Using model: text-embedding-3-small
     • Text length: 34 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 273.650875ms
+    ✓ Generated embedding: 1536 dimensions in 602.400708ms
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 169 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 380.414084ms
+    ✓ Generated embedding: 1536 dimensions in 305.38425ms
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 33 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 308.364291ms
+    ✓ Generated embedding: 1536 dimensions in 330.934791ms
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 230 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 225.145583ms
+    ✓ Generated embedding: 1536 dimensions in 205.239667ms
     • Function auto-cleaned up by client
 ✓ Stored Rust programming conversation (4 messages)
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 31 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 392.669791ms
+    ✓ Generated embedding: 1536 dimensions in 764.299042ms
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 217 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 233.396667ms
+    ✓ Generated embedding: 1536 dimensions in 232.642667ms
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 33 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 254.364125ms
+    ✓ Generated embedding: 1536 dimensions in 210.003833ms
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 232 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 351.766084ms
+    ✓ Generated embedding: 1536 dimensions in 256.291583ms
     • Function auto-cleaned up by client
 ✓ Stored database design conversation (4 messages)
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 36 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 285.173ms
+    ✓ Generated embedding: 1536 dimensions in 280.735833ms
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 178 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 229.784083ms
+    ✓ Generated embedding: 1536 dimensions in 230.54975ms
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 37 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 259.582209ms
+    ✓ Generated embedding: 1536 dimensions in 263.276916ms
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 213 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 252.602708ms
+    ✓ Generated embedding: 1536 dimensions in 229.163042ms
     • Function auto-cleaned up by client
 ✓ Stored performance optimization conversation (4 messages)
 
@@ -152,7 +152,7 @@ Using hybrid search to find relevant messages from all conversations...
     • Using model: text-embedding-3-small
     • Text length: 58 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 205.586625ms
+    ✓ Generated embedding: 1536 dimensions in 277.054458ms
     • Function auto-cleaned up by client
 
 → Executing hybrid_search()...
@@ -162,7 +162,7 @@ Using hybrid search to find relevant messages from all conversations...
   • Limit: 5 results
   • Search type: Semantic (vector) + Keyword (text)
   • Server combines both scores for relevance ranking
-  ✓ Search completed in 43.510125ms
+  ✓ Search completed in 15.627792ms
 
 ✓ Found 5 related messages across all conversations:
   1. From conv_database_design
@@ -183,55 +183,48 @@ Using hybrid search to find relevant messages from all conversations...
 === Step 4: Generating Context-Aware Response ===
 ✓ AI Response (with context from 3 conversations):
 
-Memory-safe, high-performance database code comes from **bounding work and memory**, using safe ownership patterns, and measuring the actual bottlenecks. A practical checklist:
+Memory-safe, high-performance database code comes from controlling **how much data you load**, **how long resources stay open**, and **how many database operations you perform**. The exact APIs vary by language and database, but these practices apply broadly.
 
 ### Keep memory bounded
-- Don’t load an entire table or an unbounded query result into memory. Fetch a limited page or stream rows, process them, then release them.
-- Select only the fields you need; avoid repeatedly copying large records or blobs.
-- Put explicit limits on batch size, caches, queues, and concurrent requests.
-- Apply backpressure when work arrives faster than it can be processed.
 
-```text
-cursor = query(limit = page_size, fields = needed_fields)
-while cursor has rows:
-    process(rows)
-    discard(rows)
-    cursor = fetch_next_page()
-```
+- **Fetch only the columns and rows you need.** Avoid `SELECT *` and unbounded queries.
+- **Paginate or stream large result sets** instead of loading everything into a list at once. Prefer keyset pagination for large or frequently changing tables.
+- **Set limits on batch sizes, request bodies, and in-memory caches.** A batch that is fast in a test can exhaust memory in production.
+- **Avoid unnecessary copies.** Reuse buffers where practical, and don’t convert large results through several intermediate representations.
+- **Release resources reliably.** Use your language’s context managers, `defer`, RAII, or equivalent for connections, cursors, and transactions.
 
-For large exports, prefer keyset pagination (continue after the last seen ID or timestamp) over increasingly large offsets.
+### Make queries efficient
 
-### Use memory-safe ownership and resource management
-- Prefer languages and libraries with ownership, borrowing, or garbage collection; avoid unsafe pointers unless profiling justifies them.
-- Use RAII, `defer`, `using`, or equivalent so connections, cursors, and transactions are released on every success and error path.
-- Keep references to large results short-lived. Don’t retain them in global caches or closures accidentally.
-- Make cancellation and error paths release resources just as reliably as normal completion.
+- Use **parameterized queries**—they prevent injection and allow query-plan reuse.
+- Fetch related data efficiently. Watch for the **N+1 query problem**; use joins, bulk lookups, or carefully chosen eager loading.
+- Add indexes to fields used often for filtering, joining, or sorting—but verify that the indexes help, since extra indexes slow writes and use storage.
+- Select an appropriate transaction scope: keep transactions short, and use them when a set of changes must be atomic.
+- Batch writes when possible, while keeping batches small enough to fit your memory and latency budget.
+- Use connection pooling, but bound the pool size. Too many concurrent connections can overload the database rather than improve throughput.
 
-### Reduce database work
-- Avoid N+1 queries: fetch related data in batches or use an appropriate join/API.
-- Batch writes where supported, but keep batches small enough to bound memory and transaction duration.
-- Reuse prepared statements and use a bounded connection pool.
-- Keep transactions short; don’t hold locks while doing unrelated work.
-- Add indexes that match common filters and sort orders—but avoid unnecessary indexes, which slow writes and consume storage.
-- Use timeouts, pagination, and sensible limits for every potentially large operation.
+### Handle failures and concurrency safely
 
-### Check the plan, then benchmark
-Measure query latency, rows read, allocations, peak memory, pool wait time, and lock contention under realistic load. Optimize the largest measured cost rather than guessing. For ekoDB, `query_explain` can show whether a query scans a collection or uses an index; `collection_info` shows the available indexes.
+- Set query and connection timeouts; retry only errors that are safe to retry, with backoff.
+- Treat transaction and cursor cleanup as essential, including on exceptions or cancellation.
+- Don’t share a connection or mutable query state across concurrent tasks unless the driver explicitly supports it.
+- Validate input sizes and types before sending data to the database.
 
-A useful design rule is: **make every potentially unbounded resource explicit**—result size, batch size, concurrency, cache size, and transaction duration. That tends to improve both safety and performance.
+A useful rule of thumb: **make the amount of data in memory proportional to the page or batch being processed—not to the total size of the database.** Then profile with realistic data: measure query latency, rows read, memory use, connection-pool waits, and database load before optimizing further.
+
+If you share your language, database, and workload (for example, API reads, bulk imports, or analytics), I can suggest concrete patterns and code.
 
 === Step 5: Storing New Conversation ===
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 58 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 303.293208ms
+    ✓ Generated embedding: 1536 dimensions in 231.414958ms
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
-    • Text length: 2515 characters
+    • Text length: 2593 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 216.623875ms
+    ✓ Generated embedding: 1536 dimensions in 285.998959ms
     • Function auto-cleaned up by client
 ✓ New conversation stored and indexed for future retrieval
 
@@ -245,49 +238,14 @@ Searching for messages about 'ownership' across ALL conversations...
   • Limit: 3 results
   • Search method: Full-text with fuzzy matching & stemming
   • No vector embeddings needed - pure keyword search
-  ✓ Text search completed in 32.753375ms
+  ✓ Text search completed in 11.088833ms
 
 ✓ Found 3 messages mentioning ownership:
-  1. From conv_performance: Rust's ownership system provides zero-cost memory management. Use Box for heap allocation, Rc/Arc for shared ownership, and avoid cloning large data structures. The compiler optimizes away unnecessary allocations.
+  1. From conv_rust_programming: Rust's key features include: memory safety without garbage collection, zero-cost abstractions, ownership system, powerful type system, and excellent concurrency support.
 
-  2. From conv_rust_programming: Rust's key features include: memory safety without garbage collection, zero-cost abstractions, ownership system, powerful type system, and excellent concurrency support.
+  2. From conv_performance: Rust's ownership system provides zero-cost memory management. Use Box for heap allocation, Rc/Arc for shared ownership, and avoid cloning large data structures. The compiler optimizes away unnecessary allocations.
 
-  3. From conv_new_question: Memory-safe, high-performance database code comes from **bounding work and memory**, using safe ownership patterns, and measuring the actual bottlenecks. A practical checklist:
-
-### Keep memory bounded
-- Don’t load an entire table or an unbounded query result into memory. Fetch a limited page or stream rows, process them, then release them.
-- Select only the fields you need; avoid repeatedly copying large records or blobs.
-- Put explicit limits on batch size, caches, queues, and concurrent requests.
-- Apply backpressure when work arrives faster than it can be processed.
-
-```text
-cursor = query(limit = page_size, fields = needed_fields)
-while cursor has rows:
-    process(rows)
-    discard(rows)
-    cursor = fetch_next_page()
-```
-
-For large exports, prefer keyset pagination (continue after the last seen ID or timestamp) over increasingly large offsets.
-
-### Use memory-safe ownership and resource management
-- Prefer languages and libraries with ownership, borrowing, or garbage collection; avoid unsafe pointers unless profiling justifies them.
-- Use RAII, `defer`, `using`, or equivalent so connections, cursors, and transactions are released on every success and error path.
-- Keep references to large results short-lived. Don’t retain them in global caches or closures accidentally.
-- Make cancellation and error paths release resources just as reliably as normal completion.
-
-### Reduce database work
-- Avoid N+1 queries: fetch related data in batches or use an appropriate join/API.
-- Batch writes where supported, but keep batches small enough to bound memory and transaction duration.
-- Reuse prepared statements and use a bounded connection pool.
-- Keep transactions short; don’t hold locks while doing unrelated work.
-- Add indexes that match common filters and sort orders—but avoid unnecessary indexes, which slow writes and consume storage.
-- Use timeouts, pagination, and sensible limits for every potentially large operation.
-
-### Check the plan, then benchmark
-Measure query latency, rows read, allocations, peak memory, pool wait time, and lock contention under realistic load. Optimize the largest measured cost rather than guessing. For ekoDB, `query_explain` can show whether a query scans a collection or uses an index; `collection_info` shows the available indexes.
-
-A useful design rule is: **make every potentially unbounded resource explicit**—result size, batch size, concurrency, cache size, and transaction duration. That tends to improve both safety and performance.
+  3. From conv_rust_programming: The borrow checker enforces Rust's ownership rules at compile time. It ensures that references don't outlive the data they point to and prevents data races by allowing either multiple immutable references or one mutable reference.
 
 === System Statistics ===
 
@@ -357,26 +315,26 @@ Storing previous conversations with embeddings...
     • Using model: text-embedding-3-small
     • Text length: 169 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.247s
+    ✓ Generated embedding: 1536 dimensions in 0.241s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 33 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.224s
+    ✓ Generated embedding: 1536 dimensions in 0.323s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 230 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.222s
+    ✓ Generated embedding: 1536 dimensions in 0.241s
     • Function auto-cleaned up by client
 ✓ Stored Rust programming conversation (4 messages)
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 31 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.239s
+    ✓ Generated embedding: 1536 dimensions in 0.193s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
@@ -388,38 +346,38 @@ Storing previous conversations with embeddings...
     • Using model: text-embedding-3-small
     • Text length: 33 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.234s
+    ✓ Generated embedding: 1536 dimensions in 0.258s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 232 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.447s
+    ✓ Generated embedding: 1536 dimensions in 0.384s
     • Function auto-cleaned up by client
 ✓ Stored database design conversation (4 messages)
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 36 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.248s
+    ✓ Generated embedding: 1536 dimensions in 0.320s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 178 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.259s
+    ✓ Generated embedding: 1536 dimensions in 0.244s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 37 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.276s
+    ✓ Generated embedding: 1536 dimensions in 0.229s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 213 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.241s
+    ✓ Generated embedding: 1536 dimensions in 0.213s
     • Function auto-cleaned up by client
 ✓ Stored performance optimization conversation (4 messages)
 
@@ -435,7 +393,7 @@ Using hybrid search to find relevant messages from all conversations...
     • Using model: text-embedding-3-small
     • Text length: 58 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.246s
+    ✓ Generated embedding: 1536 dimensions in 0.270s
     • Function auto-cleaned up by client
 
 → Executing hybrid_search()...
@@ -445,7 +403,7 @@ Using hybrid search to find relevant messages from all conversations...
   • Limit: 5 results
   • Search type: Semantic (vector) + Keyword (text)
   • Server combines both scores for relevance ranking
-  ✓ Search completed in 0.027s
+  ✓ Search completed in 0.011s
 
 ✓ Found 5 related messages across all conversations:
   1. [Score: 0.504] From conv_database_design
@@ -466,57 +424,53 @@ Using hybrid search to find relevant messages from all conversations...
 === Step 4: Generating Context-Aware Response ===
 ✓ AI Response (with context from 3 conversations):
 
-Memory-safe, high-performance database code comes from controlling **what you load, how long you keep it, and how much work each request does**.
+Memory-safe, high-performance database code is about two things: **keeping memory use bounded and predictable**, and **making the database do less work**. These goals usually reinforce each other.
 
-### Practical principles
+### Keep memory bounded
 
-- **Bound every operation.** Put limits on result sizes, batch sizes, request concurrency, and cache growth. Avoid loading an entire table or collection into memory.
-- **Fetch only what you need.** Project the required fields rather than returning full records. Use streaming or keyset pagination for large result sets; offset pagination can become expensive at high offsets.
-- **Make queries selective and index-supported.** Filter by the fields that narrow results, and add indexes for common filters and sorts. Check the query plan rather than guessing.
-- **Avoid N+1 queries.** Fetch related data in batches or with an appropriate join/aggregation instead of issuing one query per row.
-- **Use bounded batching.** Batching reduces round trips, but enormous batches increase memory use and latency. Tune batch size against real workloads.
-- **Keep transactions short.** Don’t hold a transaction open while waiting on network calls or doing slow CPU work. Use atomic transactions where consistency requires them.
-- **Apply backpressure.** Limit concurrent database work and queue depth. If the database slows down, uncontrolled retries and queued requests can exhaust memory.
-- **Reuse connections safely.** Use a bounded connection pool, set timeouts, and ensure connections and transactions are released on errors.
-- **Avoid unnecessary allocations and copies.** In systems languages, prefer borrowing or streaming where appropriate; don’t build multiple full-size intermediate result collections.
-- **Use safe ownership patterns.** In Rust, let ownership and lifetimes express who owns buffers and records; avoid unsafe code unless profiling proves it necessary and the invariants are carefully documented. In C++, use RAII and smart pointers rather than manual resource management.
-- **Measure before optimizing.** Profile allocations, peak memory, query latency, and throughput under realistic load. Watch tail latency, not only averages.
+- **Fetch only the fields and rows you need.** Avoid loading entire collections or wide records for a small task.
+- **Paginate large result sets.** Prefer keyset/cursor pagination for deep pages; large offsets can become slow and may require the database to scan and discard many rows.
+- **Stream large results** where the client library supports it, rather than collecting everything into one in-memory array.
+- **Put limits on batches and concurrency.** Unbounded `gather`, task queues, or batch sizes can exhaust memory even when each query is small.
+- **Avoid unnecessary copies.** Reuse buffers where appropriate, but don’t introduce complex pooling without measuring—it can retain memory and create synchronization costs.
+- **Close or release cursors, transactions, and connections reliably**, including on errors and cancellation.
 
-### Example: process results in bounded chunks
+### Make queries efficient
 
-Instead of collecting every matching record into one large vector:
+- **Avoid N+1 queries.** Fetch related data in a batch or use an appropriate join/lookup strategy.
+- **Filter and aggregate at the database** when that avoids transferring and processing a large result set in the application.
+- **Add indexes for real access patterns**, especially commonly filtered or sorted fields. Check the query plan rather than guessing; an index can also slow writes and consume storage.
+- **Use parameterized queries** when working with SQL, both to prevent injection and to let the database reuse query plans.
+- **Batch writes** when it reduces round trips, while keeping batches small enough to avoid long transactions or excessive memory use.
+- **Keep transactions short.** Long transactions can retain locks, snapshots, or other resources and harm concurrency.
 
-```text
-for each page of at most N records:
-    fetch only needed fields
-    process the page
-    discard it before fetching the next
-```
+### Make the application memory-safe
 
-For pagination, prefer a stable cursor such as `(created_at, id)` over an ever-growing offset when the dataset is large.
+In a memory-safe language such as Rust, Go, Java, or C#, prefer its safe ownership and resource-management patterns. In Rust, for example, use safe APIs and RAII-style guards rather than `unsafe` unless there is a well-measured, carefully reviewed reason. In any language:
 
-### A useful workflow
+- Validate sizes and input before allocating or building large queries.
+- Handle timeouts, errors, and cancellation paths—not only successful queries.
+- Don’t keep large result objects or buffers alive longer than needed.
+- Bound connection pools and worker queues; more concurrency is not automatically faster.
 
-1. Identify the slow or memory-heavy operation with profiling and production-like data.
-2. Inspect its query plan and indexes.
-3. Reduce rows and fields returned; remove repeated queries.
-4. Add limits, batching, and concurrency bounds.
-5. Re-measure memory, throughput, and latency after each change.
+### Measure instead of guessing
 
-If you’re using ekoDB, `query_explain` can show whether a query scans the collection or uses an index, and `collection_info` shows the collection’s indexes and structure. Don’t optimize based on assumptions—verify the plan and benchmark the actual workload.
+Track query latency, rows and bytes returned, allocations, peak memory, pool wait time, and error rates. Profile representative workloads, including large inputs and concurrent traffic. If you use ekoDB, `query_explain` can show whether a query scans or uses an index, and `collection_info` can help inspect indexes and collection structure.
+
+A useful rule of thumb: **limit what you fetch, process incrementally, bound concurrency, and verify the query plan and memory profile under realistic load.**
 
 === Step 5: Storing New Conversation ===
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 58 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.223s
+    ✓ Generated embedding: 1536 dimensions in 0.257s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
-    • Text length: 3079 characters
+    • Text length: 3039 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.225s
+    ✓ Generated embedding: 1536 dimensions in 0.271s
     • Function auto-cleaned up by client
 ✓ New conversation stored and indexed for future retrieval
 
@@ -528,44 +482,40 @@ Searching for messages about 'ownership' across ALL conversations...
 
   2. From conv_performance: Rust's ownership system provides zero-cost memory management. Use Box for heap allocation, Rc/Arc for shared ownership, and avoid cloning large data structures. The compiler optimizes away unnecessary allocations.
 
-  3. From conv_new_question: Memory-safe, high-performance database code comes from controlling **what you load, how long you keep it, and how much work each request does**.
+  3. From conv_new_question: Memory-safe, high-performance database code is about two things: **keeping memory use bounded and predictable**, and **making the database do less work**. These goals usually reinforce each other.
 
-### Practical principles
+### Keep memory bounded
 
-- **Bound every operation.** Put limits on result sizes, batch sizes, request concurrency, and cache growth. Avoid loading an entire table or collection into memory.
-- **Fetch only what you need.** Project the required fields rather than returning full records. Use streaming or keyset pagination for large result sets; offset pagination can become expensive at high offsets.
-- **Make queries selective and index-supported.** Filter by the fields that narrow results, and add indexes for common filters and sorts. Check the query plan rather than guessing.
-- **Avoid N+1 queries.** Fetch related data in batches or with an appropriate join/aggregation instead of issuing one query per row.
-- **Use bounded batching.** Batching reduces round trips, but enormous batches increase memory use and latency. Tune batch size against real workloads.
-- **Keep transactions short.** Don’t hold a transaction open while waiting on network calls or doing slow CPU work. Use atomic transactions where consistency requires them.
-- **Apply backpressure.** Limit concurrent database work and queue depth. If the database slows down, uncontrolled retries and queued requests can exhaust memory.
-- **Reuse connections safely.** Use a bounded connection pool, set timeouts, and ensure connections and transactions are released on errors.
-- **Avoid unnecessary allocations and copies.** In systems languages, prefer borrowing or streaming where appropriate; don’t build multiple full-size intermediate result collections.
-- **Use safe ownership patterns.** In Rust, let ownership and lifetimes express who owns buffers and records; avoid unsafe code unless profiling proves it necessary and the invariants are carefully documented. In C++, use RAII and smart pointers rather than manual resource management.
-- **Measure before optimizing.** Profile allocations, peak memory, query latency, and throughput under realistic load. Watch tail latency, not only averages.
+- **Fetch only the fields and rows you need.** Avoid loading entire collections or wide records for a small task.
+- **Paginate large result sets.** Prefer keyset/cursor pagination for deep pages; large offsets can become slow and may require the database to scan and discard many rows.
+- **Stream large results** where the client library supports it, rather than collecting everything into one in-memory array.
+- **Put limits on batches and concurrency.** Unbounded `gather`, task queues, or batch sizes can exhaust memory even when each query is small.
+- **Avoid unnecessary copies.** Reuse buffers where appropriate, but don’t introduce complex pooling without measuring—it can retain memory and create synchronization costs.
+- **Close or release cursors, transactions, and connections reliably**, including on errors and cancellation.
 
-### Example: process results in bounded chunks
+### Make queries efficient
 
-Instead of collecting every matching record into one large vector:
+- **Avoid N+1 queries.** Fetch related data in a batch or use an appropriate join/lookup strategy.
+- **Filter and aggregate at the database** when that avoids transferring and processing a large result set in the application.
+- **Add indexes for real access patterns**, especially commonly filtered or sorted fields. Check the query plan rather than guessing; an index can also slow writes and consume storage.
+- **Use parameterized queries** when working with SQL, both to prevent injection and to let the database reuse query plans.
+- **Batch writes** when it reduces round trips, while keeping batches small enough to avoid long transactions or excessive memory use.
+- **Keep transactions short.** Long transactions can retain locks, snapshots, or other resources and harm concurrency.
 
-```text
-for each page of at most N records:
-    fetch only needed fields
-    process the page
-    discard it before fetching the next
-```
+### Make the application memory-safe
 
-For pagination, prefer a stable cursor such as `(created_at, id)` over an ever-growing offset when the dataset is large.
+In a memory-safe language such as Rust, Go, Java, or C#, prefer its safe ownership and resource-management patterns. In Rust, for example, use safe APIs and RAII-style guards rather than `unsafe` unless there is a well-measured, carefully reviewed reason. In any language:
 
-### A useful workflow
+- Validate sizes and input before allocating or building large queries.
+- Handle timeouts, errors, and cancellation paths—not only successful queries.
+- Don’t keep large result objects or buffers alive longer than needed.
+- Bound connection pools and worker queues; more concurrency is not automatically faster.
 
-1. Identify the slow or memory-heavy operation with profiling and production-like data.
-2. Inspect its query plan and indexes.
-3. Reduce rows and fields returned; remove repeated queries.
-4. Add limits, batching, and concurrency bounds.
-5. Re-measure memory, throughput, and latency after each change.
+### Measure instead of guessing
 
-If you’re using ekoDB, `query_explain` can show whether a query scans the collection or uses an index, and `collection_info` shows the collection’s indexes and structure. Don’t optimize based on assumptions—verify the plan and benchmark the actual workload.
+Track query latency, rows and bytes returned, allocations, peak memory, pool wait time, and error rates. Profile representative workloads, including large inputs and concurrent traffic. If you use ekoDB, `query_explain` can show whether a query scans or uses an index, and `collection_info` can help inspect indexes and collection structure.
+
+A useful rule of thumb: **limit what you fetch, process incrementally, bound concurrency, and verify the query plan and memory profile under realistic load.**
 
 === System Statistics ===
 Total conversations: 4
@@ -632,75 +582,75 @@ Storing previous conversations with embeddings...
     • Using model: text-embedding-3-small
     • Text length: 34 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.222s
+    ✓ Generated embedding: 1536 dimensions in 0.217s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 169 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.266s
+    ✓ Generated embedding: 1536 dimensions in 0.241s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 33 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.347s
+    ✓ Generated embedding: 1536 dimensions in 0.236s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 230 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.287s
+    ✓ Generated embedding: 1536 dimensions in 0.226s
     • Function auto-cleaned up by client
 ✓ Stored Rust programming conversation (4 messages)
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 31 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.244s
+    ✓ Generated embedding: 1536 dimensions in 0.216s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 217 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.220s
+    ✓ Generated embedding: 1536 dimensions in 0.394s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 33 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.288s
+    ✓ Generated embedding: 1536 dimensions in 0.252s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 232 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.299s
+    ✓ Generated embedding: 1536 dimensions in 0.215s
     • Function auto-cleaned up by client
 ✓ Stored database design conversation (4 messages)
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 36 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.237s
+    ✓ Generated embedding: 1536 dimensions in 0.379s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 178 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.211s
+    ✓ Generated embedding: 1536 dimensions in 0.244s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 37 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.248s
+    ✓ Generated embedding: 1536 dimensions in 0.235s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 213 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.197s
+    ✓ Generated embedding: 1536 dimensions in 0.252s
     • Function auto-cleaned up by client
 ✓ Stored performance optimization conversation (4 messages)
 
@@ -716,7 +666,7 @@ Using hybrid search to find relevant messages from all conversations...
     • Using model: text-embedding-3-small
     • Text length: 58 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.258s
+    ✓ Generated embedding: 1536 dimensions in 0.250s
     • Function auto-cleaned up by client
 
 → Executing hybridSearch()...
@@ -726,7 +676,7 @@ Using hybrid search to find relevant messages from all conversations...
   • Limit: 5 results
   • Search type: Semantic (vector) + Keyword (text)
   • Server combines both scores for relevance ranking
-  ✓ Search completed in 0.032s
+  ✓ Search completed in 0.011s
 ✓ Found 5 related messages across all conversations:
   1. [Score: 0.474] From conv_performance
      How can I optimize database queries?
@@ -746,70 +696,54 @@ Using hybrid search to find relevant messages from all conversations...
 === Step 4: Generating Context-Aware Response ===
 ✓ AI Response (with context from 3 conversations):
 
-“Memory-safe” has two meanings in database code:
+Writing memory-safe, high-performance database code is mostly about **controlling resource use, minimizing unnecessary work, and measuring the real bottlenecks**.
 
-1. **Memory safety:** avoid use-after-free, data races, invalid pointers, and similar bugs.
-2. **Bounded memory use:** avoid loading or retaining more data than the process can handle.
+### Keep memory bounded
 
-Good database code addresses both, while keeping query work predictable.
+- **Stream large results** instead of loading everything into memory. Use cursors, iterators, or keyset pagination.
+- **Fetch only the fields you need**; avoid `SELECT *` or returning whole documents by default.
+- **Set limits** on result sizes, request bodies, batch sizes, and concurrent work.
+- **Release resources predictably**: close cursors and connections, and use language features such as RAII, `defer`, or context managers.
+- **Avoid unbounded caches and queues.** Give them size limits, expiration policies, and backpressure.
+- **Reuse connections through a pool**, but size the pool carefully. Too many connections can increase memory use and overload the database.
+- In languages with manual memory management, give each allocation a clear owner and lifetime. In managed languages, watch for retained references, oversized object graphs, and buffers that grow without bounds.
 
-### Keep memory use bounded
+### Reduce database work
 
-- **Don’t fetch an entire table just to process it.** Use pagination or a streaming cursor, and process one page at a time.
-- **Set a limit on every potentially large query.** Choose a page size appropriate to the workload and memory budget.
-- **Request only the fields you need.** Large text, blobs, and unused columns can dominate memory and network traffic.
-- **Avoid accumulating results indefinitely.** Write each batch’s output, aggregate incrementally, or discard processed records.
-- **Bound concurrency and connection pools.** A large number of simultaneous queries can multiply the memory used by result buffers, connections, and in-flight requests.
-- **Put limits on request size and batch size**, especially for user-provided filters, bulk operations, or imports.
+- **Filter and paginate at the database**, not after fetching a large result set.
+- **Avoid N+1 queries**; batch lookups or use a suitable join/aggregation.
+- **Use indexes that match real filters and sorts.** Indexes speed reads but cost memory and slow writes, so don’t add them speculatively.
+- **Batch writes** where appropriate, while keeping batches small enough to bound memory and transaction duration.
+- **Use prepared or parameterized queries** for safety and plan reuse.
+- Keep transactions short; avoid holding locks or snapshots while doing unrelated application work.
+- For pagination over large, changing datasets, prefer **keyset pagination** over large offsets.
 
-A typical processing pattern is:
+### Make safety and performance work together
 
-```text
-cursor = open_query(page_size = 500)
+- Validate inputs and enforce maximum sizes before allocating or querying.
+- Use timeouts and cancellation so abandoned requests don’t keep consuming connections or memory.
+- Apply backpressure when the database or downstream service is slow.
+- Make retries bounded and safe; use idempotency where a retry could repeat a write.
+- Avoid unsafe code unless necessary. If you use it, keep the unsafe boundary small and document its invariants.
 
-while page = cursor.next_page():
-    for record in page:
-        process(record)       // avoid retaining it unnecessarily
-    release(page)
-```
+### Measure before optimizing
 
-Use a stable ordering—ideally with a unique tie-breaker—when paginating. For very large datasets, keyset pagination (continue after the last-seen key) is often more reliable and efficient than skipping an increasing number of rows.
+Track query latency, rows/documents scanned versus returned, allocations, peak memory, pool usage, and error rates. Use realistic data and concurrency in benchmarks. Inspect query plans to confirm indexes are used; benchmark changes rather than assuming an optimization helped.
 
-### Make queries do less work
-
-- Filter as close to the database as possible instead of fetching many records and filtering in application code.
-- Avoid **N+1 queries**: fetch related data in a batch or use an appropriate join/lookup strategy.
-- Use indexes for frequently filtered, sorted, or joined fields, but verify that the query planner actually uses them. Indexes consume storage and add write overhead.
-- Avoid selecting large or unnecessary fields, and be cautious with broad searches and unbounded sorts.
-- For ekoDB, inspect query plans with `query_explain`, use its index recommendations, and set `limit` and `select_fields` on queries where possible.
-
-### Keep resource and transaction lifetimes short
-
-- Use the database driver’s safe resource-management patterns—such as scoped connections, context managers, or Rust RAII—so connections, cursors, and transactions are released on success **and** error.
-- Keep transactions focused and short. Don’t hold locks while doing slow network calls or lengthy application work.
-- Use prepared or parameterized queries rather than building query strings from user input.
-- For bulk writes, use bounded batches and transactions where appropriate. Very large batches can increase memory use and lock duration.
-
-### Use language safety features
-
-In Rust, prefer safe driver APIs, ownership and borrowing, and bounded async streams. Avoid `unsafe` around database buffers unless profiling shows a compelling need and the invariants are carefully documented and tested. In garbage-collected languages, bounded queues and result sizes still matter: garbage collection does not prevent memory exhaustion.
-
-### Measure the actual workload
-
-Benchmark representative data sizes, monitor peak memory and query latency, and inspect slow-query or database logs. Test edge cases such as huge records, empty results, timeouts, cancellation, and partial failures. Optimize based on measurements—an index or cache that helps one workload can hurt another.
+If you’re using ekoDB, `query_explain` can show whether a filter is scanning or using an index, and `collection_info` shows collection indexes and record counts. Share your language and database, and I can turn these principles into a concrete example.
 
 === Step 5: Storing New Conversation ===
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 58 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.314s
+    ✓ Generated embedding: 1536 dimensions in 1.079s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
-    • Text length: 3568 characters
+    • Text length: 2836 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.221s
+    ✓ Generated embedding: 1536 dimensions in 0.273s
     • Function auto-cleaned up by client
 ✓ New conversation stored and indexed for future retrieval
 
@@ -823,11 +757,11 @@ Searching for messages about 'ownership' across ALL conversations...
   • Limit: 3 results
   • Search method: Full-text with fuzzy matching & stemming
   • No vector embeddings needed - pure keyword search
-  ✓ Text search completed in 0.023s
+  ✓ Text search completed in 0.005s
 ✓ Found 3 messages mentioning ownership:
-  1. From conv_performance: Rust's ownership system provides zero-cost memory management. Use Box for heap allocation, Rc/Arc for shared ownership, and avoid cloning large data structures. The compiler optimizes away unnecessary allocations.
+  1. From conv_rust_programming: Rust's key features include: memory safety without garbage collection, zero-cost abstractions, ownership system, powerful type system, and excellent concurrency support.
 
-  2. From conv_rust_programming: Rust's key features include: memory safety without garbage collection, zero-cost abstractions, ownership system, powerful type system, and excellent concurrency support.
+  2. From conv_performance: Rust's ownership system provides zero-cost memory management. Use Box for heap allocation, Rc/Arc for shared ownership, and avoid cloning large data structures. The compiler optimizes away unnecessary allocations.
 
   3. From conv_rust_programming: The borrow checker enforces Rust's ownership rules at compile time. It ensures that references don't outlive the data they point to and prevents data races by allowing either multiple immutable references or one mutable reference.
 
@@ -902,75 +836,75 @@ Storing previous conversations with embeddings...
     • Using model: text-embedding-3-small
     • Text length: 34 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.237s
+    ✓ Generated embedding: 1536 dimensions in 0.253s
     • Function auto-cleaned up by client
   → Calling ekoDB Embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 169 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.275s
+    ✓ Generated embedding: 1536 dimensions in 0.260s
     • Function auto-cleaned up by client
   → Calling ekoDB Embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 33 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.242s
+    ✓ Generated embedding: 1536 dimensions in 0.263s
     • Function auto-cleaned up by client
   → Calling ekoDB Embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 230 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.230s
+    ✓ Generated embedding: 1536 dimensions in 0.246s
     • Function auto-cleaned up by client
 ✓ Stored Rust programming conversation (4 messages)
   → Calling ekoDB Embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 31 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.259s
+    ✓ Generated embedding: 1536 dimensions in 0.263s
     • Function auto-cleaned up by client
   → Calling ekoDB Embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 217 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.276s
+    ✓ Generated embedding: 1536 dimensions in 0.225s
     • Function auto-cleaned up by client
   → Calling ekoDB Embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 33 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.257s
+    ✓ Generated embedding: 1536 dimensions in 0.227s
     • Function auto-cleaned up by client
   → Calling ekoDB Embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 232 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.262s
+    ✓ Generated embedding: 1536 dimensions in 0.265s
     • Function auto-cleaned up by client
 ✓ Stored database design conversation (4 messages)
   → Calling ekoDB Embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 36 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.231s
+    ✓ Generated embedding: 1536 dimensions in 0.234s
     • Function auto-cleaned up by client
   → Calling ekoDB Embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 178 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.352s
+    ✓ Generated embedding: 1536 dimensions in 0.276s
     • Function auto-cleaned up by client
   → Calling ekoDB Embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 37 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.228s
+    ✓ Generated embedding: 1536 dimensions in 0.258s
     • Function auto-cleaned up by client
   → Calling ekoDB Embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 213 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.270s
+    ✓ Generated embedding: 1536 dimensions in 0.224s
     • Function auto-cleaned up by client
 ✓ Stored performance optimization conversation (4 messages)
 
@@ -986,7 +920,7 @@ Using hybrid search to find relevant messages from all conversations...
     • Using model: text-embedding-3-small
     • Text length: 58 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.245s
+    ✓ Generated embedding: 1536 dimensions in 0.266s
     • Function auto-cleaned up by client
 
 → Executing HybridSearch()...
@@ -996,7 +930,7 @@ Using hybrid search to find relevant messages from all conversations...
   • Limit: 5 results
   • Search type: Semantic (vector) + Keyword (text)
   • Server combines both scores for relevance ranking
-  ✓ Search completed in 0.037s
+  ✓ Search completed in 0.013s
 
 ✓ Found 5 related messages across all conversations:
   1. [Score: 0.474] From conv_performance
@@ -1017,62 +951,44 @@ Using hybrid search to find relevant messages from all conversations...
 === Step 4: Generating Context-Aware Response ===
 ✓ AI Response (with context from 3 conversations):
 
-Write database code so its **memory use is bounded**, its **data access is predictable**, and its **performance is measured rather than guessed**.
+Write database code so that both **memory use and query cost are bounded**. Then measure the real workload before optimizing.
 
-### 1. Bound memory use
-- Process large result sets in pages or streams; avoid loading an entire table into memory.
-- Set explicit limits on page size, batch size, queued work, and request payloads.
-- Project only the fields you need.
-- Reuse buffers where practical, and avoid creating temporary objects for every row.
-- Make cleanup and ownership clear: close cursors, release connections, and use transactions/guards that clean up on errors.
+### Memory safety
+- Prefer a language with safe ownership/borrowing or automatic memory management. In C/C++, use RAII and smart pointers rather than manual `new`/`delete`.
+- Stream or process results in batches instead of loading an entire table or large result set into memory.
+- Put explicit limits on page size, batch size, concurrency, and request payloads.
+- Release cursors, connections, and other resources promptly; use scoped cleanup or context managers.
+- Avoid keeping large result sets or caches alive longer than needed.
 
-A useful target is memory proportional to the batch size—not the total number of records.
+### Query performance
+- Fetch only the fields you need, and use filters and pagination rather than retrieving everything.
+- Avoid N+1 queries: fetch related data in a small number of batched queries.
+- Use parameterized queries or the database’s equivalent—this protects against injection and may allow query-plan reuse.
+- Add indexes for frequent filter, sort, and join fields. Indexes speed reads but add storage and write overhead, so verify that they help.
+- Keep transactions short; use transactions when multiple writes must succeed or fail together.
+- Don’t denormalize or add caching preemptively. Normalize to reduce duplication, then consider denormalization or caching only when measurements show a bottleneck.
 
-```text
-for each page of at most 500 rows:
-    process page
-    discard page
-```
+### A practical workflow
+1. Identify the slow or memory-heavy operation with profiling and database metrics.
+2. Inspect its query plan.
+3. Check for full scans, unnecessary columns, oversized result sets, and repeated queries.
+4. Make one change, then benchmark using representative data and concurrency.
+5. Add resource limits and test failure cases, such as timeouts and partial batches.
 
-In Rust, for example, prefer borrowing data when you only need to read it, and use owned values when they must outlive the query result. In any language, avoid retaining references or result objects longer than necessary.
-
-### 2. Make queries efficient
-- Filter and aggregate in the database when that avoids transferring and storing lots of rows in the application.
-- Avoid N+1 queries: fetch related data in batches or use an appropriate join/lookup.
-- Add indexes for fields used frequently in filters, sorts, and joins—but verify that they help; indexes also cost storage and slow writes.
-- Use pagination or keyset pagination for large scans. Deep offset pagination can become increasingly expensive.
-- Use prepared or parameterized queries, both for safety and for statement reuse.
-
-### 3. Control concurrency and resources
-- Use a bounded connection pool and cap concurrent database work.
-- Apply timeouts and cancellation so slow queries do not hold resources indefinitely.
-- Avoid unbounded in-memory queues between database reads and writes; use backpressure.
-- Keep transactions short. Long transactions can hold locks and retain versions or other resources.
-- Retry only operations that are safe to retry, with backoff and a limit.
-
-### 4. Preserve correctness while optimizing
-- Validate inputs and use parameterized queries rather than constructing query strings from user data.
-- Define transaction boundaries around changes that must succeed or fail together.
-- Handle partial failures explicitly; do not silently drop errors or leave resources open.
-- Use constraints and schema validation to protect data integrity, not just application-side checks.
-
-### 5. Measure before and after
-Track latency, rows read versus returned, allocations, peak memory, pool wait time, and error rates. Benchmark representative data sizes, including worst-case inputs. For ekoDB, `query_explain` can show whether a query scans a collection or uses an index; use field projection and limits when querying records.
-
-A good baseline is: **bounded batches, selective queries, indexed access paths, bounded concurrency, short transactions, and benchmarks that confirm the improvement**.
+In ekoDB, the corresponding workflow is to inspect collection indexes with `collection_info`, analyze a query using `query_explain`, and add or adjust indexes only when the plan indicates they’re needed.
 
 === Step 5: Storing New Conversation ===
   → Calling ekoDB Embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 58 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.233s
+    ✓ Generated embedding: 1536 dimensions in 0.254s
     • Function auto-cleaned up by client
   → Calling ekoDB Embed() helper...
     • Using model: text-embedding-3-small
-    • Text length: 2951 characters
+    • Text length: 1988 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.233s
+    ✓ Generated embedding: 1536 dimensions in 0.256s
     • Function auto-cleaned up by client
 ✓ New conversation stored and indexed for future retrieval
 
@@ -1086,7 +1002,7 @@ Searching for messages about 'ownership' across ALL conversations...
   • Limit: 3 results
   • Search method: Full-text with fuzzy matching & stemming
   • No vector embeddings needed - pure keyword search
-  ✓ Text search completed in 0.017s
+  ✓ Text search completed in 0.005s
 
 ✓ Found 3 messages mentioning ownership:
   1. From conv_rust_programming: Rust's key features include: memory safety without garbage collection, zero-cost abstractions, ownership system, powerful type system, and excellent concurrency support.
@@ -1169,75 +1085,75 @@ Storing previous conversations with embeddings...
     • Using model: text-embedding-3-small
     • Text length: 34 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.278s
+    ✓ Generated embedding: 1536 dimensions in 0.297s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 169 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.223s
+    ✓ Generated embedding: 1536 dimensions in 0.221s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 33 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.462s
+    ✓ Generated embedding: 1536 dimensions in 0.288s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 230 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.258s
+    ✓ Generated embedding: 1536 dimensions in 0.217s
     • Function auto-cleaned up by client
 ✓ Stored Rust programming conversation (4 messages)
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 31 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.264s
+    ✓ Generated embedding: 1536 dimensions in 0.267s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 217 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.25s
+    ✓ Generated embedding: 1536 dimensions in 0.277s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 33 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.269s
+    ✓ Generated embedding: 1536 dimensions in 0.258s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 232 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.308s
+    ✓ Generated embedding: 1536 dimensions in 0.236s
     • Function auto-cleaned up by client
 ✓ Stored database design conversation (4 messages)
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 36 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.243s
+    ✓ Generated embedding: 1536 dimensions in 0.227s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 178 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.219s
+    ✓ Generated embedding: 1536 dimensions in 0.294s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 37 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.273s
+    ✓ Generated embedding: 1536 dimensions in 0.306s
     • Function auto-cleaned up by client
   → Calling ekoDB embed() helper...
     • Using model: text-embedding-3-small
     • Text length: 213 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.238s
+    ✓ Generated embedding: 1536 dimensions in 0.243s
     • Function auto-cleaned up by client
 ✓ Stored performance optimization conversation (4 messages)
 
@@ -1253,7 +1169,7 @@ Using hybrid search to find relevant messages from all conversations...
     • Using model: text-embedding-3-small
     • Text length: 58 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.255s
+    ✓ Generated embedding: 1536 dimensions in 0.214s
     • Function auto-cleaned up by client
 
 → Executing hybridSearch()...
@@ -1263,7 +1179,7 @@ Using hybrid search to find relevant messages from all conversations...
   • Limit: 5 results
   • Search type: Semantic (vector) + Keyword (text)
   • Server combines both scores for relevance ranking
-  ✓ Search completed in 0.037s
+  ✓ Search completed in 0.021s
 
 ✓ Found 5 related messages across all conversations:
   1. [Score: 0.474] From conv_performance
@@ -1290,7 +1206,7 @@ Using hybrid search to find relevant messages from all conversations...
     • Using model: text-embedding-3-small
     • Text length: 58 characters
     • Behind the scenes: Creating temp Function with Embed operation
-    ✓ Generated embedding: 1536 dimensions in 0.192s
+    ✓ Generated embedding: 1536 dimensions in 0.245s
     • Function auto-cleaned up by client
 ✓ New conversation stored and indexed for future retrieval
 
@@ -1304,12 +1220,12 @@ Searching for messages about 'ownership' across ALL conversations...
   • Limit: 3 results
   • Search method: Full-text with fuzzy matching & stemming
   • No vector embeddings needed - pure keyword search
-  ✓ Text search completed in 0.008s
+  ✓ Text search completed in 0.007s
 
 ✓ Found 3 messages mentioning ownership:
-  1. From conv_rust_programming: Rust's key features include: memory safety without garbage collection, zero-cost abstractions, ownership system, powerful type system, and excellent concurrency support.
+  1. From conv_performance: Rust's ownership system provides zero-cost memory management. Use Box for heap allocation, Rc/Arc for shared ownership, and avoid cloning large data structures. The compiler optimizes away unnecessary allocations.
 
-  2. From conv_performance: Rust's ownership system provides zero-cost memory management. Use Box for heap allocation, Rc/Arc for shared ownership, and avoid cloning large data structures. The compiler optimizes away unnecessary allocations.
+  2. From conv_rust_programming: Rust's key features include: memory safety without garbage collection, zero-cost abstractions, ownership system, powerful type system, and excellent concurrency support.
 
   3. From conv_rust_programming: The borrow checker enforces Rust's ownership rules at compile time. It ensures that references don't outlive the data they point to and prevents data races by allowing either multiple immutable references or one mutable reference.
 
