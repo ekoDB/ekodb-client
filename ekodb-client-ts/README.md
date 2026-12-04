@@ -300,7 +300,9 @@ contacts the server. The token is returned as cached, even when it is about to
 expire or has expired; `getToken()` is what refreshes it. There is none before
 the first exchange and after `clearTokenCache()`. A failed refresh, the one a
 request runs after a 401 included, does not clear the cache, so the token cached
-before it is still returned.
+before it is still returned. The exception is a client with a
+[token source](#token-source): a token the server refused is not kept when the
+source cannot replace it.
 
 #### Token source
 
@@ -325,7 +327,8 @@ const client = new EkoDBClient({
   share one new token; a source that returns the rejected token again is asked
   again, at most once for each of them.
 - If the source throws, or returns anything but a non-empty string, the call
-  fails. Nothing is sent and there is no fallback.
+  fails. Nothing is sent and there is no fallback: a token the server refused is
+  not kept, so the next call asks the source again.
 - `clearTokenCache()` makes the next call ask the source, and `refreshToken()`
   asks it at once. Each WebSocket connect and reconnect asks for the current
   token.
