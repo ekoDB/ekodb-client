@@ -14,6 +14,25 @@ and this project adheres to
   SDK-owned HTTP and WebSocket connections, retaining classical fallback and
   existing defaults. Python requires a rebuilt native extension. Add native
   profile checks and five-SDK runtime/engine guidance (#450).
+- Token source: a client can take its tokens from a caller's function in place
+  of an API key (Rust `ClientBuilder::token_source`, Python `token_source=`,
+  TypeScript/JavaScript `tokenSource`, Kotlin `Builder.tokenSource`). Such a
+  client never requests `/api/auth/token`. It asks the source when it has no
+  token, when the cached one is within 60 seconds of expiry, and once after a
+  401 to a request, a stream open or a WebSocket upgrade, which is then sent
+  once more. A source that fails or gives no token fails the call. A client with
+  an API key behaves as before (#454).
+
+### Changed
+
+- A client takes exactly one credential. With neither, the Rust and Kotlin
+  builders now say `api_key or token_source is required` and
+  `API key or token source is required`, the TypeScript constructor throws, and
+  Python raises `RuntimeError` where a missing `api_key` argument raised
+  `TypeError`. `ClientConfig.apiKey` is optional in the TypeScript types (#454).
+- Requests answered 401 together share one token refresh when it gives a new
+  token, where each used to make its own. In Rust, Python and Kotlin, callers
+  that find the token expiring at the same moment share one too (#454).
 
 ### Security
 
