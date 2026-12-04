@@ -495,7 +495,7 @@ fn frame_error(code: u16, message: String) -> Error {
 #[derive(Clone)]
 pub struct WebSocketClient {
     ws_url: Url,
-    token: String,
+    credential: Credential,
     writer: Arc<Mutex<Option<WsWrite>>>,
     dispatch: Arc<Mutex<DispatchState>>,
     connected: Arc<Mutex<bool>>,
@@ -507,13 +507,35 @@ pub struct WebSocketClient {
     binary: Arc<std::sync::atomic::AtomicBool>,
 }
 
+/// What a connection authenticates with.
+#[derive(Clone)]
+enum Credential {
+    /// One token, sent at every connect and reconnect.
+    Token(String),
+    /// A client's auth manager, asked at every connect and reconnect.
+    Auth(Arc<crate::auth::AuthManager>),
+}
+
 impl WebSocketClient {
     /// Create a new WebSocket client
     pub fn new(ws_url: impl AsRef<str>, token: impl Into<String>) -> Result<Self> {
+        Self::with_credential(ws_url, Credential::Token(token.into()))
+    }
+
+    /// Create a client that asks `auth` for its token at every connect and
+    /// reconnect, and once more when the server answers the handshake 401.
+    pub(crate) fn with_auth(
+        ws_url: impl AsRef<str>,
+        auth: Arc<crate::auth::AuthManager>,
+    ) -> Result<Self> {
+        Self::with_credential(ws_url, Credential::Auth(auth))
+    }
+
+    fn with_credential(ws_url: impl AsRef<str>, credential: Credential) -> Result<Self> {
         let ws_url = Url::parse(ws_url.as_ref())?;
         Ok(Self {
             ws_url,
-            token: token.into(),
+            credential,
             writer: Arc::new(Mutex::new(None)),
             dispatch: Arc::new(Mutex::new(DispatchState {
                 pending_requests: HashMap::new(),
@@ -550,24 +572,43 @@ impl WebSocketClient {
             url.set_path("/api/ws");
         }
 
-        // Create request with Authorization header
-        let request = tokio_tungstenite::tungstenite::http::Request::builder()
-            .uri(url.as_str())
-            .header("Authorization", format!("Bearer {}", self.token))
-            .header("Host", url.host_str().unwrap_or("localhost"))
-            .header("Connection", "Upgrade")
-            .header("Upgrade", "websocket")
-            .header("Sec-WebSocket-Version", "13")
-            .header(
-                "Sec-WebSocket-Key",
-                tokio_tungstenite::tungstenite::handshake::client::generate_key(),
-            )
-            .body(())
-            .map_err(|e| Error::WebSocket(e.to_string()))?;
+        // A handshake answered 401 is sent once more with a replaced token when
+        // an auth manager supplies it. A fixed token has nothing to replace it.
+        let mut rejected: Option<String> = None;
+        let ws_stream = loop {
+            let token = match (&self.credential, &rejected) {
+                (Credential::Token(token), _) => token.clone(),
+                (Credential::Auth(auth), None) => auth.get_token().await?,
+                (Credential::Auth(auth), Some(rejected)) => auth.refresh_rejected(rejected).await?,
+            };
 
-        let (ws_stream, _) = crate::tls::connect_websocket(request)
-            .await
-            .map_err(|e| crate::redirect::websocket_error(e, &url))?;
+            // Create request with Authorization header
+            let request = tokio_tungstenite::tungstenite::http::Request::builder()
+                .uri(url.as_str())
+                .header("Authorization", format!("Bearer {token}"))
+                .header("Host", url.host_str().unwrap_or("localhost"))
+                .header("Connection", "Upgrade")
+                .header("Upgrade", "websocket")
+                .header("Sec-WebSocket-Version", "13")
+                .header(
+                    "Sec-WebSocket-Key",
+                    tokio_tungstenite::tungstenite::handshake::client::generate_key(),
+                )
+                .body(())
+                .map_err(|e| Error::WebSocket(e.to_string()))?;
+
+            match crate::tls::connect_websocket(request).await {
+                Ok((ws_stream, _)) => break ws_stream,
+                Err(tokio_tungstenite::tungstenite::Error::Http(response))
+                    if response.status().as_u16() == 401
+                        && rejected.is_none()
+                        && matches!(self.credential, Credential::Auth(_)) =>
+                {
+                    rejected = Some(token);
+                }
+                Err(e) => return Err(crate::redirect::websocket_error(e, &url)),
+            }
+        };
 
         let (mut write, mut read) = ws_stream.split();
 
