@@ -666,9 +666,15 @@ async fn an_api_key_client_still_returns_a_stream_401_at_once() {
     assert!(refused(
         client.chat_message_stream("c1", message).await.err()
     ));
-    assert!(refused(
-        client.subscribe_sse("users", None, None).await.err()
-    ));
+    // The subscription's error is the one it always gave, text included.
+    let refused_subscription = client.subscribe_sse("users", None, None).await.err();
+    assert!(
+        matches!(
+            &refused_subscription,
+            Some(Error::Api { code: 401, message }) if message == "SSE subscribe failed: 401 Unauthorized"
+        ),
+        "got {refused_subscription:?}"
+    );
 
     completion.assert_async().await;
     chat.assert_async().await;

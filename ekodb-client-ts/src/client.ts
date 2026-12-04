@@ -998,12 +998,21 @@ export class EkoDBClient {
    * first obtains a new token, and the others wait for it without asking the
    * server or the source again. A request that arrives after a refresh that
    * gave `rejected` again finds nothing new, and asks once itself.
+   *
+   * A client with a token source does not keep `rejected` when the source
+   * cannot replace it, so the next request asks the source and never sends
+   * the refused token again.
    */
   private async replaceRejectedToken(rejected: string | null): Promise<void> {
     if (this.token !== null && this.token !== rejected) return;
-    this.replacingToken ??= this.refreshToken().finally(() => {
-      this.replacingToken = null;
-    });
+    this.replacingToken ??= this.refreshToken()
+      .catch((error: unknown) => {
+        if (this.tokenSource && this.token === rejected) this.clearTokenCache();
+        throw error;
+      })
+      .finally(() => {
+        this.replacingToken = null;
+      });
     await this.replacingToken;
   }
 
@@ -1054,7 +1063,9 @@ export class EkoDBClient {
    * expired: {@link getToken} is what refreshes it. There is none before the
    * first exchange and after {@link clearTokenCache}. A failed
    * {@link refreshToken}, the one a request runs after a 401 included, does not
-   * clear the cache, so the token cached before it is still returned.
+   * clear the cache, so the token cached before it is still returned. The
+   * exception is a client with a token source: a token the server refused is
+   * not kept when the source cannot replace it.
    */
   getCachedToken(): string | null {
     return this.token;

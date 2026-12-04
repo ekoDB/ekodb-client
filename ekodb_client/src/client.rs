@@ -3567,23 +3567,16 @@ impl Client {
                     .header("Accept", "text/event-stream");
                 async move {
                     let response = request.send().await?;
-                    if response.status() == reqwest::StatusCode::UNAUTHORIZED {
+                    if !response.status().is_success() {
                         return Err(Error::Api {
-                            code: 401,
-                            message: response.text().await.unwrap_or_default(),
+                            code: response.status().as_u16(),
+                            message: format!("SSE subscribe failed: {}", response.status()),
                         });
                     }
                     Ok(response)
                 }
             })
             .await?;
-
-        if !response.status().is_success() {
-            return Err(Error::Api {
-                code: response.status().as_u16(),
-                message: format!("SSE subscribe failed: {}", response.status()),
-            });
-        }
 
         let (tx, rx) = tokio::sync::mpsc::channel(256);
         let schema_cache = self.schema_cache.clone();
