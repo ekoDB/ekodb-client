@@ -297,6 +297,27 @@ describe("a client with a token source", () => {
     expect(server.sent()).toEqual([bearer(first)]);
   });
 
+  it("does not send a rejected token again after the source failed to replace it", async () => {
+    const [first, second] = [jwt("first"), jwt("second")];
+    const { ask, state } = source(
+      first,
+      new Error("the issuer is down"),
+      second,
+    );
+    const server = await serve(accepting([second]));
+    const sdk = client(server.url, ask);
+
+    await expect(sdk.listCollections()).rejects.toThrow(
+      "Token source failed: the issuer is down",
+    );
+    expect(sdk.getCachedToken()).toBeNull();
+
+    // The next request asks the source first: the refused token is not sent.
+    await sdk.listCollections();
+    expect(server.sent()).toEqual([bearer(first), bearer(second)]);
+    expect(state.asked).toBe(3);
+  });
+
   it("takes exactly one credential", () => {
     const { ask } = source(jwt("unused"));
     const url = "http://127.0.0.1:1";
@@ -544,6 +565,28 @@ describe("a client with an API key", () => {
       COLLECTIONS,
     ]);
     expect(exchanges).toBe(1);
+  });
+
+  it("still keeps its token when the exchange fails after a 401", async () => {
+    const first = jwt("first");
+    let exchanges = 0;
+    const server = await serve(({ path }) => {
+      if (path !== EXCHANGE) return { status: 401 };
+      exchanges += 1;
+      return exchanges === 1
+        ? { status: 200, body: JSON.stringify({ token: first }) }
+        : { status: 500 };
+    });
+    const sdk = new EkoDBClient({
+      baseURL: server.url,
+      apiKey: "an-api-key",
+      shouldRetry: false,
+    });
+
+    await expect(sdk.listCollections()).rejects.toThrow();
+
+    expect(exchanges).toBe(2);
+    expect(sdk.getCachedToken()).toBe(first);
   });
 
   /** Exchanges answer `first` then `second`; only `second` is accepted. */
