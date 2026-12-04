@@ -818,6 +818,38 @@ before the first exchange, after `clearTokenCache()`, and after a failed
 runs after a 401. A failed refresh of an expiring token leaves the old one
 cached.
 
+### Token Source
+
+Give the builder `tokenSource` in place of `apiKey` when another service issues
+and renews the token, so this application never holds the API key. The source is
+a `suspend () -> String` that returns the current token.
+
+```kotlin
+val client = EkoDBClient.builder()
+    .baseUrl("https://your-instance.ekodb.net")
+    .tokenSource { fetchTokenFromYourService() }
+    .build()
+```
+
+- A client takes exactly one credential. `build()` throws
+  `IllegalArgumentException` for a builder given both, or neither.
+- The client never requests `/api/auth/token`. It calls the source when it has
+  no token, when the cached one is within 60 seconds of its `exp` claim, and
+  once after a 401. A token with no readable `exp` claim is kept for one hour.
+- A 401 to a request, a stream open or a WebSocket upgrade replaces the token
+  once and sends once more. A second 401 is thrown. Requests rejected together
+  share one new token; a source that returns the rejected token again is asked
+  again, at most once for each of them.
+- If the source throws, or returns a blank token, the call fails with
+  `TokenSourceException` and is not retried. Nothing is sent and there is no
+  fallback.
+- `clearTokenCache()` makes the next call ask the source, and `refreshToken()`
+  asks it at once. Each `WebSocketClient.connect()` asks for the current token.
+- The source must not call the client it was given to.
+
+A client with an API key behaves as before. See
+[ClientTokenSource.kt](../examples/kotlin/examples/ClientTokenSource.kt).
+
 ### Error Handling
 
 The unreleased client exposes terminal HTTP errors as `EkoDBHttpException`. Use
