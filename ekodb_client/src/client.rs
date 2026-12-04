@@ -101,15 +101,36 @@ impl Client {
     {
         // First attempt with current token
         let token = self.auth.get_token().await?;
-        match operation(token).await {
+        match operation(token.clone()).await {
             Ok(result) => Ok(result),
             Err(Error::TokenExpired) => {
-                // Token expired, refresh and retry once
+                // Token rejected: replace it once and retry once. Requests that
+                // were rejected together share that one replacement.
                 log::debug!("Token expired, refreshing and retrying...");
-                let new_token = self.auth.refresh_token().await?;
+                let new_token = self.auth.refresh_rejected(&token).await?;
                 operation(new_token).await
             }
             Err(e) => Err(e),
+        }
+    }
+
+    /// Open a stream with the client's token.
+    ///
+    /// A client with a token source whose open is answered 401 replaces the
+    /// token once and opens the stream once more; a second 401 is returned. A
+    /// client with an API key gets the first 401 back, as it always has.
+    async fn open_stream<F, Fut, T>(&self, open: F) -> Result<T>
+    where
+        F: Fn(String) -> Fut,
+        Fut: std::future::Future<Output = Result<T>>,
+    {
+        let token = self.auth.get_token().await?;
+        match open(token.clone()).await {
+            Err(Error::Api { code: 401, .. }) if self.auth.uses_token_source() => {
+                let new_token = self.auth.refresh_rejected(&token).await?;
+                open(new_token).await
+            }
+            result => result,
         }
     }
 
@@ -1579,8 +1600,23 @@ impl Client {
     ///
     /// A WebSocket client for real-time operations
     pub async fn websocket(&self, ws_url: &str) -> Result<crate::websocket::WebSocketClient> {
+        self.websocket_client(ws_url).await
+    }
+
+    /// A WebSocket client for `ws_url` that authenticates as this client does.
+    ///
+    /// With an API key it carries the token current now, as it always has. With
+    /// a token source it asks the source at every connect and reconnect, so a
+    /// renewed token is used and the API-key exchange is never needed. Either
+    /// way a token is obtained here first, so a credential that cannot produce
+    /// one fails this call.
+    async fn websocket_client(&self, ws_url: &str) -> Result<crate::websocket::WebSocketClient> {
         let token = self.auth.get_token().await?;
-        crate::websocket::WebSocketClient::new(ws_url, token)
+        if self.auth.uses_token_source() {
+            crate::websocket::WebSocketClient::with_auth(ws_url, self.auth.clone())
+        } else {
+            crate::websocket::WebSocketClient::new(ws_url, token)
+        }
     }
 
     /// Perform a full-text search
@@ -2071,7 +2107,7 @@ impl Client {
         request: crate::chat::RawCompletionRequest,
     ) -> Result<crate::chat::RawCompletionResponse> {
         let http = self.http.clone();
-        self.execute_with_token_refresh(move |token| {
+        self.open_stream(move |token| {
             let request = request.clone();
             let http = http.clone();
             async move { http.raw_completion_stream(request, &token).await }
@@ -2089,10 +2125,17 @@ impl Client {
         request: crate::chat::RawCompletionRequest,
         progress_tx: tokio::sync::mpsc::Sender<String>,
     ) -> Result<crate::chat::RawCompletionResponse> {
-        let token = self.auth.get_token().await?;
-        self.http
-            .raw_completion_stream_with_progress(request, &token, progress_tx)
-            .await
+        let http = self.http.clone();
+        self.open_stream(move |token| {
+            let request = request.clone();
+            let http = http.clone();
+            let progress_tx = progress_tx.clone();
+            async move {
+                http.raw_completion_stream_with_progress(request, &token, progress_tx)
+                    .await
+            }
+        })
+        .await
     }
 
     /// Create a new chat session
@@ -2306,10 +2349,15 @@ impl Client {
         chat_id: &str,
         request: crate::chat::ChatMessageRequest,
     ) -> Result<tokio::sync::mpsc::Receiver<crate::websocket::ChatStreamEvent>> {
-        let token = self.auth.get_token().await?;
-        self.http
-            .chat_message_stream(chat_id, request, &token)
-            .await
+        let chat_id = chat_id.to_string();
+        let http = self.http.clone();
+        self.open_stream(move |token| {
+            let chat_id = chat_id.clone();
+            let request = request.clone();
+            let http = http.clone();
+            async move { http.chat_message_stream(&chat_id, request, &token).await }
+        })
+        .await
     }
 
     /// Get messages from a chat session
@@ -3493,7 +3541,6 @@ impl Client {
         filter_field: Option<&str>,
         filter_value: Option<&str>,
     ) -> Result<tokio::sync::mpsc::Receiver<crate::websocket::MutationNotificationPayload>> {
-        let token = self.auth.get_token().await?;
         let mut parsed_url =
             url::Url::parse(&format!("{}/api/subscribe/{}", self.base_url, collection))
                 .map_err(Error::InvalidUrl)?;
@@ -3512,11 +3559,23 @@ impl Client {
 
         // No timeout: the subscription stays open.
         let client = redirect::Client::new(crate::tls::http_client_builder(), false)?;
-        let response = client
-            .get(&url)
-            .header("Authorization", format!("Bearer {}", token))
-            .header("Accept", "text/event-stream")
-            .send()
+        let response = self
+            .open_stream(|token| {
+                let request = client
+                    .get(&url)
+                    .header("Authorization", format!("Bearer {}", token))
+                    .header("Accept", "text/event-stream");
+                async move {
+                    let response = request.send().await?;
+                    if response.status() == reqwest::StatusCode::UNAUTHORIZED {
+                        return Err(Error::Api {
+                            code: 401,
+                            message: response.text().await.unwrap_or_default(),
+                        });
+                    }
+                    Ok(response)
+                }
+            })
             .await?;
 
         if !response.status().is_success() {
@@ -3600,15 +3659,13 @@ impl Client {
     /// the current auth token. The schema cache is automatically attached
     /// for realtime invalidation on SchemaChanged events.
     pub async fn connect_ws(&self) -> Result<crate::websocket::WebSocketClient> {
-        let token = self.auth.get_token().await?;
-
         // Convert http(s) to ws(s)
         let ws_url = self
             .base_url
             .replace("https://", "wss://")
             .replace("http://", "ws://");
 
-        let ws = crate::websocket::WebSocketClient::new(&ws_url, token)?;
+        let ws = self.websocket_client(&ws_url).await?;
 
         // Attach schema cache for auto-invalidation
         if self.schema_cache.is_enabled() {
@@ -3619,11 +3676,18 @@ impl Client {
     }
 }
 
+/// The one credential a [`ClientBuilder`] was given.
+enum BuilderCredential {
+    ApiKey(String),
+    Source(crate::auth::TokenSource),
+}
+
 /// Builder for creating a Client
 #[derive(Default)]
 pub struct ClientBuilder {
     base_url: Option<String>,
     api_key: Option<String>,
+    token_source: Option<crate::auth::TokenSource>,
     timeout: Option<Duration>,
     max_retries: Option<usize>,
     should_retry: Option<bool>,
@@ -3681,6 +3745,47 @@ impl ClientBuilder {
     #[deprecated(since = "0.1.0", note = "Use `api_key` instead")]
     pub fn api_token(mut self, token: impl Into<String>) -> Self {
         self.api_key = Some(token.into());
+        self
+    }
+
+    /// Authenticate with tokens from a caller-supplied source, in place of an
+    /// API key.
+    ///
+    /// Use this when another service issues and renews the token, so this
+    /// application never holds the API key. The client asks the source when it
+    /// has no token, when the cached one is within 60 seconds of its `exp`
+    /// claim, and once after a request is answered 401, which is then sent
+    /// once more. It never calls `/api/auth/token`. An error or an empty token
+    /// from the source fails the call: there is no other credential to fall
+    /// back on. REST, streaming and WebSocket connections all take their token
+    /// from the source, WebSocket reconnects included.
+    ///
+    /// A client takes exactly one credential: [`build`](Self::build) refuses a
+    /// builder given both this and [`api_key`](Self::api_key), or neither.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use ekodb_client::Client;
+    ///
+    /// async fn current_token() -> Result<String, std::io::Error> {
+    ///     // Ask the service that issues the token.
+    ///     Ok("a.jwt.token".to_string())
+    /// }
+    ///
+    /// let client = Client::builder()
+    ///     .base_url("https://api.ekodb.net")
+    ///     .token_source(current_token)
+    ///     .build()?;
+    /// # Ok::<(), ekodb_client::Error>(())
+    /// ```
+    pub fn token_source<F, Fut, E>(mut self, source: F) -> Self
+    where
+        F: Fn() -> Fut + Send + Sync + 'static,
+        Fut: std::future::Future<Output = std::result::Result<String, E>> + Send + 'static,
+        E: Into<crate::auth::TokenSourceError>,
+    {
+        self.token_source = Some(crate::auth::TokenSource::new(source));
         self
     }
 
@@ -3785,9 +3890,22 @@ impl ClientBuilder {
             .base_url
             .ok_or_else(|| Error::InvalidConfig("base_url is required".to_string()))?;
 
-        let api_key = self
-            .api_key
-            .ok_or_else(|| Error::InvalidConfig("api_key is required".to_string()))?;
+        // Exactly one credential. Refused before anything else is built, so a
+        // client never exists with two ways to authenticate or with none.
+        let credential = match (self.api_key, self.token_source) {
+            (Some(api_key), None) => BuilderCredential::ApiKey(api_key),
+            (None, Some(source)) => BuilderCredential::Source(source),
+            (Some(_), Some(_)) => {
+                return Err(Error::InvalidConfig(
+                    "api_key and token_source are both set: configure exactly one".to_string(),
+                ));
+            }
+            (None, None) => {
+                return Err(Error::InvalidConfig(
+                    "api_key or token_source is required".to_string(),
+                ));
+            }
+        };
 
         let timeout = self.timeout.unwrap_or(Duration::from_secs(30));
         let max_retries = self.max_retries.unwrap_or(3);
@@ -3808,12 +3926,15 @@ impl ClientBuilder {
             format,
         )?;
 
-        // Create auth manager with API key
-        let auth = AuthManager::new(
-            api_key,
-            base_url,
-            crate::tls::http_client_builder().timeout(timeout),
-        )?;
+        // The API key is exchanged for tokens; a token source supplies them.
+        let auth = match credential {
+            BuilderCredential::ApiKey(api_key) => AuthManager::new(
+                api_key,
+                base_url,
+                crate::tls::http_client_builder().timeout(timeout),
+            )?,
+            BuilderCredential::Source(source) => AuthManager::with_token_source(source),
+        };
 
         let schema_cache =
             crate::schema_cache::SchemaCache::new(crate::schema_cache::SchemaCacheConfig {

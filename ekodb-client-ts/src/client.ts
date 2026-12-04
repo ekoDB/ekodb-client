@@ -51,11 +51,38 @@ export interface RateLimitInfo {
  */
 export const DEFAULT_REQUEST_TIMEOUT_MS = 30000;
 
+/**
+ * A caller-supplied source of bearer tokens: the alternative to an API key.
+ *
+ * Use it when another service issues and renews the token, so this
+ * application never holds the API key. The client calls it when it has no
+ * token, when the cached one is within 60 seconds of its `exp` claim, and once
+ * after a request is answered 401, which is then sent once more. It never
+ * calls `/api/auth/token`. If the source throws, or returns anything but a
+ * non-empty string, the call fails: there is no other credential to fall back
+ * on. REST, streaming and WebSocket connections all take their token from it,
+ * WebSocket reconnects included.
+ *
+ * A token with no readable `exp` claim is kept for one hour, or until a 401.
+ * After a 401 the source is called again, so it should return a token other
+ * than the one it last gave. A source must not call the client it was given
+ * to.
+ */
+export type TokenSource = () => string | Promise<string>;
+
 export interface ClientConfig {
   /** Base URL of the ekoDB server */
   baseURL: string;
-  /** API key for authentication */
-  apiKey: string;
+  /**
+   * API key for authentication. Give this or {@link ClientConfig.tokenSource},
+   * never both: a client takes exactly one credential.
+   */
+  apiKey?: string;
+  /**
+   * A {@link TokenSource} to take tokens from, in place of an API key. Give
+   * this or {@link ClientConfig.apiKey}, never both.
+   */
+  tokenSource?: TokenSource;
   /** Enable automatic retries for rate limiting and transient errors (default: true) */
   shouldRetry?: boolean;
   /** Maximum number of retry attempts (default: 3) */
@@ -177,6 +204,24 @@ function actsOnExistingTransaction(method: string, path: string): boolean {
     default:
       return false;
   }
+}
+
+/**
+ * Ask a token source for a token. Whatever it throws fails the call, and so
+ * does an answer that is not a non-empty string. Neither message carries the
+ * answer itself.
+ */
+async function askTokenSource(source: TokenSource): Promise<string> {
+  let token: unknown;
+  try {
+    token = await source();
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`Token source failed: ${reason}`);
+  }
+  if (typeof token !== "string" || token.trim() === "")
+    throw new Error("Token source returned an empty token");
+  return token;
 }
 
 /**
@@ -717,6 +762,30 @@ export interface FunctionStageConfig {
 }
 
 /**
+ * The one credential a client was given, as `[apiKey, tokenSource]` with the
+ * other one `null`. Both, neither, and a token source that is not a function
+ * are refused before a client exists.
+ */
+function oneCredential(
+  apiKey: string | null | undefined,
+  tokenSource: TokenSource | null | undefined,
+): [string, null] | [null, TokenSource] {
+  const hasKey = apiKey !== undefined && apiKey !== null;
+  const hasSource = tokenSource !== undefined && tokenSource !== null;
+  if (hasKey && hasSource)
+    throw new Error(
+      "apiKey and tokenSource are both set: configure exactly one",
+    );
+  if (hasSource) {
+    if (typeof tokenSource !== "function")
+      throw new TypeError("tokenSource must be a function");
+    return [null, tokenSource];
+  }
+  if (hasKey) return [apiKey, null];
+  throw new Error("apiKey or tokenSource is required");
+}
+
+/**
  * Strip trailing slashes from a base URL so path concatenation
  * (`${base}/api/...`) never yields a double-slash path. Uses a linear scan
  * rather than a regex like `/\/+$/`, which CodeQL flags as polynomial-time
@@ -781,29 +850,41 @@ export class EkoDBClient {
   // Set by the admin facade, whose redirect refusals name an origin only.
   protected originOnlyRefusals = false;
   private baseURL: string;
-  private apiKey: string;
+  // Exactly one of these two is set.
+  private apiKey: string | null;
+  private tokenSource: TokenSource | null;
   private token: string | null = null;
   private tokenExpiry: number = 0;
+  // The replacement of a rejected token in progress, shared by every request
+  // that was rejected with it.
+  private replacingToken: Promise<void> | null = null;
   private shouldRetry: boolean;
   private maxRetries: number;
   private format: SerializationFormat;
   private requestTimeoutMs: number;
   private rateLimitInfo: RateLimitInfo | null = null;
 
+  /**
+   * @throws Error when given both an API key and a token source, or neither:
+   *   a client takes exactly one credential.
+   */
   constructor(config: string | ClientConfig, apiKey?: string) {
     // Support both old (baseURL, apiKey) and new (config object) signatures
     if (typeof config === "string") {
       // Strip trailing slashes so `${baseURL}/api/...` never produces a
       // double-slash path (some servers/proxies reject `//api/...`).
       this.baseURL = stripTrailingSlashes(config);
-      this.apiKey = apiKey!;
+      [this.apiKey, this.tokenSource] = oneCredential(apiKey, undefined);
       this.shouldRetry = true;
       this.maxRetries = 3;
       this.format = SerializationFormat.MessagePack; // Default to MessagePack for 2-3x performance
       this.requestTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS;
     } else {
       this.baseURL = stripTrailingSlashes(config.baseURL);
-      this.apiKey = config.apiKey;
+      [this.apiKey, this.tokenSource] = oneCredential(
+        config.apiKey,
+        config.tokenSource,
+      );
       this.shouldRetry = config.shouldRetry ?? true;
       this.maxRetries = config.maxRetries ?? 3;
       this.format = config.format ?? SerializationFormat.MessagePack; // Default to MessagePack for 2-3x performance
@@ -845,9 +926,14 @@ export class EkoDBClient {
   }
 
   /**
-   * Refresh the authentication token
+   * Refresh the authentication token: exchange the API key for a new one, or
+   * ask the {@link TokenSource} for one.
    */
   async refreshToken(): Promise<void> {
+    if (this.tokenSource) {
+      this.cacheToken(await askTokenSource(this.tokenSource));
+      return;
+    }
     try {
       const response = await this.fetchData(`${this.baseURL}/api/auth/token`, {
         method: "POST",
@@ -879,11 +965,7 @@ export class EkoDBClient {
       const result = (await response.json()) as { token: string };
       if (typeof result?.token !== "string" || !result.token)
         throw new Error("Invalid token response");
-      this.token = result.token;
-
-      // Extract and cache JWT expiry for proactive refresh
-      const expiry = this.extractJWTExpiry(result.token);
-      this.tokenExpiry = expiry ?? Math.floor(Date.now() / 1000) + 3600; // fallback: 1 hour
+      this.cacheToken(result.token);
     } catch (error) {
       if (error instanceof RedirectRefusedError) throw error;
       if (this.redactErrors) {
@@ -899,6 +981,47 @@ export class EkoDBClient {
       }
       throw error;
     }
+  }
+
+  /** Cache `token` with the expiry its `exp` claim gives. */
+  private cacheToken(token: string): void {
+    this.token = token;
+    // Extract and cache JWT expiry for proactive refresh
+    const expiry = this.extractJWTExpiry(token);
+    this.tokenExpiry = expiry ?? Math.floor(Date.now() / 1000) + 3600; // fallback: 1 hour
+  }
+
+  /**
+   * Replace a token the server answered 401 to.
+   *
+   * Requests that were all sent with `rejected` share one replacement: the
+   * first obtains a new token, and the others wait for it without asking the
+   * server or the source again. A request that arrives after a refresh that
+   * gave `rejected` again finds nothing new, and asks once itself.
+   */
+  private async replaceRejectedToken(rejected: string | null): Promise<void> {
+    if (this.token !== null && this.token !== rejected) return;
+    this.replacingToken ??= this.refreshToken().finally(() => {
+      this.replacingToken = null;
+    });
+    await this.replacingToken;
+  }
+
+  /**
+   * Open a streaming request with the current token. A client with a token
+   * source that is answered 401 sends it once more with a replaced token. A
+   * client with an API key gets the 401 back, as it always has.
+   */
+  private async openStream(
+    url: string,
+    init: (token: string | null) => RequestInit,
+  ): Promise<Response> {
+    const token = await this.getToken();
+    const response = await this.fetchData(url, init(token));
+    if (response.status !== 401 || !this.tokenSource) return response;
+    await response.body?.cancel();
+    await this.replaceRejectedToken(token);
+    return this.fetchData(url, init(await this.getToken()));
   }
 
   /**
@@ -1083,9 +1206,11 @@ export class EkoDBClient {
     forceJson: boolean = false,
     readDeleteResponse: boolean = false,
   ): Promise<T> {
-    if (!this.token) {
-      await this.refreshToken();
-    }
+    // With an API key a cached token is sent as it is. With a token source it
+    // is replaced first when it is within 60s of its expiry.
+    if (this.tokenSource) await this.getToken();
+    else if (!this.token) await this.refreshToken();
+    const token = this.token;
 
     // Determine content type and serialization based on path
     // Only CRUD operations support MessagePack, everything else uses JSON
@@ -1101,7 +1226,7 @@ export class EkoDBClient {
     const options: RequestInit = {
       method,
       headers: {
-        Authorization: `Bearer ${this.token}`,
+        Authorization: `Bearer ${token}`,
         "Content-Type": contentType,
         Accept: contentType,
       },
@@ -1192,7 +1317,7 @@ export class EkoDBClient {
       // Handle unauthorized (401) - try refreshing token
       if (response.status === 401 && attempt === 0) {
         console.log("Authentication failed, refreshing token...");
-        await this.refreshToken();
+        await this.replaceRejectedToken(token);
         // Retry with new token
         return this.makeRequest<T>(
           method,
@@ -2576,10 +2701,9 @@ export class EkoDBClient {
   async rawCompletionStream(
     request: RawCompletionRequest,
   ): Promise<RawCompletionResponse> {
-    let token = await this.getToken();
     const url = `${this.baseURL}/api/chat/complete/stream`;
 
-    const response = await this.fetchData(url, {
+    const response = await this.openStream(url, (token) => ({
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -2587,7 +2711,7 @@ export class EkoDBClient {
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(request),
-    });
+    }));
 
     if (!response.ok) {
       const body = await errorBodyText(response);
@@ -2631,10 +2755,9 @@ export class EkoDBClient {
     request: RawCompletionRequest,
     onToken: (token: string) => void,
   ): Promise<RawCompletionResponse> {
-    let token = await this.getToken();
     const url = `${this.baseURL}/api/chat/complete/stream`;
 
-    const response = await this.fetchData(url, {
+    const response = await this.openStream(url, (token) => ({
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -2642,7 +2765,7 @@ export class EkoDBClient {
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(request),
-    });
+    }));
 
     if (!response.ok) {
       const body = await errorBodyText(response);
@@ -2762,14 +2885,9 @@ export class EkoDBClient {
 
     (async () => {
       try {
-        let token = await this.getToken();
-        if (!token) {
-          await this.refreshToken();
-          token = await this.getToken();
-        }
         const url = `${this.baseURL}/api/chat/${encodeURIComponent(chatId)}/messages/stream`;
 
-        const response = await this.fetchData(url, {
+        const response = await this.openStream(url, (token) => ({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -2777,7 +2895,7 @@ export class EkoDBClient {
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(request),
-        });
+        }));
 
         if (!response.ok) {
           const body = await errorBodyText(response);
@@ -3960,12 +4078,6 @@ export class EkoDBClient {
 
     (async () => {
       try {
-        let token = await this.getToken();
-        if (!token) {
-          await this.refreshToken();
-          token = await this.getToken();
-        }
-
         let url = `${this.baseURL}/api/subscribe/${encodeURIComponent(collection)}`;
         const params: string[] = [];
         if (options?.filterField)
@@ -3978,13 +4090,13 @@ export class EkoDBClient {
           );
         if (params.length > 0) url += `?${params.join("&")}`;
 
-        const response = await this.fetchData(url, {
+        const response = await this.openStream(url, (token) => ({
           method: "GET",
           headers: {
             Accept: "text/event-stream",
             Authorization: `Bearer ${token}`,
           },
-        });
+        }));
 
         if (!response.ok) {
           const body = await errorBodyText(response);
@@ -4066,7 +4178,16 @@ export class EkoDBClient {
    * @param options - Optional reconnect/timeout tunables.
    */
   websocket(wsURL: string, options?: WebSocketClientOptions): WebSocketClient {
-    return new WebSocketClient(wsURL, () => this.getToken(), options);
+    const socket = new WebSocketClient(wsURL, () => this.getToken(), options);
+    // With a token source, an upgrade answered 401 replaces the token it
+    // carried and is sent once more. With an API key the 401 is final, as it
+    // always has been.
+    if (this.tokenSource)
+      upgradeTokenReplacers.set(socket, async (rejected) => {
+        await this.replaceRejectedToken(rejected);
+        return this.getToken();
+      });
+    return socket;
   }
 
   // ========== RAG Helper Methods ==========
@@ -4336,7 +4457,30 @@ export interface SubscribeOptions {
  * used for the new socket instead of a stale snapshot captured once.
  */
 export type TokenProvider =
-  string | (() => string | null | Promise<string | null>);
+  | string
+  | (() => string | null | Promise<string | null>);
+
+/** `token`, refused when there is none to send. */
+function requireToken(token: string | null): string {
+  if (!token) {
+    // Fail fast with a clear error instead of sending `Bearer null`, which
+    // would surface as a confusing 401 from the server.
+    throw new Error(
+      "WebSocket auth token is unavailable (the token provider returned null/empty)",
+    );
+  }
+  return token;
+}
+
+/**
+ * For a socket opened by a client with a token source: what gives the token
+ * that replaces one an upgrade was answered 401 with. No other socket has an
+ * entry, so its 401 is final.
+ */
+const upgradeTokenReplacers = new WeakMap<
+  WebSocketClient,
+  (rejected: string) => Promise<string | null>
+>();
 
 /** Tunables for the WebSocket client's reconnect + request-timeout behavior. */
 export interface WebSocketClientOptions {
@@ -4637,30 +4781,62 @@ export class WebSocketClient {
     }
 
     // Re-evaluate the token on every (re)connect — never a stale snapshot.
-    const token = await this.tokenProvider();
-    if (!token) {
-      // Fail fast with a clear error instead of sending `Bearer null`, which
-      // would surface as a confusing 401 from the server.
-      throw new Error(
-        "WebSocket auth token is unavailable (the token provider returned null/empty)",
-      );
+    const token = requireToken(await this.tokenProvider());
+    if (!(await this.upgrade(WebSocket, url, token))) {
+      // Answered 401. A socket whose client has a token source replaces the
+      // token once and sends the upgrade once more; for any other the 401 is
+      // final.
+      const replace = upgradeTokenReplacers.get(this);
+      if (
+        !replace ||
+        !(await this.upgrade(
+          WebSocket,
+          url,
+          requireToken(await replace(token)),
+        ))
+      )
+        throw new Error("Unexpected server response: 401");
     }
 
-    this.ws = new WebSocket(url, {
+    // Negotiate the wire format before the dispatcher starts so the Welcome is
+    // consumed here (not by routeMessage), and before any real frame is sent
+    // (resubscribeAll runs only after this resolves).
+    await this.negotiateFormat(this.ws);
+
+    this.spawnDispatcher();
+  }
+
+  /**
+   * Send the upgrade with `token` and wait for the socket to open. Resolves
+   * `false` when the server answers 401, leaving no socket; every other
+   * refusal rejects.
+   */
+  private async upgrade(
+    WebSocket: any,
+    url: string,
+    token: string,
+  ): Promise<boolean> {
+    const socket = new WebSocket(url, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
       followRedirects: false,
     });
+    this.ws = socket;
 
-    const socket = this.ws;
-    await new Promise<void>((resolve, reject) => {
-      socket.on("open", () => resolve());
+    return new Promise<boolean>((resolve, reject) => {
+      socket.on("open", () => resolve(true));
       socket.on("error", (err: Error) => reject(err));
       // Listening here takes over from `ws`'s own error for a refused upgrade,
       // which does not say where a redirect pointed.
       socket.on("unexpected-response", (_request: unknown, response: any) => {
         const status: number = response.statusCode;
+        socket.terminate();
+        if (status === 401) {
+          this.ws = null;
+          resolve(false);
+          return;
+        }
         reject(
           isRedirect(status)
             ? redirectRefused(
@@ -4669,16 +4845,8 @@ export class WebSocketClient {
               )
             : new Error(`Unexpected server response: ${status}`),
         );
-        socket.terminate();
       });
     });
-
-    // Negotiate the wire format before the dispatcher starts so the Welcome is
-    // consumed here (not by routeMessage), and before any real frame is sent
-    // (resubscribeAll runs only after this resolves).
-    await this.negotiateFormat(this.ws);
-
-    this.spawnDispatcher();
   }
 
   /**

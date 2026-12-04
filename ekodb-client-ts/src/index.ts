@@ -86,6 +86,7 @@ export type {
   Query,
   BatchOperationResult,
   ClientConfig,
+  TokenSource,
   RateLimitInfo,
   CollectionConfig,
   ChatRequest,

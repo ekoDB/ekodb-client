@@ -20,10 +20,10 @@ function releaseParts(value: unknown): number[] | undefined {
   return parts.every(Number.isSafeInteger) ? parts : undefined;
 }
 
-export type AdminClientConfig = Pick<
-  ClientConfig,
-  "baseURL" | "apiKey" | "timeout"
->;
+export type AdminClientConfig = Pick<ClientConfig, "baseURL" | "timeout"> & {
+  /** The admin API key. An admin client takes no token source. */
+  apiKey: string;
+};
 export type ApiKeyAction = "read" | "write";
 /** The one right a function grant carries. */
 export type FunctionAction = "call";

@@ -8,14 +8,14 @@ Official client libraries for ekoDB - a high-performance document database.
 
 **🚀 Quick Stats:**
 
-- **<!--ex:total-->319<!--/ex:total--> working examples** -
-  <!--ex:client-->268<!--/ex:client--> client library +
+- **<!--ex:total-->324<!--/ex:total--> working examples** -
+  <!--ex:client-->273<!--/ex:client--> client library +
   <!--ex:direct-->51<!--/ex:direct--> direct API examples
 - **<!--ex:languages-->6<!--/ex:languages--> programming languages** - Rust,
   Python, Go, TypeScript, JavaScript, Kotlin
 - **<!--ex:clients-->5<!--/ex:clients--> full-featured clients** - Shared
   contract checks across Rust, Python, Go, TypeScript, Kotlin
-- **<!--ex:perclient-->47<!--/ex:perclient--> shared client-library scenarios
+- **<!--ex:perclient-->48<!--/ex:perclient--> shared client-library scenarios
   per SDK** - CRUD, batch ops, queries, joins, search, WebSocket, AI/chat, and
   more; language-specific auxiliary examples may add to this total
 - **Parity-gated** - Offline checks enforce the same scenario set and compile
@@ -80,7 +80,7 @@ implementation("io.ekodb:ekodb-client-kt:0.36.0")
 - ✅ AI/Chat integration
 - ✅ Schema management
 - ✅ Full-text search
-- ✅ <!--ex:perclient-->47<!--/ex:perclient--> shared client-library scenarios
+- ✅ <!--ex:perclient-->48<!--/ex:perclient--> shared client-library scenarios
   (+ language-specific auxiliary and RAG examples)
 
 ## Features
@@ -122,7 +122,7 @@ Each client also includes language-specific features:
 - [TypeScript Client Documentation](./ekodb-client-ts/README.md)
 - [Kotlin Client Documentation](./ekodb-client-kt/README.md)
 - [Examples](./examples/) - Code examples across all available languages
-  (<!--ex:perclient-->47<!--/ex:perclient--> shared client-library scenarios per
+  (<!--ex:perclient-->48<!--/ex:perclient--> shared client-library scenarios per
   SDK)
 
 ## 🛠️ Development
