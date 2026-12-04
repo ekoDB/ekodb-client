@@ -239,14 +239,16 @@ results = await client.find("users", query)
 
 ### Client
 
-#### `Client.new(base_url: str, api_key: str, should_retry: bool = True, max_retries: int = 3, timeout_secs: int = 30, format: SerializationFormat | None = None, schema_cache: bool = False, schema_cache_ttl_secs: int | None = None, schema_cache_max: int | None = None) -> Client`
+#### `Client.new(base_url: str, api_key: str | None = None, should_retry: bool = True, max_retries: int = 3, timeout_secs: int = 30, format: SerializationFormat | None = None, schema_cache: bool = False, schema_cache_ttl_secs: int | None = None, schema_cache_max: int | None = None, *, token_source: Callable[[], str | Awaitable[str]] | None = None) -> Client`
 
 Create a new ekoDB client.
 
 **Parameters:**
 
 - `base_url`: The base URL of the ekoDB server
-- `api_key`: Your API key
+- `api_key`: Your API key. Give this or `token_source`, never both
+- `token_source`: Keyword only. A callable that returns the current token, in
+  place of an API key (see [Token source](#token-source))
 - `should_retry`: Enable automatic retries (default: True)
 - `max_retries`: Maximum number of retry attempts (default: 3)
 - `timeout_secs`: Request timeout in seconds (default: 30)
@@ -296,6 +298,39 @@ none before the first exchange, after `clear_token_cache()`, and after a failed
 `refresh_token()`, which clears the cache before it asks and which a request
 also runs after a 401. A failed refresh of an expiring token leaves the old one
 cached.
+
+#### Token source
+
+Give `token_source` in place of `api_key` when another service issues and renews
+the token, so this application never holds the API key. The source is a callable
+that returns the current token as a `str`. An `async def`, or any callable that
+returns an awaitable, is awaited on the event loop that made the client call.
+
+```python
+async def current_token() -> str:
+    return await fetch_token_from_your_service()
+
+client = Client.new("https://your-instance.ekodb.net", token_source=current_token)
+```
+
+- A client takes exactly one credential. `Client.new` raises `RuntimeError` when
+  given both, or neither, and `TypeError` when `token_source` is not callable.
+- The client never requests `/api/auth/token`. It calls the source when it has
+  no token, when the cached one is within 60 seconds of its `exp` claim, and
+  once after a 401. A token with no readable `exp` claim is kept for one hour.
+- A 401 to a request, a stream open or a WebSocket handshake replaces the token
+  once and sends once more. A second 401 is raised. Requests rejected together
+  share one new token; a source that returns the rejected token again is asked
+  again, at most once for each of them.
+- If the source raises, or returns an empty token or anything but a `str`, the
+  call raises. Nothing is sent and there is no fallback.
+- `clear_token_cache()` makes the next call ask the source, and
+  `refresh_token()` asks it at once. Each WebSocket connect and reconnect asks
+  for the current token.
+- The source must not call the client it was given to.
+
+A client with an API key behaves as before. See
+[client_token_source.py](https://github.com/ekoDB/ekodb-client/tree/main/examples/python/client_token_source.py).
 
 ### RateLimitInfo
 

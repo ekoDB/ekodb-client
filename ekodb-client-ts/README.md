@@ -302,6 +302,38 @@ the first exchange and after `clearTokenCache()`. A failed refresh, the one a
 request runs after a 401 included, does not clear the cache, so the token cached
 before it is still returned.
 
+#### Token source
+
+Give `tokenSource` in place of `apiKey` when another service issues and renews
+the token, so this application never holds the API key. The source is a function
+that returns the current token, or a promise of it.
+
+```typescript
+const client = new EkoDBClient({
+  baseURL: "https://your-instance.ekodb.net",
+  tokenSource: async () => fetchTokenFromYourService(),
+});
+```
+
+- A client takes exactly one credential. The constructor throws when given both,
+  or neither, and a `TypeError` when `tokenSource` is not a function.
+- The client never requests `/api/auth/token`. It calls the source when it has
+  no token, when the cached one is within 60 seconds of its `exp` claim, and
+  once after a 401. A token with no readable `exp` claim is kept for one hour.
+- A 401 to a request, a stream open or a WebSocket upgrade replaces the token
+  once and sends once more. A second 401 is returned. Requests rejected together
+  share one new token; a source that returns the rejected token again is asked
+  again, at most once for each of them.
+- If the source throws, or returns anything but a non-empty string, the call
+  fails. Nothing is sent and there is no fallback.
+- `clearTokenCache()` makes the next call ask the source, and `refreshToken()`
+  asks it at once. Each WebSocket connect and reconnect asks for the current
+  token.
+- The source must not call the client it was given to.
+
+A client with an API key behaves as before. See
+[client_token_source.ts](https://github.com/ekoDB/ekodb-client/tree/main/examples/typescript/client_token_source.ts).
+
 #### CRUD Operations
 
 - `insert(collection: string, record: Record, ttl?: string): Promise<Record>`
