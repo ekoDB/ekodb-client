@@ -14,7 +14,7 @@ use ekodb_client::{
     UpdateSessionRequest, UserFunction as RustUserFunction, WebSocketClient as RustWebSocketClient,
 };
 use pyo3::create_exception;
-use pyo3::exceptions::{PyException, PyRuntimeError, PyValueError};
+use pyo3::exceptions::{PyException, PyRuntimeError, PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyBool, PyBytes, PyDict, PyFloat, PyInt, PyList, PyString, PyTuple};
 use pyo3_async_runtimes::tokio::future_into_py;
@@ -185,6 +185,36 @@ impl From<RustRateLimitInfo> for RateLimitInfo {
     }
 }
 
+/// A token source's answer: the token, or the awaitable that will produce it.
+enum Asked<F> {
+    Token(String),
+    Pending(F),
+}
+
+/// Ask a Python token source for a token.
+///
+/// `source` is called with no arguments. It returns the token as a `str`, or
+/// an awaitable resolving to one, which is awaited on the event loop of the
+/// coroutine that made the client call. Whatever it raises is the error, and so
+/// is an answer that is not a `str`.
+async fn ask_token_source(source: std::sync::Arc<Py<PyAny>>) -> PyResult<String> {
+    let asked = Python::attach(|py| {
+        let answer = source.bind(py).call0()?;
+        if answer.hasattr("__await__")? {
+            pyo3_async_runtimes::tokio::into_future(answer).map(Asked::Pending)
+        } else {
+            answer.extract::<String>().map(Asked::Token)
+        }
+    })?;
+    match asked {
+        Asked::Token(token) => Ok(token),
+        Asked::Pending(pending) => {
+            let answer = pending.await?;
+            Python::attach(|py| answer.extract::<String>(py))
+        }
+    }
+}
+
 /// Python wrapper for ekoDB Client
 #[pyclass]
 struct Client {
@@ -197,7 +227,19 @@ impl Client {
     ///
     /// Args:
     ///     base_url: The base URL of the ekoDB server
-    ///     api_key: Your API key
+    ///     api_key: Your API key. Give this or `token_source`, never both.
+    ///     token_source: Keyword only. A callable that returns the current
+    ///             bearer token as a `str`, or an awaitable resolving to one
+    ///             (an `async def` works), in place of an API key. Use it when
+    ///             another service issues and renews the token. The client
+    ///             calls it when it has no token, when the cached one is
+    ///             within 60 seconds of its `exp` claim, and once after a
+    ///             request is answered 401, which is then sent once more. It
+    ///             never calls `/api/auth/token`. If the callable raises, or
+    ///             returns an empty token or anything but a `str`, the call
+    ///             fails: there is no other credential to fall back on. REST,
+    ///             streaming and WebSocket connections all use it, WebSocket
+    ///             reconnects included. It must not call this client.
     ///     should_retry: Enable automatic retries (default: True)
     ///     max_retries: Maximum number of retry attempts (default: 3)
     ///     timeout_secs: Request timeout in seconds (default: 30)
@@ -215,10 +257,11 @@ impl Client {
     /// Returns:
     ///     A new Client instance
     #[staticmethod]
-    #[pyo3(signature = (base_url, api_key, should_retry=true, max_retries=3, timeout_secs=30, format=None, schema_cache=false, schema_cache_ttl_secs=None, schema_cache_max=None))]
+    #[pyo3(signature = (base_url, api_key=None, should_retry=true, max_retries=3, timeout_secs=30, format=None, schema_cache=false, schema_cache_ttl_secs=None, schema_cache_max=None, *, token_source=None))]
     fn new(
+        py: Python<'_>,
         base_url: String,
-        api_key: String,
+        api_key: Option<String>,
         should_retry: bool,
         max_retries: usize,
         timeout_secs: u64,
@@ -226,13 +269,25 @@ impl Client {
         schema_cache: bool,
         schema_cache_ttl_secs: Option<u64>,
         schema_cache_max: Option<usize>,
+        token_source: Option<Py<PyAny>>,
     ) -> PyResult<Self> {
         let mut builder = RustClient::builder()
             .base_url(&base_url)
-            .api_key(&api_key)
             .should_retry(should_retry)
             .max_retries(max_retries)
             .timeout(std::time::Duration::from_secs(timeout_secs));
+
+        // The builder refuses both credentials, and neither.
+        if let Some(api_key) = &api_key {
+            builder = builder.api_key(api_key);
+        }
+        if let Some(source) = token_source {
+            if !source.bind(py).is_callable() {
+                return Err(PyTypeError::new_err("token_source must be callable"));
+            }
+            let source = std::sync::Arc::new(source);
+            builder = builder.token_source(move || ask_token_source(source.clone()));
+        }
 
         if let Some(fmt) = format {
             builder = builder.serialization_format(fmt.into());

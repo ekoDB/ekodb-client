@@ -20,6 +20,15 @@ private const val REASON =
 internal val originOnlyRefusal = AttributeKey<Unit>("EkoDBOriginOnlyRefusal")
 
 /**
+ * Set on a WebSocket upgrade whose token can still be replaced: a 401 answer to
+ * it is thrown as [RejectedUpgradeToken].
+ */
+internal val replaceableUpgradeToken = AttributeKey<Unit>("EkoDBReplaceableUpgradeToken")
+
+/** The server answered 401 to an upgrade marked [replaceableUpgradeToken]. */
+internal class RejectedUpgradeToken : Exception("The server refused the upgrade's token (HTTP 401)")
+
+/**
  * Refuses every 3xx answer with an [EkoDBHttpException], before anything else
  * can follow it: it is installed after the plugins a caller's client brings, so
  * it sits closest to the engine. The token exchange carries the API key and
@@ -29,6 +38,9 @@ internal val NoRedirects = createClientPlugin("EkoDBNoRedirects") {
     on(Send) { request ->
         val call = proceed(request)
         val status = call.response.status.value
+        // Told apart here because the WebSocket plugin reports a refused
+        // upgrade as text only.
+        if (status == 401 && request.attributes.contains(replaceableUpgradeToken)) throw RejectedUpgradeToken()
         if (status in 300..399) {
             val target = call.response.headers[HttpHeaders.Location]
                 ?.let { resolveLocation(request.url.buildString(), it) }
