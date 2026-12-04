@@ -54,6 +54,28 @@ The Go accessor ships in a separate pull request in `ekodb-client-go`.
 | TypeScript/JavaScript | `getCachedToken()`                                  | the old token, until `clearTokenCache`   | `ekodb-client-ts/src/redirects.test.ts`   |
 | Kotlin                | `getCachedToken()`                                  | none after `refreshToken`, which clears  | `RedirectTest.kt`                         |
 
+### Token source (unreleased)
+
+A client takes exactly one credential: an API key, or a caller-supplied source
+of tokens. With a source it never requests `/api/auth/token`. It asks the source
+when it has no token, when the cached one is within 60 seconds of its `exp`
+claim (a token with no readable `exp` is kept for one hour), and once after a
+401 to a request, a stream open or a WebSocket upgrade, which is then sent once
+more. A second 401 is returned, and requests rejected together share one new
+token; a source that returns the rejected token again is asked again, at most
+once for each of them. A source that fails or gives no token fails the call:
+nothing is sent and there is no fallback. Tokens stay out of errors and logs. A
+client with an API key behaves as before. Admin clients take an API key only.
+Each row is tested against local servers on ephemeral ports.
+
+| SDK                   | Option                                           | A source that gives no token     | Tests                                        |
+| --------------------- | ------------------------------------------------ | -------------------------------- | -------------------------------------------- |
+| Rust                  | `ClientBuilder::token_source`                    | `Error::Authentication`          | `ekodb_client/tests/token_source.rs`         |
+| Python                | `Client.new(..., token_source=callable)`         | the call raises                  | `ekodb-client-py/tests/test_token_source.py` |
+| TypeScript/JavaScript | `tokenSource` in `ClientConfig`                  | the call rejects with an `Error` | `ekodb-client-ts/src/token-source.test.ts`   |
+| Kotlin                | `EkoDBClient.Builder.tokenSource`                | `TokenSourceException`           | `TokenSourceTest.kt`                         |
+| Go                    | in `ekodb-client-go`, in a separate pull request |                                  |                                              |
+
 ### Stored-function parameter metadata (unreleased)
 
 Parameter definitions carry `required`, `default`, and `description`. A raw HTTP

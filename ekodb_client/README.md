@@ -148,6 +148,43 @@ if let Some(token) = client.cached_token().await {
 }
 ```
 
+### Token Source
+
+Give the builder `token_source` in place of `api_key` when another service
+issues and renews the token, so this application never holds the API key. The
+source is an async function that returns the current token.
+
+```rust
+async fn current_token() -> Result<String, std::io::Error> {
+    // Ask the service that issues the token.
+    Ok("a.jwt.token".to_string())
+}
+
+let client = Client::builder()
+    .base_url("https://your-instance.ekodb.net")
+    .token_source(current_token)
+    .build()?;
+```
+
+- A client takes exactly one credential. `build()` returns
+  `Error::InvalidConfig` for a builder given both, or neither.
+- The client never requests `/api/auth/token`. It asks the source when it has no
+  token, when the cached one is within 60 seconds of its `exp` claim, and once
+  after a 401. A token with no readable `exp` claim is kept for one hour.
+- A 401 to a request, a stream open or a WebSocket handshake replaces the token
+  once and sends once more. A second 401 is returned. Requests rejected together
+  share one new token; a source that returns the rejected token again is asked
+  again, at most once for each of them.
+- An error or an empty token from the source fails the call with
+  `Error::Authentication`. Nothing is sent and there is no fallback.
+- `clear_token_cache()` makes the next call ask the source, and
+  `refresh_token()` asks it at once. Each WebSocket connect and reconnect asks
+  for the current token.
+- The source must not call the client it was given to.
+
+A client with an API key behaves as before. See
+[client_token_source.rs](../examples/rust/examples/client_token_source.rs).
+
 ## Examples
 
 ### CRUD Operations
