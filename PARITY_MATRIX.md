@@ -64,9 +64,10 @@ claim (a token with no readable `exp` is kept for one hour), and once after a
 more. A second 401 is returned, and requests rejected together share one new
 token; a source that returns the rejected token again is asked again, at most
 once for each of them. A source that fails or gives no token fails the call:
-nothing is sent and there is no fallback. Tokens stay out of errors and logs. A
-client with an API key behaves as before. Admin clients take an API key only.
-Each row is tested against local servers on ephemeral ports.
+nothing is sent, there is no fallback, and a token the server refused is not
+kept. Tokens stay out of errors and logs. A client with an API key behaves as
+before. Admin clients take an API key only. Each row is tested against local
+servers on ephemeral ports.
 
 | SDK                   | Option                                           | A source that gives no token     | Tests                                        |
 | --------------------- | ------------------------------------------------ | -------------------------------- | -------------------------------------------- |
