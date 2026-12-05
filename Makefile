@@ -1663,13 +1663,16 @@ check-pqc-examples:
 test-pqc-native-tls:
 	$(CARGO) test -p ekodb_client --features pqc,native-tls tls::tests
 
-# The default tree carries rustls and no `ring`, and both native-tls profiles
-# compile. An unreadable tree fails, so an empty answer cannot pass.
+# The default trees of the Rust SDK and the Python binding carry rustls and no
+# `ring`, and both native-tls profiles compile. An unreadable tree fails, so an
+# empty answer cannot pass.
 .PHONY: check-tls-profiles
 check-tls-profiles:
-	@tree="$$($(CARGO) tree -p ekodb_client -e normal --target all --prefix none)" || exit 1; \
-	echo "$$tree" | grep -q '^rustls v' || { echo "rustls is missing from the default dependency tree"; exit 1; }; \
-	if echo "$$tree" | grep -q '^ring v'; then echo "ring is in the default dependency tree"; exit 1; fi
+	@for crate in "-p ekodb_client" "--manifest-path ekodb-client-py/Cargo.toml"; do \
+		tree="$$($(CARGO) tree $$crate -e normal --target all --prefix none)" || exit 1; \
+		echo "$$tree" | grep -q '^rustls v' || { echo "rustls is missing from the default dependency tree ($$crate)"; exit 1; }; \
+		if echo "$$tree" | grep -q '^ring v'; then echo "ring is in the default dependency tree ($$crate)"; exit 1; fi; \
+	done
 	$(CARGO) clippy -p ekodb_client --all-targets --features native-tls -- -D warnings
 	$(CARGO) clippy -p ekodb_client --all-targets --no-default-features --features native-tls -- -D warnings
 
