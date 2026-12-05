@@ -28,6 +28,10 @@ and this project adheres to
   Node still connects with classical key exchange (#467).
 - The Rust examples use `reqwest` 0.13 and `dotenvy` in place of the
   unmaintained `dotenv`; `chrono` is tracked in #468.
+- Dependency updates: `async-compression` 0.4.54, `time` 0.3.55 and
+  `webpki-roots` 1.0.12 in the Rust lockfile; `vitest` 5.1.2 and `@types/node`
+  26.6.11 in the TypeScript lockfile; Ktor 3.6.2 and Gradle 9.9.3 for the Kotlin
+  client and examples (#467).
 
 ### Added
 
