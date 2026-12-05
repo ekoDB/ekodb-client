@@ -36,7 +36,7 @@ dependencies {
 
     // Ktor client (match client library versions)
     implementation("io.ktor:ktor-client-core:3.6.1")
-    implementation("io.ktor:ktor-client-cio:3.6.1")
+    implementation("io.ktor:ktor-client-java:3.6.1")
     implementation("io.ktor:ktor-client-content-negotiation:3.6.1")
     implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.1")
     implementation("io.ktor:ktor-client-websockets:3.6.1")

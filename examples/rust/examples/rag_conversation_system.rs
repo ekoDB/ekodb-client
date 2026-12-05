@@ -55,7 +55,7 @@ async fn cleanup(client: &Client, chat_id: Option<&str>) -> Result<(), Box<dyn E
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("=== ekoDB RAG Conversation System ===\n");
     println!("This example shows how ekoDB can power a self-improving AI system");

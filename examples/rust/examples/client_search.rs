@@ -150,7 +150,7 @@ async fn paired_vector_search(client: &Client) -> Result<(), Box<dyn Error>> {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
     // Load environment variables
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("=== ekoDB Search Example ===\n");
 

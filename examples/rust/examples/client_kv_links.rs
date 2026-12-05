@@ -40,7 +40,7 @@ fn validate_links(
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("=== ekoDB KV Document Linking Example (Rust) ===\n");
 

@@ -40,8 +40,8 @@ ekodb_client = "0.37.0"
 tokio = { version = "1", features = ["full"] }
 ```
 
-The development lockfiles include rustls 0.23.46, rustls-webpki 0.103.16,
-webpki-roots 1.0.10, and Tokio 1.53.3 security patches. Applications maintain
+The development lockfiles include rustls 0.23.48, rustls-webpki 0.103.16,
+webpki-roots 1.0.10 or newer, and Tokio 1.53.3 or newer. Applications maintain
 their own `Cargo.lock`: refresh these transitive TLS dependencies and rebuild
 deployed binaries to pick up the certificate trust-store updates. The SDK also
 requires `url` 2.5.9 or newer. The retained `rustix` entry in the root lockfile
@@ -1097,9 +1097,12 @@ See the matching `client_admin` scenario in [examples](../examples). It is
 read-only by default; `EKODB_ADMIN_LIVE=1` enables a uniquely labeled disposable
 key lifecycle with guarded revocation and verified cleanup.
 
-## Optional hybrid TLS
+## Hybrid TLS
 
-The unreleased `pqc` Cargo feature selects AWS-LC for SDK-owned HTTP and
-WebSocket connections and prefers hybrid key exchange, with classical TLS
-fallback. Existing defaults stay unchanged. See the [TLS guide](../TLS.md) for
-build requirements, trust behavior and verification limits.
+By default, SDK-created HTTP and WebSocket connections use rustls with the
+AWS-LC provider and prefer hybrid `X25519MLKEM768` key exchange, falling back to
+classical groups (unreleased). The `pqc` feature remains as an alias, so builds
+that name it keep working. With `native-tls` enabled and no `pqc`, connections
+use the platform's native TLS. AWS-LC needs a C toolchain to build. See the
+[TLS guide](../TLS.md) for build requirements, trust behavior and verification
+limits.

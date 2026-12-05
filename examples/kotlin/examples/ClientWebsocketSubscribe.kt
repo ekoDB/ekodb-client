@@ -2,7 +2,7 @@ package io.ekodb.client.examples
 
 import io.github.cdimascio.dotenv.dotenv
 import io.ktor.client.*
-import io.ktor.client.engine.cio.*
+import io.ktor.client.engine.java.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.plugins.websocket.*
 import io.ktor.client.request.*
@@ -32,7 +32,7 @@ fun main() = runBlocking {
 
     println("=== WebSocket Subscription Example (Kotlin) ===\n")
 
-    val httpClient = HttpClient(CIO) {
+    val httpClient = HttpClient(Java) {
         install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true })
         }

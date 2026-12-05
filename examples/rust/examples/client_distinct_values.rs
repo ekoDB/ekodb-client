@@ -28,7 +28,7 @@ async fn cleanup(client: &Client) -> Result<(), Box<dyn Error>> {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("=== ekoDB Distinct Values Example ===\n");
 

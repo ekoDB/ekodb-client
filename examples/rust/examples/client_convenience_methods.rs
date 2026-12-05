@@ -32,7 +32,7 @@ fn integer_value(field: Option<&FieldType>) -> Option<i64> {
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("=== ekoDB Convenience Methods Example ===\n");
 

@@ -636,9 +636,11 @@ MIT
 - [Examples](https://github.com/ekoDB/ekodb-client/tree/main/examples/typescript)
 - [npm Package](https://www.npmjs.com/package/@ekodb/ekodb-client)
 
-## Hybrid TLS runtime guidance
+## Hybrid TLS
 
-HTTP fetch and Node WebSocket connections inherit the executing runtime TLS
-implementation. See the [TLS guide](../TLS.md) for Node OpenSSL,
-custom-transport and browser limits; runtime capability is separate from
-observed negotiation.
+HTTP `fetch` and Node WebSocket connections use the executing Node's TLS. Run
+Node 24 or newer with OpenSSL 3.5 or newer (`process.versions.openssl`) to
+prefer hybrid `X25519MLKEM768` key exchange with classical fallback. Older Node
+releases still connect, with classical key exchange, so the package declares no
+`engines` floor. See the [TLS guide](../TLS.md) for custom-transport and browser
+limits.

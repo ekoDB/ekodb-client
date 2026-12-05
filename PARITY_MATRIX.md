@@ -142,10 +142,10 @@ and public wire contracts are unchanged by this npm correction.
 
 | SDK                   | Transport dependency surface                    | Maintenance scope                                                                                                                                                                                          |
 | --------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rust                  | reqwest and tokio-tungstenite with rustls       | Root and Rust-example lockfiles include rustls 0.23.46, rustls-webpki 0.103.16, webpki-roots 1.0.10, and Tokio 1.53.3.                                                                                     |
+| Rust                  | reqwest and tokio-tungstenite with rustls       | Root and Rust-example lockfiles include rustls 0.23.48, rustls-webpki 0.103.16, webpki-roots 1.0.10 or newer, and Tokio 1.53.3 or newer.                                                                   |
 | Python                | PyO3 extension wrapping the Rust client         | The binding's separate Cargo lockfile carries the same patches. Example dependency floors preserve Python 3.10 support. Rebuild native wheels to update embedded TLS dependencies.                         |
 | TypeScript/JavaScript | Node fetch and `ws`                             | Existing npm dependency graph retained; CI uses patched Node 24.22.1 LTS.                                                                                                                                  |
-| Kotlin                | Ktor CIO on the JVM                             | Existing dependency graph retained; JVM trust-store maintenance remains an application responsibility.                                                                                                     |
+| Kotlin                | Ktor Java engine on the JVM                     | JVM TLS and trust-store maintenance remain an application responsibility.                                                                                                                                  |
 | Go                    | Standard-library HTTP/TLS and Gorilla WebSocket | Go examples declare SDK v0.31.1 through the sibling checkout. The SDK and examples require Go 1.27.3 or newer for GO-2026-6809. Go module verification remains separate from the four-language suite here. |
 
 This maintenance changes dependency resolutions and minimums without changing
@@ -859,19 +859,18 @@ Then:
 - **Current Client Status:** See this parity matrix
 - **Implementation Examples:** Review existing methods in client source files
 
-## Opt-in native hybrid TLS preference (unreleased)
+## Hybrid post-quantum TLS by default (unreleased)
 
-Rust and Python expose the `pqc` build feature for the same native TLS path.
-SDK-owned HTTP, auth, admin, streams, health and WebSocket connections use an
-explicit AWS-LC provider and prefer a hybrid group, retaining classical
-fallback. Defaults and wire contracts are unchanged; Python must rebuild its
-native extension. Native loopback tests check hybrid and classical peers and
-certificate/hostname rejection; Python profile tests exercise the rebuilt
-binding with existing boundary fixtures. These are distinct from a captured
-Python deployment handshake.
+Each SDK's own connections, with no option set. Classical fallback is kept in
+all of them, wire contracts are unchanged, and a client or transport the
+application supplies keeps its own TLS. See [TLS guidance](TLS.md).
 
-Go and Node inherit hybrid preference from supported runtimes; their TLS
-behavior and APIs are unchanged by this feature. Kotlin retains CIO by default;
-its existing client-injection route can use a JSSE-backed Java engine on JDK 27.
-Those peer paths are source-assessed runtime capabilities, not completed live
-negotiation evidence. See [TLS guidance](TLS.md).
+| SDK                   | Implementation                    | Hybrid preference                   | Handshake test in its repository                                                     |
+| --------------------- | --------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------ |
+| Rust                  | rustls with AWS-LC                | Yes                                 | Hybrid and classical peers, certificate and hostname refusal                         |
+| Python                | The Rust SDK through PyO3         | Yes                                 | Offered groups, classical-only peer, certificate refusal                             |
+| TypeScript/JavaScript | Node `fetch` and `ws`             | Node 24+ with OpenSSL 3.5+          | Offered groups on HTTP and WebSocket                                                 |
+| Kotlin                | Ktor Java engine on the JDK's TLS | JDK 27+                             | TLS 1.3 and 1.2 offered, certificate refusal                                         |
+| Go                    | Standard-library `crypto/tls`     | Yes on Go 1.27.3, unless overridden | None yet: [ekodb-client-go#142](https://github.com/ekoDB/ekodb-client-go/issues/142) |
+
+None of these tests is evidence of what a deployed connection negotiates.

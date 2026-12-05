@@ -482,7 +482,7 @@ async fn function_management(
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("🚀 ekoDB Functions Example (Rust/HTTP)\n");
 
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     if let Err(error) = request(
         "DELETE",

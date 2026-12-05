@@ -327,6 +327,8 @@ class WebSocketClient private constructor(
     private fun spawnDispatcher() {
         val currentSession = session ?: return
         dispatcherJob = scope.launch {
+            // Why the connection failed, when it did not simply close.
+            var failure: Exception? = null
             try {
                 for (frame in currentSession.incoming) {
                     // A binary frame is msgpack (the server only sends binary
@@ -348,11 +350,17 @@ class WebSocketClient private constructor(
                     }
                     if (msg != null) routeMessage(msg)
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // An engine may end the frames with the transport's error. It
+                // belongs to the calls that were waiting, not to the process.
+                failure = e
             } finally {
                 // Connection closed — notify all waiters
                 mutex.withLock {
                     pendingRequests.values.forEach {
-                        it.completeExceptionally(Exception("WebSocket connection closed"))
+                        it.completeExceptionally(Exception("WebSocket connection closed", failure))
                     }
                     pendingRequests.clear()
                     chatStreams.values.forEach { ch ->

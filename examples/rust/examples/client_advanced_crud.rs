@@ -57,7 +57,7 @@ fn strings(record: &Record, key: &str) -> Result<Vec<String>, Box<dyn Error>> {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("=== ekoDB Advanced CRUD Example (Rust) ===\n");
 

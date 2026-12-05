@@ -766,11 +766,29 @@ val client = EkoDBClient.builder()
 client.close()
 ```
 
-`timeout(seconds)` bounds connection, request, and socket waits. If you pass an
+`timeout(seconds)` bounds connecting and each request, and is also set as the
+socket timeout, which the default engine does not use. If you pass an
 `HttpClient` to `httpClient(...)`, its engine and plugins remain yours to
 configure: include content negotiation and any desired compression, logging, or
 WebSocket plugins. The builder still applies its timeout to that client. Close
 the original supplied client separately when finished.
+
+### Default Engine
+
+The clients the SDK creates use Ktor's Java engine (`ktor-client-java`), which
+runs on the JDK's `HttpClient`. TLS is the running JDK's: JDK 27 or newer
+prefers hybrid `X25519MLKEM768` with classical fallback, and earlier releases
+negotiate classical TLS (see the [TLS guide](../TLS.md)).
+
+Earlier releases used Ktor's CIO engine. When upgrading:
+
+- `ktor-client-cio` is no longer a dependency of this library. Code that names
+  `CIO` itself must declare it.
+- With no proxy configured, the JDK's client follows the JVM's proxy system
+  properties, such as `https.proxyHost`.
+- Certificates are checked against the JDK's trust settings.
+- `java.net.http` does not exist on Android. There, pass a client with an
+  Android or OkHttp engine to `httpClient(...)` and to `EkoDBAdminClient`.
 
 `insert(..., bypassCache = false)` and
 `update(..., bypassCache = true, selectFields = listOf("name"), excludeFields = listOf("secret"))`
@@ -1040,9 +1058,9 @@ See the matching `client_admin` scenario in [examples](../examples). It is
 read-only by default; `EKODB_ADMIN_LIVE=1` enables a uniquely labeled disposable
 key lifecycle with guarded revocation and verified cleanup.
 
-## Hybrid TLS engine guidance
+## Hybrid TLS
 
-The default CIO engine does not become JSSE when the JVM is upgraded. The
-existing `httpClient(...)` builder can accept a Java-engine client on JDK 27 for
-hybrid preference with classical fallback. Supply the required JSON and
-WebSocket plugins on that client. See the [TLS guide](../TLS.md).
+The default engine uses the JDK's TLS, so connections prefer hybrid
+`X25519MLKEM768` on JDK 27 or newer and fall back to classical key exchange. A
+client you supply keeps its own engine's TLS. See
+[Default Engine](#default-engine) and the [TLS guide](../TLS.md).

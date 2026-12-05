@@ -38,7 +38,8 @@ dependencies {
 
     // HTTP client
     implementation("io.ktor:ktor-client-core:3.6.1")
-    implementation("io.ktor:ktor-client-cio:3.6.1")
+    // The default engine: the JDK's HttpClient, so TLS is the running JDK's (JSSE).
+    implementation("io.ktor:ktor-client-java:3.6.1")
     implementation("io.ktor:ktor-client-content-negotiation:3.6.1")
     implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.1")
     implementation("io.ktor:ktor-client-websockets:3.6.1")
@@ -49,6 +50,8 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("io.ktor:ktor-client-mock:3.6.1")
+    // A second real engine, for the tests that supply their own client.
+    testImplementation("io.ktor:ktor-client-cio:3.6.1")
 }
 
 tasks.test {

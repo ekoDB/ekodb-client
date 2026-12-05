@@ -9,7 +9,7 @@ import io.ekodb.client.types.SearchQuery
 import io.ekodb.client.types.SearchResponse
 import io.ktor.client.*
 import io.ktor.client.call.*
-import io.ktor.client.engine.cio.*
+import io.ktor.client.engine.java.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.api.*
 import io.ktor.client.plugins.compression.*
@@ -177,7 +177,7 @@ class EkoDBClient private constructor(
             requestTimeoutMillis = timeout * 1000
             socketTimeoutMillis = timeout * 1000
         }
-    } ?: HttpClient(CIO) {
+    } ?: HttpClient(Java) {
         followRedirects = false
         install(NoRedirects)
 
@@ -2602,10 +2602,11 @@ class EkoDBClient private constructor(
          * plugins. The builder timeout is applied to a configured copy of this
          * client. Configure content negotiation, compression, logging, and
          * WebSockets on the supplied client; the defaults used by the built-in
-         * CIO client are not installed on it. The copy follows no redirect, and
-         * a `HttpRequestRetry` plugin on it does not send a refused redirect
-         * again; leave redirects an engine follows by itself, below Ktor,
-         * turned off. Close the original supplied client separately.
+         * client (Ktor's Java engine, on the JDK's TLS) are not installed on
+         * it. The copy follows no redirect, and a `HttpRequestRetry` plugin on
+         * it does not send a refused redirect again; leave redirects an engine
+         * follows by itself, below Ktor, turned off. Close the original
+         * supplied client separately.
          */
         fun httpClient(client: HttpClient) = apply { this.httpClient = client }
 

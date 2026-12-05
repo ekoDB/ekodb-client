@@ -1,4 +1,4 @@
-use dotenv::dotenv;
+use dotenvy::dotenv;
 use reqwest::Client;
 use serde_json::{json, Value};
 use std::env;

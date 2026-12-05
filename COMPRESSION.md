@@ -40,7 +40,7 @@ pub fn maybe_compress_response(data: Vec<u8>, headers: &HeaderMap) -> (Vec<u8>, 
 **Status**: Fully supported with `reqwest` gzip feature
 
 ```toml
-reqwest = { version = "0.12", features = ["json", "rustls-tls", "gzip"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "gzip"] }
 ```
 
 - Automatically sends `Accept-Encoding: gzip` header

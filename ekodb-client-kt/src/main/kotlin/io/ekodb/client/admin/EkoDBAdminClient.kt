@@ -2,7 +2,7 @@ package io.ekodb.client.admin
 
 import io.ekodb.client.EkoDBClient
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
+import io.ktor.client.engine.java.Java
 import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.LogLevel
@@ -124,7 +124,7 @@ class EkoDBAdminClient(
     httpClient: HttpClient? = null,
 ) : AutoCloseable {
     private val ownsBaseClient = httpClient == null
-    private val baseClient = httpClient ?: HttpClient(CIO)
+    private val baseClient = httpClient ?: HttpClient(Java)
 
     // The transport client makes this one follow no redirect.
     private val secureClient = baseClient.config {

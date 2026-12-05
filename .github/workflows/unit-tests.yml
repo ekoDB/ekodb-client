@@ -63,8 +63,8 @@ jobs:
         env:
           RUST_BACKTRACE: 1
 
-      - name: Check the opt-in native TLS profile
-        run: make lint-pqc test-rust-pqc test-pqc-native-tls check-pqc-examples
+      - name: Check the TLS feature profiles
+        run: make check-tls-profiles lint-pqc test-rust-pqc test-pqc-native-tls check-pqc-examples
         env:
           RUST_BACKTRACE: 1
 
@@ -163,7 +163,7 @@ jobs:
           source .venv/bin/activate
           python -m pytest tests/ -v
 
-      - name: Build and test the opt-in Python TLS profile
+      - name: Build and test Python with the pqc alias
         working-directory: ${{ github.workspace }}
         env:
           RUSTUP_TOOLCHAIN: 1.95.0
