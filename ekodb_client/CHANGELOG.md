@@ -6,6 +6,43 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Hybrid post-quantum TLS is the default for the Rust SDK and the Python
+  extension: SDK-created HTTP and WebSocket connections use rustls with AWS-LC,
+  prefer `X25519MLKEM768` and fall back to classical groups, so the default
+  build compiles no `ring`. `pqc` remains as an alias, and `native-tls` without
+  it still uses the platform's TLS (#467).
+- **Breaking.** Rust: `reqwest` is 0.13 and `rustls` at least 0.23.48.
+  `AuthManager::new` and `Error::Http` expose reqwest types, so an application
+  that names them must move to reqwest 0.13 (#467).
+- **Breaking.** Kotlin: the default engine is Ktor's Java engine in place of
+  CIO, so TLS is the running JDK's and hybrid on JDK 27 or newer.
+  `ktor-client-cio` is no longer a dependency, the JVM's proxy system properties
+  apply when no proxy is configured, and Android applications must supply a
+  client (#467).
+- TypeScript/JavaScript: Node 24 or newer with OpenSSL 3.5 or newer is
+  documented as what hybrid preference needs. No `engines` floor, since older
+  Node still connects with classical key exchange (#467).
+- The Rust examples use `reqwest` 0.13 and `dotenvy` in place of the
+  unmaintained `dotenv`; `chrono` is tracked in #468.
+
+### Added
+
+- `cargo audit` runs over all three Rust lockfiles on pushes, ready pull
+  requests and weekly (`make audit-rust`), and `make check-tls-profiles` checks
+  the default dependency tree and the `native-tls` builds (#467).
+- Tests that read each default connection's handshake in Python, TypeScript and
+  Kotlin (#467).
+
+### Fixed
+
+- Kotlin: a WebSocket connection that ends with a transport error fails the
+  waiting calls with that cause instead of also raising it as an uncaught
+  exception (#467).
+
 ## [0.37.0] - 2026-12-04
 
 ### Added
