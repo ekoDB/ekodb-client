@@ -33,7 +33,8 @@ and this project adheres to
 
 - `cargo audit` runs over all three Rust lockfiles on pushes, ready pull
   requests and weekly (`make audit-rust`), and `make check-tls-profiles` checks
-  the default dependency tree and the `native-tls` builds (#467).
+  the default dependency trees of the Rust SDK and the Python binding, and the
+  `native-tls` builds (#467).
 - Tests that read each default connection's handshake in Python, TypeScript and
   Kotlin (#467).
 
