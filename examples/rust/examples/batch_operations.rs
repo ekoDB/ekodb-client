@@ -2,7 +2,7 @@ use serde_json::{json, Value};
 use std::env;
 
 async fn run_batch() -> Result<(), Box<dyn std::error::Error>> {
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     let base_url = env::var("API_BASE_URL").unwrap_or_else(|_| "http://localhost:8080".to_string());
     let api_key = env::var("API_BASE_KEY")

@@ -7,7 +7,7 @@ use ekodb_client::admin::{
 use std::{collections::HashMap, env, error::Error};
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
     let base = env::var("API_BASE_URL")?;
     let owner = env::var("API_BASE_KEY")?;
     let admin = AdminClient::new(&base, &owner)?;

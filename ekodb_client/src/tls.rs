@@ -1,21 +1,26 @@
 //! TLS configuration shared by SDK-owned HTTP and WebSocket connections.
 //!
-//! `pqc` is a build-time opt-in. It deliberately selects a provider for each
-//! connection, without installing or replacing the process-wide rustls provider.
+//! The default `rustls` build uses the AWS-LC provider and offers the hybrid
+//! `X25519MLKEM768` key exchange first, keeping classical groups for peers that
+//! lack it. The provider is selected for each connection; the process-wide
+//! rustls provider is never installed or replaced.
+//!
+//! A build that enables `native-tls` as well leaves connections to the platform
+//! TLS library, unless it also enables the `pqc` alias.
 
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, tungstenite};
 
 pub(crate) fn http_client_builder() -> reqwest::ClientBuilder {
     let builder = reqwest::Client::builder();
-    #[cfg(feature = "pqc")]
+    #[cfg(all(feature = "rustls", any(feature = "pqc", not(feature = "native-tls"))))]
     {
         let mut config = client_config();
         // The SDK's reqwest feature set uses HTTP/1.1. A preconfigured TLS
         // backend must not advertise a protocol the HTTP client cannot speak.
         config.alpn_protocols = vec![b"http/1.1".to_vec()];
-        builder.use_preconfigured_tls(config)
+        builder.tls_backend_preconfigured(config)
     }
-    #[cfg(not(feature = "pqc"))]
+    #[cfg(not(all(feature = "rustls", any(feature = "pqc", not(feature = "native-tls")))))]
     builder
 }
 
@@ -28,7 +33,7 @@ pub(crate) async fn connect_websocket(
     ),
     tungstenite::Error,
 > {
-    #[cfg(feature = "pqc")]
+    #[cfg(all(feature = "rustls", any(feature = "pqc", not(feature = "native-tls"))))]
     {
         tokio_tungstenite::connect_async_tls_with_config(
             request,
@@ -40,11 +45,11 @@ pub(crate) async fn connect_websocket(
         )
         .await
     }
-    #[cfg(not(feature = "pqc"))]
+    #[cfg(not(all(feature = "rustls", any(feature = "pqc", not(feature = "native-tls")))))]
     tokio_tungstenite::connect_async(request).await
 }
 
-#[cfg(feature = "pqc")]
+#[cfg(all(feature = "rustls", any(feature = "pqc", not(feature = "native-tls"))))]
 fn client_config() -> rustls::ClientConfig {
     let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
     // Unit-test builds trust a generated loopback certificate. This code is
@@ -65,13 +70,21 @@ fn client_config() -> rustls::ClientConfig {
         .with_no_client_auth()
 }
 
-#[cfg(all(test, feature = "pqc"))]
+#[cfg(all(
+    test,
+    feature = "rustls",
+    any(feature = "pqc", not(feature = "native-tls"))
+))]
 struct TestCertificate {
     cert: rustls::pki_types::CertificateDer<'static>,
     key: Vec<u8>,
 }
 
-#[cfg(all(test, feature = "pqc"))]
+#[cfg(all(
+    test,
+    feature = "rustls",
+    any(feature = "pqc", not(feature = "native-tls"))
+))]
 fn test_certificate() -> &'static TestCertificate {
     static CERTIFICATE: std::sync::OnceLock<TestCertificate> = std::sync::OnceLock::new();
     CERTIFICATE.get_or_init(|| {
@@ -84,7 +97,11 @@ fn test_certificate() -> &'static TestCertificate {
     })
 }
 
-#[cfg(all(test, feature = "pqc"))]
+#[cfg(all(
+    test,
+    feature = "rustls",
+    any(feature = "pqc", not(feature = "native-tls"))
+))]
 mod tests {
     use super::*;
     use crate::{Client, Record};
@@ -107,9 +124,14 @@ mod tests {
             )
         };
         let mut provider = rustls::crypto::aws_lc_rs::default_provider();
-        if !hybrid {
-            provider.kx_groups = vec![rustls::crypto::aws_lc_rs::kx_group::X25519];
-        }
+        provider.kx_groups = if hybrid {
+            vec![
+                rustls::crypto::aws_lc_rs::kx_group::X25519MLKEM768,
+                rustls::crypto::aws_lc_rs::kx_group::X25519,
+            ]
+        } else {
+            vec![rustls::crypto::aws_lc_rs::kx_group::X25519]
+        };
         let config = rustls::ServerConfig::builder_with_provider(Arc::new(provider))
             .with_safe_default_protocol_versions()
             .unwrap()
@@ -120,6 +142,20 @@ mod tests {
             )
             .unwrap();
         TlsAcceptor::from(Arc::new(config))
+    }
+
+    #[test]
+    fn the_client_offers_hybrid_first_and_keeps_classical_groups() {
+        let offered: Vec<_> = client_config()
+            .crypto_provider()
+            .kx_groups
+            .iter()
+            .map(|group| group.name())
+            .collect();
+        assert_eq!(offered[0], rustls::NamedGroup::X25519MLKEM768);
+        for classical in [rustls::NamedGroup::X25519, rustls::NamedGroup::secp256r1] {
+            assert!(offered.contains(&classical), "{classical:?} is not offered");
+        }
     }
 
     #[tokio::test]

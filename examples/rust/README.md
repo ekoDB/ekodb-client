@@ -28,11 +28,10 @@ cargo build
 ```
 
 Use the committed lockfile for reproducible checks
-(`cargo check --locked --examples`). It includes the rustls 0.23.46,
-rustls-webpki 0.103.16, webpki-roots 1.0.10, and Tokio 1.53.3 security patches.
-The legacy `dotenv` example helper retains an unmaintained-crate warning. The
-examples and the client require `url` 2.5.9 or newer; the standalone lockfile
-selects that corrected URL parser.
+(`cargo check --locked --examples`). It includes rustls 0.23.48, rustls-webpki
+0.103.16, webpki-roots 1.0.12, and Tokio 1.53.3. The examples load `.env` files
+with `dotenvy`. The examples and the client require `url` 2.5.9 or newer; the
+standalone lockfile selects that corrected URL parser.
 
 ## Examples
 
@@ -180,9 +179,10 @@ These examples show the same operations using the type-safe client library:
 - Use proper error handling in production code
 - Check the [TTL Documentation](../../documentation/TTL.md) for best practices
 
-## Optional native hybrid TLS profile
+## Hybrid TLS
 
-Run `make check-pqc-examples` from the repository root to compile the client
-CRUD and WebSocket examples with the unreleased SDK `pqc` feature. This changes
-SDK-owned TLS configuration; it does not configure raw API examples or prove
-deployment negotiation. See the [TLS guide](../../TLS.md).
+The client library examples use the SDK's default, which prefers hybrid
+`X25519MLKEM768` key exchange with classical fallback (unreleased). The raw
+`reqwest` and `tokio-tungstenite` examples use rustls with its default AWS-LC
+provider. `make check-pqc-examples` still compiles the CRUD and WebSocket
+examples with the `pqc` alias. See the [TLS guide](../../TLS.md).

@@ -115,11 +115,13 @@ help:
 	@echo "  🐍 $(GREEN)make test-python$(RESET)    - Run Python client tests ($(or $(PY_TEST_COUNT),?) tests)"
 	@echo "  🟣 $(GREEN)make test-kotlin$(RESET)    - Run Kotlin client tests ($(or $(KT_TEST_COUNT),?) tests)"
 	@echo "  🤖 $(GREEN)make test-ci$(RESET)        - Run optimized CI tests"
-	@echo "  🔐 $(GREEN)make test-rust-pqc$(RESET) - Test opt-in native hybrid TLS preference"
-	@echo "  🔐 $(GREEN)make test-python-pqc$(RESET) - Rebuild/test the Python hybrid TLS profile"
-	@echo "  🔐 $(GREEN)make lint-pqc$(RESET) - Lint the native hybrid TLS profile"
+	@echo "  🔐 $(GREEN)make test-rust-pqc$(RESET) - Test with the pqc alias feature"
+	@echo "  🔐 $(GREEN)make test-python-pqc$(RESET) - Rebuild/test Python with the pqc alias"
+	@echo "  🔐 $(GREEN)make lint-pqc$(RESET) - Lint with the pqc alias"
 	@echo "  🔐 $(GREEN)make test-pqc-native-tls$(RESET) - Check coexistence with native-tls"
-	@echo "  🔐 $(GREEN)make check-pqc-examples$(RESET) - Compile native hybrid TLS examples"
+	@echo "  🔐 $(GREEN)make check-pqc-examples$(RESET) - Compile examples with the pqc alias"
+	@echo "  🔐 $(GREEN)make check-tls-profiles$(RESET) - Check the default TLS tree and native-tls builds"
+	@echo "  🔐 $(GREEN)make audit-rust$(RESET) - Check every Rust lockfile for advisories"
 	@echo "  📋 $(GREEN)make test-ls-check$(RESET)  - Validate the test inventory ($(TESTS_INVENTORY))"
 	@echo ""
 	@echo "$(CYAN)━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━$(RESET)"
@@ -1641,7 +1643,8 @@ count-detailed:
 test-bump-version:
 	@bash scripts/test-bump-version.sh
 
-# Native opt-in TLS profile; default build/test targets retain their features.
+# Hybrid TLS is the default build. `pqc` is a kept alias that also selects the
+# rustls path when `native-tls` is enabled beside it.
 .PHONY: lint-pqc test-rust-pqc test-python-pqc
 lint-pqc:
 	$(CARGO) clippy -p ekodb_client --all-targets --features pqc -- -D warnings
@@ -1659,3 +1662,21 @@ check-pqc-examples:
 .PHONY: test-pqc-native-tls
 test-pqc-native-tls:
 	$(CARGO) test -p ekodb_client --features pqc,native-tls tls::tests
+
+# The default tree carries rustls and no `ring`, and both native-tls profiles
+# compile. An unreadable tree fails, so an empty answer cannot pass.
+.PHONY: check-tls-profiles
+check-tls-profiles:
+	@tree="$$($(CARGO) tree -p ekodb_client -e normal --target all --prefix none)" || exit 1; \
+	echo "$$tree" | grep -q '^rustls v' || { echo "rustls is missing from the default dependency tree"; exit 1; }; \
+	if echo "$$tree" | grep -q '^ring v'; then echo "ring is in the default dependency tree"; exit 1; fi
+	$(CARGO) clippy -p ekodb_client --all-targets --features native-tls -- -D warnings
+	$(CARGO) clippy -p ekodb_client --all-targets --no-default-features --features native-tls -- -D warnings
+
+# Advisories for every Rust lockfile; needs `cargo install cargo-audit --locked`.
+.PHONY: audit-rust
+audit-rust:
+	@for lock in Cargo.lock ekodb-client-py/Cargo.lock examples/rust/Cargo.lock; do \
+		echo "== $$lock"; \
+		$(CARGO) audit --file "$$lock" || exit 1; \
+	done

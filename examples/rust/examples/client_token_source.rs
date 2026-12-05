@@ -34,7 +34,7 @@ async fn issue_token(
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     println!("=== ekoDB Token Source Example ===\n");
 
