@@ -286,8 +286,11 @@ pub struct UserFunction {
     #[serde(default)]
     pub parameters: HashMap<String, ParameterDefinition>,
 
-    /// Functions to execute in sequence
-    pub functions: Vec<Function>,
+    /// Functions to execute in sequence. `None` when the server omitted the
+    /// stage list (a read-only discovery view); `Some(vec![])` is a definition
+    /// whose stage list is present and empty. The two are kept distinct.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub functions: Option<Vec<Function>>,
 
     /// Tags for categorization
     #[serde(default)]
@@ -367,7 +370,7 @@ impl UserFunction {
             description: None,
             version: None,
             parameters: HashMap::new(),
-            functions: Vec::new(),
+            functions: Some(Vec::new()),
             tags: Vec::new(),
             transaction_config: None,
             created_at: None,
@@ -421,7 +424,7 @@ impl UserFunction {
 
     /// Add a Function
     pub fn with_function(mut self, function: Function) -> Self {
-        self.functions.push(function);
+        self.functions.get_or_insert_with(Vec::new).push(function);
         self
     }
 
@@ -1747,6 +1750,27 @@ mod tests {
         assert!(!json.contains("on_error"));
     }
 
+    /// A read-only discovery view carries no stage list. It must deserialize
+    /// (not fail on a missing `functions`) and stay distinct from an empty list.
+    #[test]
+    fn deserialize_discovery_view_without_functions() {
+        let json = r#"{"label":"orders_lookup","name":"Orders lookup"}"#;
+        let uf: UserFunction = serde_json::from_str(json).unwrap();
+        assert!(uf.functions.is_none());
+        let wire = serde_json::to_value(&uf).unwrap();
+        assert!(wire.get("functions").is_none());
+    }
+
+    /// An explicitly empty stage list is a definition, not a discovery view.
+    #[test]
+    fn deserialize_empty_stage_list_is_not_omitted() {
+        let json = r#"{"label":"noop","name":"No-op","functions":[]}"#;
+        let uf: UserFunction = serde_json::from_str(json).unwrap();
+        assert_eq!(uf.functions.as_ref().map(Vec::len), Some(0));
+        let wire = serde_json::to_value(&uf).unwrap();
+        assert_eq!(wire["functions"], serde_json::json!([]));
+    }
+
     /// Regression test: the server may store functions with newer stage types
     /// (Return, TryCatch, etc.). When the client deserializes a list of
     /// UserFunctions, it must not choke on these variants.
@@ -1762,8 +1786,9 @@ mod tests {
             ]
         }"#;
         let uf: UserFunction = serde_json::from_str(json).unwrap();
-        assert_eq!(uf.functions.len(), 2);
-        match &uf.functions[1] {
+        let stages = uf.functions.as_ref().expect("stage list is present");
+        assert_eq!(stages.len(), 2);
+        match &stages[1] {
             Function::Return {
                 fields,
                 status_code,
