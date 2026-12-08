@@ -87,6 +87,7 @@ const contract: UserFunction = {
 };
 
 const encoded = JSON.parse(JSON.stringify(contract)) as UserFunction;
+assert.ok(encoded.functions, "a full definition carries its stage list");
 const byType = new Map<string, FunctionStageConfig>(
   encoded.functions.map((stage) => [stage.type, stage]),
 );

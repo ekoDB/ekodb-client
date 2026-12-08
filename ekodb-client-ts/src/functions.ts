@@ -12,7 +12,12 @@ export interface UserFunction {
   description?: string;
   version?: string;
   parameters: { [key: string]: ParameterDefinition };
-  functions: FunctionStageConfig[];
+  /**
+   * The stage list. Omitted (`undefined`) on a read-only discovery view, which
+   * carries metadata only; `[]` is a definition whose stage list is present and
+   * empty. The two are kept distinct, so do not treat `undefined` as `[]`.
+   */
+  functions?: FunctionStageConfig[];
   tags?: string[];
   transaction_config?: TransactionConfig;
   created_at?: string;
