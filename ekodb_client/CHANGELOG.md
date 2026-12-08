@@ -16,7 +16,9 @@ and this project adheres to
   failing, and `None` stays distinct from `Some(vec![])`, a definition whose
   stage list is present and empty. `UserFunction::new` still starts with
   `Some(vec![])`, so created definitions send the same `functions: []`.
-  `with_function` is unchanged. Match on `None` where omission matters.
+  `with_function` keeps its signature. On a view whose stage list is `None` it
+  starts the list with the function, so the view becomes `Some(vec![function])`.
+  Match on `None` where omission matters.
 - `UserFunction.functions` is optional in TypeScript (`functions?`) and nullable
   in Kotlin, with the same distinction.
 - A save or update whose stage list is unset is refused before any request is
