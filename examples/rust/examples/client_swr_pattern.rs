@@ -99,7 +99,7 @@ async fn run_examples(
         description: Some("SWR pattern: Check cache, fetch from API if stale".to_string()),
         version: Some("1.0".to_string()),
         parameters,
-        functions: vec![
+        functions: Some(vec![
             Function::FindById {
                 collection: COLLECTION.to_string(),
                 record_id: "{{user_id}}".to_string(),
@@ -134,7 +134,7 @@ async fn run_examples(
                     }),
                 ]),
             },
-        ],
+        ]),
         tags: vec!["swr".to_string(), "user".to_string(), "cache".to_string()],
         transaction_config: None,
         http_method: None,
