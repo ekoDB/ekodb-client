@@ -113,7 +113,9 @@ async def test_get_keeps_empty_stage_list_present(endpoint):
 
 
 @pytest.mark.asyncio
-async def test_save_and_update_without_stages_are_refused_before_anything_is_sent(endpoint):
+async def test_save_and_update_without_stages_are_refused_before_anything_is_sent(
+    endpoint,
+):
     state, base = endpoint
     definition = copy.deepcopy(FIXTURE["discovery_view"])
     definition.pop("id")
