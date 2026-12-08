@@ -288,7 +288,8 @@ pub struct UserFunction {
 
     /// Functions to execute in sequence. `None` when the server omitted the
     /// stage list (a read-only discovery view); `Some(vec![])` is a definition
-    /// whose stage list is present and empty. The two are kept distinct.
+    /// whose stage list is present and empty. The two are kept distinct. A save
+    /// or update with `None` is refused before any request is sent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub functions: Option<Vec<Function>>,
 
@@ -361,6 +362,18 @@ pub struct Principal {
 }
 
 impl UserFunction {
+    /// Refuses a save or update whose stage list is unset. The service requires
+    /// `functions` on write, so an unset list is an error before anything is sent.
+    pub(crate) fn require_stage_list(&self) -> crate::error::Result<()> {
+        if self.functions.is_none() {
+            return Err(crate::error::Error::Validation(format!(
+                "UserFunction '{}' has no stage list; set functions (an empty Vec is a valid stage list) before saving or updating",
+                self.label
+            )));
+        }
+        Ok(())
+    }
+
     /// Create a new UserFunction
     pub fn new(label: impl Into<String>, name: impl Into<String>) -> Self {
         Self {

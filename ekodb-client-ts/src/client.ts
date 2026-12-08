@@ -804,6 +804,18 @@ function isNotFoundError(error: unknown): boolean {
 }
 
 /** `run_as` is `caller`, `author`, or null/absent; anything else is not a function definition. */
+/**
+ * Refuses a save or update whose stage list is unset. The service requires
+ * `functions` on write, so the request is never sent.
+ */
+function checkStageList(userFunction: UserFunction): void {
+  if (userFunction.functions == null) {
+    throw new Error(
+      `UserFunction "${userFunction.label}" has no stage list; set functions (an empty array is a valid stage list) before saving or updating`,
+    );
+  }
+}
+
 function checkRunAs<T extends UserFunction | UserFunction[]>(value: T): T {
   for (const definition of Array.isArray(value) ? value : [value]) {
     const runAs = (definition as { run_as?: unknown } | null)?.run_as;
@@ -823,6 +835,7 @@ function checkRunAs<T extends UserFunction | UserFunction[]>(value: T): T {
  * sending it to servers that reject the retired wire field.
  */
 function functionRequestBody(userFunction: UserFunction): UserFunction {
+  checkStageList(userFunction);
   checkRunAs(userFunction);
   const parameters = Object.fromEntries(
     Object.entries(userFunction.parameters).map(([name, definition]) => {

@@ -2635,6 +2635,7 @@ impl Client {
     ///
     /// The UserFunction ID assigned by the server
     pub async fn save_function(&self, function: crate::functions::UserFunction) -> Result<String> {
+        function.require_stage_list()?;
         let http = self.http.clone();
         self.execute_with_token_refresh(move |token| {
             let function = function.clone();
@@ -2697,6 +2698,7 @@ impl Client {
         id: &str,
         function: crate::functions::UserFunction,
     ) -> Result<()> {
+        function.require_stage_list()?;
         let id = id.to_string();
         let http = self.http.clone();
         self.execute_with_token_refresh(move |token| {
@@ -2790,6 +2792,7 @@ impl Client {
         &self,
         user_function: crate::functions::UserFunction,
     ) -> Result<String> {
+        user_function.require_stage_list()?;
         let http = self.http.clone();
         self.execute_with_token_refresh(move |token| {
             let user_function = user_function.clone();
@@ -2852,6 +2855,7 @@ impl Client {
         label: &str,
         user_function: crate::functions::UserFunction,
     ) -> Result<()> {
+        user_function.require_stage_list()?;
         let label = label.to_string();
         let http = self.http.clone();
         self.execute_with_token_refresh(move |token| {
