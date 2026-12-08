@@ -197,3 +197,11 @@ fn new_function_still_sends_an_empty_stage_list() {
     let wire = serde_json::to_value(&function).unwrap();
     assert_eq!(wire["functions"], json!([]));
 }
+
+#[test]
+fn with_function_on_a_view_without_stages_starts_a_one_element_list() {
+    let stage: ekodb_client::Function =
+        serde_json::from_value(json!({"type": "FindAll", "collection": "orders"})).unwrap();
+    let view = discovery_view().with_function(stage);
+    assert_eq!(view.functions.as_ref().map(Vec::len), Some(1));
+}

@@ -101,6 +101,12 @@ describe("read-only discovery views omit functions", () => {
   });
 
   it("types functions as optional so a discovery view type-checks", () => {
+    const view: UserFunction = {
+      label: "orders_view",
+      name: "Orders view",
+      parameters: {},
+    };
+    expect(view.functions).toBeUndefined();
     expectTypeOf<UserFunction["functions"]>().toEqualTypeOf<
       FunctionStageConfig[] | undefined
     >();
