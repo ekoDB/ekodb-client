@@ -12,18 +12,20 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
 
 /**
  * Read-only discovery views omit `functions`; full definitions include it.
@@ -110,16 +112,30 @@ class UserFunctionViewTest {
     }
 
     @Test
-    fun `saveFunction omits functions when it is left unset`() = runBlocking {
+    fun `saving or updating a definition with no stage list is refused before any request`() = runBlocking {
         val recorded = mutableListOf<HttpRequestData>()
         val client = clientFor({ """{"status":"success","id":"view-id"}""" }, recorded)
+        val definition = UserFunction(label = "orders_lookup", name = "Orders lookup")
+        val raw = buildJsonObject {
+            put("label", "orders_lookup")
+            put("name", "Orders lookup")
+        }
 
-        client.saveFunction(UserFunction(label = "orders_lookup", name = "Orders lookup"))
+        assertFailsWith<IllegalArgumentException> { client.saveFunction(definition) }
+        assertFailsWith<IllegalArgumentException> { client.updateFunction("view-id", definition) }
+        assertFailsWith<IllegalArgumentException> { client.saveUserFunction(raw) }
+        assertFailsWith<IllegalArgumentException> { client.updateUserFunction("orders_lookup", raw) }
+        assertTrue(recorded.isEmpty(), "a refused write must not reach the wire: ${recorded.map { it.url }}")
+    }
 
-        val sent = recorded.single()
-        val body = (sent.body as TextContent).text
-        val wire = Json.parseToJsonElement(body).jsonObject
-        assertEquals("orders_lookup", wire.getValue("label").jsonPrimitive.content)
-        assertFalse(wire.containsKey("functions"), "unset stage list must not be sent")
+    @Test
+    fun `saveFunction sends an explicitly empty stage list as an empty array`() = runBlocking {
+        val recorded = mutableListOf<HttpRequestData>()
+        val client = clientFor({ """{"status":"success","id":"noop-id"}""" }, recorded)
+
+        client.saveFunction(UserFunction(label = "orders_noop", name = "No-op", functions = emptyList()))
+
+        val wire = Json.parseToJsonElement((recorded.single().body as TextContent).text).jsonObject
+        assertEquals(JsonArray(emptyList()), wire.getValue("functions"))
     }
 }

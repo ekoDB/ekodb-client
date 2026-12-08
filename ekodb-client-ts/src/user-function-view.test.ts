@@ -106,19 +106,33 @@ describe("read-only discovery views omit functions", () => {
     >();
   });
 
-  it("saveUserFunction omits functions when the caller leaves it unset", async () => {
-    request.mockResolvedValueOnce(response({ token: "synthetic-jwt" }));
-    request.mockResolvedValueOnce(
-      response({ status: "success", id: "view-id" }),
-    );
+  it("refuses a save or update with no stage list before any request is sent", async () => {
     const definition: UserFunction = {
       label: "orders_lookup",
       name: "Orders lookup",
       parameters: {},
     };
+    const nullStages = { ...definition, functions: null } as unknown as UserFunction;
 
-    await sdk().saveUserFunction(definition);
+    await expect(sdk().saveUserFunction(definition)).rejects.toThrow(/no stage list/);
+    await expect(sdk().saveFunction(definition)).rejects.toThrow(/no stage list/);
+    await expect(sdk().updateUserFunction("orders_lookup", definition)).rejects.toThrow(/no stage list/);
+    await expect(sdk().updateFunction("view-id", nullStages)).rejects.toThrow(/no stage list/);
 
-    expect(sentBody()).not.toHaveProperty("functions");
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("sends an explicitly empty stage list as an empty array on save", async () => {
+    request.mockResolvedValueOnce(response({ token: "synthetic-jwt" }));
+    request.mockResolvedValueOnce(response({ status: "success", id: "noop-id" }));
+
+    await sdk().saveUserFunction({
+      label: "orders_noop",
+      name: "No-op",
+      parameters: {},
+      functions: [],
+    });
+
+    expect(sentBody()).toHaveProperty("functions", []);
   });
 });

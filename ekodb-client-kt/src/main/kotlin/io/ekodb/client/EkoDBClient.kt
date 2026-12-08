@@ -2630,6 +2630,7 @@ class EkoDBClient private constructor(
      * Save a new function definition
      */
     suspend fun saveFunction(function: io.ekodb.client.functions.UserFunction): String {
+        requireStageList(function)
         val response = executeWithRetry { token ->
             client.post("$baseUrl/api/functions") {
                 bearerAuth(token)
@@ -2683,6 +2684,7 @@ class EkoDBClient private constructor(
      * Update an existing function by ID
      */
     suspend fun updateFunction(id: String, function: io.ekodb.client.functions.UserFunction) {
+        requireStageList(function)
         executeWithRetry { token ->
             client.put("$baseUrl/api/functions/${id.encodeURLPathPart()}") {
                 bearerAuth(token)
@@ -2753,6 +2755,28 @@ class EkoDBClient private constructor(
         return JsonObject(definition + ("parameters" to wireParameters))
     }
 
+    /**
+     * Refuses a save or update whose stage list is unset. The service requires `functions`
+     * on write, so the request is never sent.
+     */
+    private fun requireStageList(definition: io.ekodb.client.functions.UserFunction) {
+        if (definition.functions == null) {
+            throw IllegalArgumentException(
+                "UserFunction '${definition.label}' has no stage list; set functions (an empty list is valid) before saving or updating",
+            )
+        }
+    }
+
+    /** The same refusal for a raw definition: an absent or null `functions` key. */
+    private fun requireStageList(definition: JsonObject) {
+        val stages = definition["functions"]
+        if (stages == null || stages is JsonNull) {
+            throw IllegalArgumentException(
+                "UserFunction has no stage list; set functions (an empty list is valid) before saving or updating",
+            )
+        }
+    }
+
     /** Refuses a definition the server returned with an unknown `run_as`. */
     private fun checkReadRunAs(definition: JsonObject): JsonObject {
         runAsProblem(definition)?.let { throw IllegalStateException(it) }
@@ -2766,6 +2790,7 @@ class EkoDBClient private constructor(
      * @return The ID of the created user function
      */
     suspend fun saveUserFunction(userFunction: JsonObject): String {
+        requireStageList(userFunction)
         requireKnownRunAs(userFunction)
         val body = functionRequestBody(userFunction)
         val response = executeWithRetry { token ->
@@ -2838,6 +2863,7 @@ class EkoDBClient private constructor(
      * @param userFunction The updated user function definition
      */
     suspend fun updateUserFunction(label: String, userFunction: JsonObject) {
+        requireStageList(userFunction)
         requireKnownRunAs(userFunction)
         val body = functionRequestBody(userFunction)
         val response = executeWithRetry { token ->
