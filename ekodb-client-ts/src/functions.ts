@@ -16,6 +16,7 @@ export interface UserFunction {
    * The stage list. Omitted (`undefined`) on a read-only discovery view, which
    * carries metadata only; `[]` is a definition whose stage list is present and
    * empty. The two are kept distinct, so do not treat `undefined` as `[]`.
+   * A save or update with the stage list unset is refused before any request.
    */
   functions?: FunctionStageConfig[];
   tags?: string[];

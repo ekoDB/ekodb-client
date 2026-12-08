@@ -113,14 +113,28 @@ async def test_get_keeps_empty_stage_list_present(endpoint):
 
 
 @pytest.mark.asyncio
-async def test_save_without_stages_omits_the_key_on_the_wire(endpoint):
+async def test_save_and_update_without_stages_are_refused_before_anything_is_sent(endpoint):
+    state, base = endpoint
+    definition = copy.deepcopy(FIXTURE["discovery_view"])
+    definition.pop("id")
+    client = make_client(base)
+    with pytest.raises(Exception, match="no stage list"):
+        await client.save_user_function(definition)
+    with pytest.raises(Exception, match="no stage list"):
+        await client.update_user_function("orders_lookup", definition)
+    assert state["requests"] == []
+
+
+@pytest.mark.asyncio
+async def test_save_with_an_empty_stage_list_sends_an_empty_array(endpoint):
     state, base = endpoint
     state["routes"][("POST", "/api/functions")] = (
         200,
-        {"status": "success", "id": "view-id"},
+        {"status": "success", "id": "noop-id"},
     )
     definition = copy.deepcopy(FIXTURE["discovery_view"])
     definition.pop("id")
+    definition["functions"] = []
     await make_client(base).save_user_function(definition)
     sent = [r for r in state["requests"] if r[1] == "/api/functions"][0][2]
-    assert "functions" not in sent
+    assert sent["functions"] == []

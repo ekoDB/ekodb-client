@@ -2,7 +2,7 @@
 //! Exercises the public `Client` entry points over HTTP against the shared
 //! contract fixture (`test-fixtures/user-function-view-contract.json`).
 use ekodb_client::{Client, UserFunction};
-use mockito::{Server, ServerGuard};
+use mockito::{Matcher, Mock, Server, ServerGuard};
 use serde_json::{Value, json};
 
 const API_KEY: &str = "synthetic-api-key-0123456789-abcdef";
@@ -106,6 +106,70 @@ async fn get_keeps_empty_stage_list_distinct_from_omitted() {
         .unwrap();
 
     assert_eq!(function.functions.as_ref().map(Vec::len), Some(0));
+}
+
+fn discovery_view() -> UserFunction {
+    serde_json::from_value(fixture()["discovery_view"].clone()).unwrap()
+}
+
+/// Mocks every route a write could reach, each expecting zero hits. A write refused
+/// before it is sent leaves all of them untouched, including the token route.
+async fn silent_server() -> (ServerGuard, Vec<Mock>) {
+    let mut server = Server::new_async().await;
+    let routes = vec![
+        server.mock("POST", Matcher::Any).expect(0).create_async().await,
+        server.mock("PUT", Matcher::Any).expect(0).create_async().await,
+    ];
+    (server, routes)
+}
+
+#[tokio::test]
+async fn save_function_refuses_an_unset_stage_list_before_sending() {
+    let (server, routes) = silent_server().await;
+    let err = client(&server).save_function(discovery_view()).await.unwrap_err();
+    assert!(err.to_string().contains("no stage list"), "{err}");
+    for route in routes {
+        route.assert_async().await;
+    }
+}
+
+#[tokio::test]
+async fn update_function_refuses_an_unset_stage_list_before_sending() {
+    let (server, routes) = silent_server().await;
+    let err = client(&server)
+        .update_function("view-id", discovery_view())
+        .await
+        .unwrap_err();
+    assert!(err.to_string().contains("no stage list"), "{err}");
+    for route in routes {
+        route.assert_async().await;
+    }
+}
+
+#[tokio::test]
+async fn save_user_function_refuses_an_unset_stage_list_before_sending() {
+    let (server, routes) = silent_server().await;
+    let err = client(&server)
+        .save_user_function(discovery_view())
+        .await
+        .unwrap_err();
+    assert!(err.to_string().contains("no stage list"), "{err}");
+    for route in routes {
+        route.assert_async().await;
+    }
+}
+
+#[tokio::test]
+async fn update_user_function_refuses_an_unset_stage_list_before_sending() {
+    let (server, routes) = silent_server().await;
+    let err = client(&server)
+        .update_user_function("orders_lookup", discovery_view())
+        .await
+        .unwrap_err();
+    assert!(err.to_string().contains("no stage list"), "{err}");
+    for route in routes {
+        route.assert_async().await;
+    }
 }
 
 #[test]
