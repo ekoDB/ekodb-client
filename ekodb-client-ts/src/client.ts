@@ -803,7 +803,6 @@ function isNotFoundError(error: unknown): boolean {
   return error instanceof EkoDBApiError && error.status === 404;
 }
 
-/** `run_as` is `caller`, `author`, or null/absent; anything else is not a function definition. */
 /**
  * Refuses a save or update whose stage list is unset. The service requires
  * `functions` on write, so the request is never sent.
@@ -816,6 +815,7 @@ function checkStageList(userFunction: UserFunction): void {
   }
 }
 
+/** `run_as` is `caller`, `author`, or null/absent; anything else is not a function definition. */
 function checkRunAs<T extends UserFunction | UserFunction[]>(value: T): T {
   for (const definition of Array.isArray(value) ? value : [value]) {
     const runAs = (definition as { run_as?: unknown } | null)?.run_as;
@@ -4481,7 +4481,8 @@ export interface SubscribeOptions {
  * used for the new socket instead of a stale snapshot captured once.
  */
 export type TokenProvider =
-  string | (() => string | null | Promise<string | null>);
+  | string
+  | (() => string | null | Promise<string | null>);
 
 /** `token`, refused when there is none to send. */
 function requireToken(token: string | null): string {

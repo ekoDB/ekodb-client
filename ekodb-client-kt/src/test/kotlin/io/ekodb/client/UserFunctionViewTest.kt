@@ -44,6 +44,7 @@ class UserFunctionViewTest {
         recorded: MutableList<HttpRequestData> = mutableListOf(),
     ): EkoDBClient {
         val engine = MockEngine { request ->
+            recorded.add(request)
             if (request.url.encodedPath.contains("/api/auth/token")) {
                 respond(
                     content = """{"token": "mock_jwt_token_123"}""",
@@ -51,7 +52,6 @@ class UserFunctionViewTest {
                     headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
                 )
             } else {
-                recorded.add(request)
                 respond(
                     content = body(request),
                     status = HttpStatusCode.OK,
@@ -135,7 +135,9 @@ class UserFunctionViewTest {
 
         client.saveFunction(UserFunction(label = "orders_noop", name = "No-op", functions = emptyList()))
 
-        val wire = Json.parseToJsonElement((recorded.single().body as TextContent).text).jsonObject
+        val wire = Json.parseToJsonElement(
+            (recorded.single { !it.url.encodedPath.contains("/api/auth/token") }.body as TextContent).text,
+        ).jsonObject
         assertEquals(JsonArray(emptyList()), wire.getValue("functions"))
     }
 }
