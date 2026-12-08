@@ -117,8 +117,16 @@ fn discovery_view() -> UserFunction {
 async fn silent_server() -> (ServerGuard, Vec<Mock>) {
     let mut server = Server::new_async().await;
     let routes = vec![
-        server.mock("POST", Matcher::Any).expect(0).create_async().await,
-        server.mock("PUT", Matcher::Any).expect(0).create_async().await,
+        server
+            .mock("POST", Matcher::Any)
+            .expect(0)
+            .create_async()
+            .await,
+        server
+            .mock("PUT", Matcher::Any)
+            .expect(0)
+            .create_async()
+            .await,
     ];
     (server, routes)
 }
@@ -126,7 +134,10 @@ async fn silent_server() -> (ServerGuard, Vec<Mock>) {
 #[tokio::test]
 async fn save_function_refuses_an_unset_stage_list_before_sending() {
     let (server, routes) = silent_server().await;
-    let err = client(&server).save_function(discovery_view()).await.unwrap_err();
+    let err = client(&server)
+        .save_function(discovery_view())
+        .await
+        .unwrap_err();
     assert!(err.to_string().contains("no stage list"), "{err}");
     for route in routes {
         route.assert_async().await;
