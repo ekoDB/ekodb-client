@@ -8,6 +8,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Security
+
+- `serde_json` is 1.0.157 or later in every lockfile, fixing RUSTSEC-2026-0649
+  (RawValue from Map skips JSON validation) and RUSTSEC-2026-0650 (stack
+  overflow parsing untrusted input). The workspace floor moves to 1.0.157.
+
 ### Changed
 
 - **Breaking (Rust):** `UserFunction::functions` is now `Option<Vec<Function>>`.
