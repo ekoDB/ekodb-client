@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking (Rust):** `UserFunction::functions` is now `Option<Vec<Function>>`.
+  A read-only discovery view (`GET /api/functions`, `GET /api/functions/:id` for
+  a read-only key) omits the stage list; it deserializes to `None` instead of
+  failing, and `None` stays distinct from `Some(vec![])`, a definition whose
+  stage list is present and empty. `UserFunction::new` still starts with
+  `Some(vec![])`, so created definitions send the same `functions: []`.
+  `with_function` is unchanged. Match on `None` where omission matters.
+- `UserFunction.functions` is optional in TypeScript (`functions?`) and nullable
+  in Kotlin, with the same distinction.
+- A save or update whose stage list is unset is refused before any request is
+  sent, because the service requires the stage list (Rust, TypeScript, Kotlin,
+  Python).
+- The shared stored-function view contract is in
+  `test-fixtures/user-function-view-contract.json`.
+
 ## [0.38.0] - 2026-12-05
 
 ### Changed
