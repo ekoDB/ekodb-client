@@ -14,7 +14,12 @@ data class UserFunction(
     val description: String? = null,
     val version: String = "1.0",
     val parameters: Map<String, ParameterDefinition> = emptyMap(),
-    val functions: List<FunctionStageConfig>,
+    /**
+     * The stage list. Null when the server omits it (a read-only discovery view,
+     * which carries metadata only); an empty list is a definition whose stage list
+     * is present and empty. The two are kept distinct, so do not treat null as empty.
+     */
+    val functions: List<FunctionStageConfig>? = null,
     val tags: List<String> = emptyList(),
     val transaction_config: TransactionConfig? = null,
     val http_method: String? = null,
