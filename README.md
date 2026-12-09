@@ -10,14 +10,14 @@ native MCP access, in one platform. These are the official client libraries.
 
 **🚀 Quick Stats:**
 
-- **<!--ex:total-->324<!--/ex:total--> working examples** -
-  <!--ex:client-->273<!--/ex:client--> client library +
+- **<!--ex:total-->344<!--/ex:total--> working examples** -
+  <!--ex:client-->293<!--/ex:client--> client library +
   <!--ex:direct-->51<!--/ex:direct--> direct API examples
 - **<!--ex:languages-->6<!--/ex:languages--> programming languages** - Rust,
   Python, Go, TypeScript, JavaScript, Kotlin
 - **<!--ex:clients-->5<!--/ex:clients--> full-featured clients** - Shared
   contract checks across Rust, Python, Go, TypeScript, Kotlin
-- **<!--ex:perclient-->48<!--/ex:perclient--> shared client-library scenarios
+- **<!--ex:perclient-->52<!--/ex:perclient--> shared client-library scenarios
   per SDK** - CRUD, batch ops, queries, joins, search, WebSocket, AI/chat, and
   more; language-specific auxiliary examples may add to this total
 - **Parity-gated** - Offline checks enforce the same scenario set and compile
@@ -53,6 +53,9 @@ scenarios per language, is the
 - **Real-time WebSockets** - live subscriptions to your data
 - **Key-value and caching** - fast keys with optional expiry
 - **Joins and queries** - query builders and joins across collections
+- **Compounding business blueprints** - end-to-end apps that combine several
+  primitives: a business command center, a multi-tenant AI SaaS, realtime
+  dispatch over WebSockets, and self-healing functions tested before promotion
 
 ## 📦 Available Clients
 
@@ -113,7 +116,7 @@ implementation("io.ekodb:ekodb-client-kt:0.39.0")
 - ✅ AI/Chat integration
 - ✅ Schema management
 - ✅ Full-text search
-- ✅ <!--ex:perclient-->48<!--/ex:perclient--> shared client-library scenarios
+- ✅ <!--ex:perclient-->52<!--/ex:perclient--> shared client-library scenarios
   (+ language-specific auxiliary and RAG examples)
 
 ## Features
@@ -155,7 +158,7 @@ Each client also includes language-specific features:
 - [TypeScript Client Documentation](./ekodb-client-ts/README.md)
 - [Kotlin Client Documentation](./ekodb-client-kt/README.md)
 - [Examples](./examples/) - Code examples across all available languages
-  (<!--ex:perclient-->48<!--/ex:perclient--> shared client-library scenarios per
+  (<!--ex:perclient-->52<!--/ex:perclient--> shared client-library scenarios per
   SDK)
 
 ## 🛠️ Development
