@@ -11,8 +11,9 @@
 // What it does, end to end:
 //  1. Creates two collections with strict schemas and seeds them.
 //  2. Saves two stored functions that compute the KPIs with group stages.
-//  3. Caches the KPI snapshot in the key-value store (no expiry until the Go SDK
-//     takes a TTL on KVSet, see ekoDB/ekodb-client-go#148).
+//  3. Caches the KPI snapshot in the key-value store. The Go SDK's KVSet takes
+//     no TTL yet (ekoDB/ekodb-client-go#148), so the entry expires after the
+//     instance's default key TTL, one hour unless the instance sets another.
 //  4. Asks the native AI chat for a short executive brief from the snapshot.
 //  5. Removes everything it created.
 //
@@ -271,7 +272,8 @@ func run() (runErr error) {
 		if err != nil {
 			return err
 		}
-		// The SDK's KVSet takes no TTL yet, so this entry does not expire.
+		// KVSet takes no TTL yet (ekoDB/ekodb-client-go#148), so this entry
+		// expires after the instance's default key TTL, one hour by default.
 		// A TTL argument is tracked in ekoDB/ekodb-client-go#148.
 		if err := client.KVSet(cacheKey, kpis); err != nil {
 			return err
