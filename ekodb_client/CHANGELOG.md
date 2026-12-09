@@ -23,6 +23,8 @@ and this project adheres to
   The examples README places the solution-first catalog and quick links by
   language above local setup, AI costs and troubleshooting, and drops the stale
   v0.24.0 callouts.
+- Examples: the Python example requirements are pinned to exact versions, so
+  every example run installs the same dependency set.
 
 ## [0.39.0] - 2026-12-08
 
