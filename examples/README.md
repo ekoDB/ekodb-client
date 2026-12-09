@@ -14,129 +14,43 @@ provides the offline compilation check for every client example. Live execution
 requires a running ekoDB instance and credentials; `make test-examples` provides
 that behavior-level integration pass.
 
----
+## Quick links by language
 
-> **🎉 ekoDB v0.24.0+ Compatibility**
->
-> All examples are compatible with ekoDB v0.24.0+. Transaction examples have
-> been significantly improved with enhanced reliability:
->
-> - ✅ Commit operations correctly persist all changes
-> - ✅ Rollback operations properly restore previous state
-> - ✅ Works across all isolation levels and durability modes
->
-> No code changes required for existing examples - the external API remains
-> unchanged. See [Transaction Examples](#8-transactions) for details.
+Each SDK implements the same scenario set, so a scenario name points at the same
+behaviour in every language.
 
----
+- **Rust** - [`rust/examples/`](rust/examples/) (`client_*.rs`)
+- **TypeScript** - [`typescript/`](typescript/) (`client_*.ts`)
+- **JavaScript** - [`javascript/`](javascript/) (runs the compiled TypeScript
+  set plus handwritten direct examples)
+- **Python** - [`python/`](python/) (`client_*.py`)
+- **Go** - [`go/`](go/) (`client_*.go`)
+- **Kotlin** - [`kotlin/examples/`](kotlin/examples/) (`Client*.kt`)
+- **Direct HTTP/WebSocket API** - the raw-API examples in
+  [`javascript/`](javascript/), [`python/`](python/), [`go/`](go/) and
+  [`rust/examples/`](rust/examples/), explained in
+  [Direct API Examples](#direct-api-examples-raw-httpwebsocket)
+- **Generated inventory** - [`../examples_list.txt`](../examples_list.txt)
 
-## Table of Contents
+## Solution-first catalog
 
-- [AI example costs](#ai-example-costs)
-- [Quick Start](#-quick-start)
-- [Example Types](#-example-types)
-- [Example Catalog](#-example-catalog)
-- [Running Examples](#-running-examples)
-  - [Individual Examples](#individual-examples)
-  - [Test Runners](#test-runners)
-  - [Makefile Commands](#makefile-commands)
-- [Integration Testing](#-integration-testing)
-- [Authentication](#-authentication)
-- [Environment Configuration](#-environment-configuration)
-- [Collection Cleanup](#-collection-cleanup)
-- [CI/CD Integration](#-cicd-integration)
-- [Troubleshooting](#-troubleshooting)
-- [Adding New Examples](#-adding-new-examples)
+Find what you are solving, then open the scenario. The file name shown is the
+TypeScript one; the same name exists in Rust, Python, Go and Kotlin.
 
-## AI example costs
+| What you are solving                              | Scenarios                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Stored functions** (database and API functions) | [`client_functions_complete`](typescript/client_functions_complete.ts), [`client_functions_crud`](typescript/client_functions_crud.ts), [`client_user_functions`](typescript/client_user_functions.ts), [`client_function_composition`](typescript/client_function_composition.ts)           |
+| **RAG, vector and hybrid search**                 | [`client_search`](typescript/client_search.ts), [`client_functions_search`](typescript/client_functions_search.ts), [`client_functions_ai`](typescript/client_functions_ai.ts), [`rag_conversation_system`](typescript/rag_conversation_system.ts) (direct API)                              |
+| **AI chat and streaming tools**                   | [`client_chat_basic`](typescript/client_chat_basic.ts), [`client_chat_message_stream`](typescript/client_chat_message_stream.ts), [`client_websocket_chat_stream`](typescript/client_websocket_chat_stream.ts), [`client_raw_completion_stream`](typescript/client_raw_completion_stream.ts) |
+| **Agents, goals and schedules**                   | [`client_goals_tasks_agents`](typescript/client_goals_tasks_agents.ts), [`client_goal_templates`](typescript/client_goal_templates.ts), [`client_schedules`](typescript/client_schedules.ts)                                                                                                 |
+| **Transactions**                                  | [`client_transactions`](typescript/client_transactions.ts)                                                                                                                                                                                                                                   |
+| **CRUD and schemas**                              | [`client_simple_crud`](typescript/client_simple_crud.ts), [`client_advanced_crud`](typescript/client_advanced_crud.ts), [`client_schema`](typescript/client_schema.ts), [`client_batch_operations`](typescript/client_batch_operations.ts)                                                   |
+| **Real-time WebSockets**                          | [`client_websocket_subscribe`](typescript/client_websocket_subscribe.ts), [`client_simple_websocket`](typescript/client_simple_websocket.ts), [`client_websocket_ttl`](typescript/client_websocket_ttl.ts)                                                                                   |
+| **Key-value and caching**                         | [`client_kv_operations`](typescript/client_kv_operations.ts), [`client_edge_cache`](typescript/client_edge_cache.ts)                                                                                                                                                                         |
+| **Joins and queries**                             | [`client_joins`](typescript/client_joins.ts), [`client_query_builder`](typescript/client_query_builder.ts)                                                                                                                                                                                   |
 
-AI examples use `gpt-6-luna` for plain chat, stored Chat stages, RAG and raw
-completions. The WebSocket client-tool scenario uses `gpt-5.6-luna`: GPT-6 Luna
-requires `reasoning_effort: "none"` for Chat Completions function calling, and
-the current ekoDB request types do not expose that setting. Agent CRUD examples
-only store a model choice; they do not verify agent execution.
-
-Chat, chat-stream, RAG and stored Chat-stage examples set `max_tokens` to
-**4,096**, because the server refuses a response that stops at the budget and
-reasoning counts against it. Raw completion examples preserve their smaller
-existing limits: **256**, **512** and **64** tokens. Custom sampling
-temperatures are omitted for reasoning-model compatibility. AI-function
-embedding stages explicitly select `text-embedding-3-small` instead of
-inheriting a potentially expensive server default. Raw completions explicitly
-select the OpenAI provider and Luna model.
-
-These are request-side completion limits, **not a total spend cap**. Input and
-reasoning tokens, embeddings, repeated requests and tool loops can all
-contribute to the bill. The server/provider adapter must enforce the limit using
-the provider's supported parameter; reasoning can consume the budget before
-visible text appears. Live provider behavior and billing need a manual run.
-
-`make build-examples` compiles without executing the examples.
-`make test-examples` executes live requests and can incur provider charges. Read
-the current official
-[Luna model documentation](https://developers.openai.com/api/docs/models/gpt-6-luna),
-[GPT-5.6 Luna documentation](https://developers.openai.com/api/docs/models/gpt-5.6-luna)
-and [pricing](https://developers.openai.com/api/docs/pricing) before a live run.
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-1. **Start ekoDB server** (in another terminal):
-
-   ```bash
-   cargo run --release
-   ```
-
-   Server runs at `http://localhost:8080`
-
-2. **Environment setup** (optional - defaults work for local testing):
-
-   ```bash
-   cp .env.example .env
-   ```
-
-### Run All Examples
-
-```bash
-# From repository root
-make test-examples          # All examples (direct + client)
-```
-
-This will:
-
-- Check server availability
-- Install dependencies for each language
-- Run every example discovered by the language runners
-- Provide pass/fail summary
-
-### Run via Makefile (Recommended)
-
-```bash
-# From repository root
-
-# Run everything
-make test-examples                    # All examples (direct + client)
-
-# Run by type
-make test-examples-direct             # Direct API examples only
-make test-examples-client             # Client library examples only
-
-# Run by language (both direct + client)
-make test-examples-rust               # or: make test-examples-rs
-make test-examples-python             # or: make test-examples-py
-make test-examples-go
-make test-examples-typescript         # or: make test-examples-ts
-make test-examples-kotlin             # or: make test-examples-kt
-make test-examples-javascript         # or: make test-examples-js
-
-# Run specific language + type
-make test-examples-rust-direct        # Rust direct API examples
-make test-examples-rust-client        # Rust client library examples
-make test-examples-python-direct      # Python direct API examples
-make test-examples-python-client      # Python client library examples
-# ... and so on for other languages
-```
+The detailed catalog for each example type follows in
+[Example Types](#-example-types) and [Example Catalog](#-example-catalog).
 
 ## 📋 Example Types
 
@@ -275,10 +189,6 @@ and explicit pages, including the order of returned scores.
 
 ### 9. Transactions
 
-> **✅ Enhanced in v0.24.0:** Transaction reliability significantly improved.
-> Commit and rollback operations now work correctly across all isolation levels
-> and durability modes.
-
 - **JavaScript**: [transactions.js](./javascript/transactions.js)
 - **Python**: [transactions.py](./python/transactions.py)
 - **Go**: [transactions.go](./go/transactions.go)
@@ -334,6 +244,98 @@ This demonstrates ekoDB as an **all-in-one backend for AI applications**:
 - Customer support systems with contextual responses
 - Knowledge bases that surface related information
 - Documentation search with semantic understanding
+
+---
+
+## AI example costs
+
+AI examples use `gpt-6-luna` for plain chat, stored Chat stages, RAG and raw
+completions. The WebSocket client-tool scenario uses `gpt-5.6-luna`: GPT-6 Luna
+requires `reasoning_effort: "none"` for Chat Completions function calling, and
+the current ekoDB request types do not expose that setting. Agent CRUD examples
+only store a model choice; they do not verify agent execution.
+
+Chat, chat-stream, RAG and stored Chat-stage examples set `max_tokens` to
+**4,096**, because the server refuses a response that stops at the budget and
+reasoning counts against it. Raw completion examples preserve their smaller
+existing limits: **256**, **512** and **64** tokens. Custom sampling
+temperatures are omitted for reasoning-model compatibility. AI-function
+embedding stages explicitly select `text-embedding-3-small` instead of
+inheriting a potentially expensive server default. Raw completions explicitly
+select the OpenAI provider and Luna model.
+
+These are request-side completion limits, **not a total spend cap**. Input and
+reasoning tokens, embeddings, repeated requests and tool loops can all
+contribute to the bill. The server/provider adapter must enforce the limit using
+the provider's supported parameter; reasoning can consume the budget before
+visible text appears. Live provider behavior and billing need a manual run.
+
+`make build-examples` compiles without executing the examples.
+`make test-examples` executes live requests and can incur provider charges. Read
+the current official
+[Luna model documentation](https://developers.openai.com/api/docs/models/gpt-6-luna),
+[GPT-5.6 Luna documentation](https://developers.openai.com/api/docs/models/gpt-5.6-luna)
+and [pricing](https://developers.openai.com/api/docs/pricing) before a live run.
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+1. **Start ekoDB server** (in another terminal):
+
+   ```bash
+   cargo run --release
+   ```
+
+   Server runs at `http://localhost:8080`
+
+2. **Environment setup** (optional - defaults work for local testing):
+
+   ```bash
+   cp .env.example .env
+   ```
+
+### Run All Examples
+
+```bash
+# From repository root
+make test-examples          # All examples (direct + client)
+```
+
+This will:
+
+- Check server availability
+- Install dependencies for each language
+- Run every example discovered by the language runners
+- Provide pass/fail summary
+
+### Run via Makefile (Recommended)
+
+```bash
+# From repository root
+
+# Run everything
+make test-examples                    # All examples (direct + client)
+
+# Run by type
+make test-examples-direct             # Direct API examples only
+make test-examples-client             # Client library examples only
+
+# Run by language (both direct + client)
+make test-examples-rust               # or: make test-examples-rs
+make test-examples-python             # or: make test-examples-py
+make test-examples-go
+make test-examples-typescript         # or: make test-examples-ts
+make test-examples-kotlin             # or: make test-examples-kt
+make test-examples-javascript         # or: make test-examples-js
+
+# Run specific language + type
+make test-examples-rust-direct        # Rust direct API examples
+make test-examples-rust-client        # Rust client library examples
+make test-examples-python-direct      # Python direct API examples
+make test-examples-python-client      # Python client library examples
+# ... and so on for other languages
+```
 
 ## 🏃 Running Examples
 
@@ -1036,7 +1038,6 @@ documentation)
 - **Cleanup**: Client examples auto-cleanup, direct examples use predictable
   names
 - **Feature Parity**: the shared client scenario set is checked mechanically
-- **v0.24.0 Compatible**: Transaction reliability improvements fully supported
 
 ### Quick Reference
 
