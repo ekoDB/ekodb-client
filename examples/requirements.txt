@@ -1,11 +1,13 @@
 # Python dependencies for ekoDB examples
 # NOTE: this file intentionally excludes ekodb_client itself — the examples are run
 # against the locally built client (see the build-python-client target in the Makefile).
-aiohttp>=3.14.4
-multidict>=6.9.1
-websockets>=14.0
-python-dotenv>=1.2.2
-requests>=2.33.0
-# Security floors for requests' TLS certificate bundle and HTTP transport.
-certifi>=2026.10.19
-urllib3>=2.8.0
+# Exact pins, so every example run installs the same dependency set.
+aiohttp==3.14.5
+multidict==7.2.1
+websockets==17.4
+python-dotenv==1.2.4
+requests==2.34.2
+# Security floors for requests' TLS certificate bundle and HTTP transport, pinned at
+# the versions that satisfy them.
+certifi==2026.11.20
+urllib3==2.8.0
