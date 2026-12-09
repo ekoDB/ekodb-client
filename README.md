@@ -1,6 +1,8 @@
 # ekoDB Client Libraries
 
-Official client libraries for ekoDB - a high-performance document database.
+**ekoDB — The Agentic Development Platform.** Documents, key-value, vector and
+full-text search, real-time WebSockets, stored database and API functions, and
+native MCP access, in one platform. These are the official client libraries.
 
 [![Examples](https://img.shields.io/badge/Examples-inventory-blue)](examples_list.txt)
 [![Languages](https://img.shields.io/badge/Languages-6-blue)](examples/)
@@ -20,6 +22,37 @@ Official client libraries for ekoDB - a high-performance document database.
   more; language-specific auxiliary examples may add to this total
 - **Parity-gated** - Offline checks enforce the same scenario set and compile
   every client example; live runners require an ekoDB instance and credentials
+
+## Start in 60 seconds
+
+1. **Get an instance.** Create a cloud instance at
+   [app.ekodb.io](https://app.ekodb.io), or run the ekoDB server locally.
+2. **Connect your coding agent or your code.** The `eko` CLI's `eko setup`
+   connects Claude Code, Codex, Copilot, Antigravity or any MCP client to your
+   instance, so the agent can build collections and stored API functions.
+3. **Install the SDK for your language** (see
+   [Available Clients](#-available-clients)) and point it at the instance:
+
+```bash
+export API_BASE_URL=https://<your-instance>
+export API_BASE_KEY=<your-api-key>
+```
+
+## What are you building?
+
+Each entry opens working code in every SDK. The full index, with the same
+scenarios per language, is the
+[solution-first catalog](examples/README.md#solution-first-catalog).
+
+- **Stored functions** - database and API functions, called from your app
+- **RAG, vector and hybrid search** - search and retrieval grounded in your data
+- **AI chat and streaming tools** - chat, streamed completions and tool calls
+- **Agents, goals and schedules** - goals, tasks and recurring work
+- **Transactions** - multi-step changes that commit or roll back together
+- **CRUD and schemas** - collections, records, batches and validation
+- **Real-time WebSockets** - live subscriptions to your data
+- **Key-value and caching** - fast keys with optional expiry
+- **Joins and queries** - query builders and joins across collections
 
 ## 📦 Available Clients
 

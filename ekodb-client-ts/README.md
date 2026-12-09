@@ -1,5 +1,29 @@
 # ekoDB TypeScript Client
 
+**ekoDB is the Agentic Development Platform:** documents, key-value, vector and
+full-text search, real-time WebSockets, stored database and API functions, and
+native MCP access, in one platform.
+
+## Start in 60 seconds
+
+1. Create a cloud instance at [app.ekodb.io](https://app.ekodb.io), or run the
+   ekoDB server locally.
+2. Install the TypeScript client: `npm install @ekodb/ekodb-client`
+3. Point the client at your instance and run a first example.
+
+## What are you building?
+
+Each solution has a runnable TypeScript example. The
+[solution-first catalog](https://github.com/ekoDB/ekodb-client/blob/main/examples/README.md#solution-first-catalog)
+lists the same scenarios for every SDK:
+
+- Stored functions, RAG and vector search, AI chat and streaming tools
+- Agents, goals and schedules, transactions, CRUD and schemas
+- Real-time WebSockets, key-value and caching, joins and queries
+
+Browse the TypeScript examples:
+[examples/typescript](https://github.com/ekoDB/ekodb-client/tree/main/examples/typescript)
+
 Official TypeScript/JavaScript client library for ekoDB.
 
 ## Installation
