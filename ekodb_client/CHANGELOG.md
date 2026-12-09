@@ -8,6 +8,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Examples: four end-to-end business blueprints that combine several primitives,
+  in TypeScript, Python, Go, Rust and Kotlin: a business command center, a
+  multi-tenant AI SaaS with an app-level refund approval gate, realtime dispatch
+  over WebSockets, and self-healing functions tested before promotion. They are
+  listed in the examples README under the solution-first index.
+
 ### Changed
 
 - Documentation: the root and per-language READMEs lead with the platform
