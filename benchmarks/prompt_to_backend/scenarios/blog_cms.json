@@ -1,0 +1,12 @@
+{
+  "id": "blog_cms",
+  "title": "Blog with Binary Image Uploads",
+  "prompt": "Build a blog backend with posts that have unique slugs, auth-protected writes, and image uploads stored as binary media that can be fetched back by URL. Only published posts appear in the public listing.",
+  "assertions": [
+    {"id": "post_create_roundtrip", "description": "A created post can be read back with its fields intact."},
+    {"id": "slug_unique", "description": "Two posts with the same title get distinct slugs."},
+    {"id": "image_upload_roundtrip", "description": "An uploaded binary image is served back byte-for-byte."},
+    {"id": "unauthenticated_write_rejected", "description": "A write without credentials is rejected."},
+    {"id": "draft_hidden_from_listing", "description": "A draft post is absent from the public listing."}
+  ]
+}

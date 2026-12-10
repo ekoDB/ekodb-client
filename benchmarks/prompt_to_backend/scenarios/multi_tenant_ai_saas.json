@@ -1,0 +1,11 @@
+{
+  "id": "multi_tenant_ai_saas",
+  "title": "Multi-Tenant AI SaaS",
+  "prompt": "Build the backend for a multi-tenant AI SaaS. Each tenant's data must be isolated, API keys must be scoped to one tenant, AI actions must be governed, and actions above a spending threshold need an approval before they run.",
+  "assertions": [
+    {"id": "tenant_isolation", "description": "A key scoped to tenant A cannot read tenant B's records."},
+    {"id": "scoped_key_denied_admin", "description": "A tenant-scoped key is denied administrative operations."},
+    {"id": "governed_action_requires_approval", "description": "An action above the threshold does not run until it is approved."},
+    {"id": "approval_records_actor", "description": "The approval record names the approving principal."}
+  ]
+}

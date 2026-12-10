@@ -1,0 +1,12 @@
+{
+  "id": "auth_billing_starter",
+  "title": "Auth and Billing Starter",
+  "prompt": "Build an auth and billing starter. Signup stores bcrypt-hashed passwords, login issues a JWT, and a webhook receiver accepts subscription events only when their signature verifies.",
+  "assertions": [
+    {"id": "password_stored_hashed", "description": "The stored password is a bcrypt hash, never the plaintext."},
+    {"id": "login_issues_jwt", "description": "A correct login returns a JWT that the protected endpoint accepts."},
+    {"id": "expired_jwt_rejected", "description": "An expired JWT is rejected."},
+    {"id": "webhook_rejects_bad_signature", "description": "A webhook with a bad signature is rejected and not processed."},
+    {"id": "webhook_accepts_signed_event", "description": "A webhook with a valid signature is accepted and processed once."}
+  ]
+}
