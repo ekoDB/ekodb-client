@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "as_of": "2026-12-10",
+  "platforms": {
+    "lovable": {
+      "display_name": "Lovable",
+      "unit_label": "credit",
+      "usd_per_unit": 0.25,
+      "basis": "Pro plan: $25 per month for 100 monthly credits, so $0.25 per credit.",
+      "sources": [
+        {
+          "url": "https://lovable.dev/pricing",
+          "retrieved": "2026-12-10",
+          "note": "Official pricing page. Read from search-result summaries; the page itself was not fetched in full."
+        },
+        {
+          "url": "https://docs.lovable.dev/introduction/plans-and-credits",
+          "retrieved": "2026-12-10",
+          "note": "Official credit definitions. Read from search-result summaries."
+        }
+      ],
+      "verification": "search-summary; the Free-plan and daily-cap figures conflict between sources and are not used here"
+    },
+    "bolt": {
+      "display_name": "Bolt.new",
+      "unit_label": "token",
+      "usd_per_unit": 0.0000025,
+      "basis": "Pro plan: $25 per month for 10M tokens, so $2.50 per million tokens.",
+      "sources": [
+        {
+          "url": "https://bolt.new/pricing",
+          "retrieved": "2026-12-10",
+          "note": "Official pricing page. Not loadable during research; the figure below was confirmed only through the secondary source."
+        },
+        {
+          "url": "https://dupple.com/learn/bolt-new-pricing",
+          "retrieved": "2026-12-10",
+          "note": "Secondary source that states the Pro plan as 10M tokens for $25 per month."
+        }
+      ],
+      "verification": "secondary-source only; the primary page could not be loaded"
+    },
+    "cursor": {
+      "display_name": "Cursor",
+      "unit_label": "usage credit",
+      "usd_per_unit": 1.0,
+      "basis": "Paid plans include a usage pool consumed in proportion to API list pricing, so one credit equals one US dollar of API usage.",
+      "sources": [
+        {
+          "url": "https://cursor.com/pricing",
+          "retrieved": "2026-12-10",
+          "note": "Official pricing page. Not loadable during research; the basis above comes from third-party summaries."
+        }
+      ],
+      "verification": "conflicting-sources; one third-party source lists a different tier lineup and is unverified, so this rate is the least certain of the three"
+    }
+  }
+}

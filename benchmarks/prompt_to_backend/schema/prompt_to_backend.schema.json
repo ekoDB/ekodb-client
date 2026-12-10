@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Prompt-to-Backend benchmark artifact",
+  "description": "Version-stamped telemetry comparing an ekoDB stored-function backend against a traditional multi-service backend, per starter scenario. Summaries are null when an arm has no successful run.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "evidence",
+    "ekodb_version",
+    "skills_version",
+    "model",
+    "llm_pricing",
+    "rates",
+    "methodology",
+    "scenarios"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "generated_at": {"type": "string"},
+    "evidence": {
+      "enum": ["live", "fixture"],
+      "description": "live: measured against a running ekoDB instance and a real model. fixture: produced by test drivers; never publish a fixture artifact as a result."
+    },
+    "ekodb_version": {"type": "string"},
+    "skills_version": {"type": "string"},
+    "model": {"type": "string"},
+    "llm_pricing": {"$ref": "#/$defs/LlmPricing"},
+    "rates": {"$ref": "#/$defs/Rates"},
+    "methodology": {"$ref": "#/$defs/Methodology"},
+    "scenarios": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/Scenario"}
+    }
+  },
+  "$defs": {
+    "LlmPricing": {
+      "type": "object",
+      "required": ["input_usd_per_mtok", "output_usd_per_mtok"],
+      "additionalProperties": false,
+      "properties": {
+        "input_usd_per_mtok": {"type": "number", "minimum": 0},
+        "output_usd_per_mtok": {"type": "number", "minimum": 0}
+      }
+    },
+    "Rates": {
+      "type": "object",
+      "required": ["as_of", "platforms"],
+      "additionalProperties": false,
+      "properties": {
+        "as_of": {"type": "string"},
+        "platforms": {
+          "type": "object",
+          "additionalProperties": {"$ref": "#/$defs/PlatformRate"}
+        }
+      }
+    },
+    "PlatformRate": {
+      "type": "object",
+      "required": ["display_name", "unit_label", "usd_per_unit"],
+      "additionalProperties": false,
+      "properties": {
+        "display_name": {"type": "string"},
+        "unit_label": {"type": "string"},
+        "usd_per_unit": {"type": "number", "minimum": 0}
+      }
+    },
+    "Methodology": {
+      "type": "object",
+      "required": ["credits_formula", "tokens_saved_formula"],
+      "additionalProperties": false,
+      "properties": {
+        "credits_formula": {"type": "string"},
+        "tokens_saved_formula": {"type": "string"}
+      }
+    },
+    "Scenario": {
+      "type": "object",
+      "required": ["id", "title", "prompt", "assertions_total", "arms", "comparison"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"},
+        "title": {"type": "string"},
+        "prompt": {"type": "string"},
+        "assertions_total": {"type": "integer", "minimum": 1},
+        "arms": {
+          "type": "object",
+          "required": ["ekodb", "traditional"],
+          "additionalProperties": false,
+          "properties": {
+            "ekodb": {"$ref": "#/$defs/Arm"},
+            "traditional": {"$ref": "#/$defs/Arm"}
+          }
+        },
+        "comparison": {"$ref": "#/$defs/Comparison"}
+      }
+    },
+    "Arm": {
+      "type": "object",
+      "required": ["runs", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "runs": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/Run"}
+        },
+        "summary": {"$ref": "#/$defs/Summary"}
+      }
+    },
+    "Run": {
+      "type": "object",
+      "required": [
+        "run_index",
+        "status",
+        "input_tokens",
+        "output_tokens",
+        "usd_cost",
+        "wall_clock_seconds",
+        "assertions_passed",
+        "assertions_total",
+        "error"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "run_index": {"type": "integer", "minimum": 0},
+        "status": {"enum": ["ok", "error"]},
+        "input_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "output_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "usd_cost": {"type": ["number", "null"], "minimum": 0},
+        "wall_clock_seconds": {"type": ["number", "null"], "minimum": 0},
+        "assertions_passed": {"type": ["integer", "null"], "minimum": 0},
+        "assertions_total": {"type": "integer", "minimum": 1},
+        "error": {"type": ["string", "null"]}
+      }
+    },
+    "Summary": {
+      "type": ["object", "null"],
+      "required": [
+        "runs_total",
+        "runs_ok",
+        "avg_input_tokens",
+        "avg_output_tokens",
+        "avg_usd_cost",
+        "median_wall_clock_seconds",
+        "assertions_passed",
+        "assertions_total"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "runs_total": {"type": "integer", "minimum": 1},
+        "runs_ok": {"type": "integer", "minimum": 1},
+        "avg_input_tokens": {"type": "number", "minimum": 0},
+        "avg_output_tokens": {"type": "number", "minimum": 0},
+        "avg_usd_cost": {"type": "number", "minimum": 0},
+        "median_wall_clock_seconds": {"type": "number", "minimum": 0},
+        "assertions_passed": {"type": "integer", "minimum": 0},
+        "assertions_total": {"type": "integer", "minimum": 0}
+      }
+    },
+    "Comparison": {
+      "type": ["object", "null"],
+      "required": ["tokens_saved_avg", "usd_saved_avg", "credits_saved"],
+      "additionalProperties": false,
+      "properties": {
+        "tokens_saved_avg": {"type": "number"},
+        "usd_saved_avg": {"type": "number"},
+        "credits_saved": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["unit_label", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "unit_label": {"type": "string"},
+              "value": {"type": "number"}
+            }
+          }
+        }
+      }
+    }
+  }
+}
