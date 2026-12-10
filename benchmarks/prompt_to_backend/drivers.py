@@ -33,7 +33,6 @@ class BuildOutcome:
 class BuildDriver(Protocol):
     def build(self, scenario: Scenario, arm: str) -> BuildOutcome:
         """Build the backend for ``scenario`` using the named arm's approach."""
-        ...
 
 
 class VerifyDriver(Protocol):
@@ -42,4 +41,3 @@ class VerifyDriver(Protocol):
 
         An assertion id missing from the mapping counts as failed.
         """
-        ...
