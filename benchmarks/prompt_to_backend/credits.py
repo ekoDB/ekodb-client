@@ -111,9 +111,7 @@ def _reject_constant(token: str) -> float:
 
 def load_rates(path: Path = RATES_PATH) -> RateTable:
     """Load and validate the dated platform rates file."""
-    data = json.loads(
-        path.read_text(encoding="utf-8"), parse_constant=_reject_constant
-    )
+    data = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant)
     _require(isinstance(data, dict), "rates file must be a JSON object")
     as_of = data.get("as_of", "")
     _require(
