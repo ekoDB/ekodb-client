@@ -13,6 +13,7 @@ value, never clamped to zero.
 from __future__ import annotations
 
 import json
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -66,7 +67,10 @@ def _parse_platform(platform_id: str, entry: Any) -> PlatformRate:
     )
     rate = entry["usd_per_unit"]
     _require(
-        isinstance(rate, (int, float)) and not isinstance(rate, bool) and rate > 0,
+        isinstance(rate, (int, float))
+        and not isinstance(rate, bool)
+        and math.isfinite(rate)
+        and rate > 0,
         f"{platform_id}: usd_per_unit must be a positive number",
     )
     sources = entry["sources"]
@@ -100,9 +104,16 @@ def _parse_platform(platform_id: str, entry: Any) -> PlatformRate:
     )
 
 
+def _reject_constant(token: str) -> float:
+    """Standard JSON has no Infinity or NaN; refuse them rather than load them."""
+    raise RateError(f"non-standard JSON constant {token!r} is not allowed")
+
+
 def load_rates(path: Path = RATES_PATH) -> RateTable:
     """Load and validate the dated platform rates file."""
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(
+        path.read_text(encoding="utf-8"), parse_constant=_reject_constant
+    )
     _require(isinstance(data, dict), "rates file must be a JSON object")
     as_of = data.get("as_of", "")
     _require(
