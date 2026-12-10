@@ -8,6 +8,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Benchmarks: a Prompt-to-Backend harness under `benchmarks/prompt_to_backend/`
+  that compares an ekoDB stored-function backend with a traditional
+  multi-service backend over four starter prompts. It records tokens, USD LLM
+  cost, wall-clock time and live assertions into a schema-validated,
+  version-stamped JSON artifact, and converts the saving into Lovable, Bolt.new
+  and Cursor credits using dated, sourced rates. This slice ships the schema,
+  the credit math, the runner with injected drivers, and unit and contract tests
+  that call no model and write to no database. The live drivers and live runs
+  follow in a later slice, so no measured results are published yet.
+
 ### Fixed
 
 - **Pre-commit docs-only fast path:** `scripts/pre-commit` now detects staged
