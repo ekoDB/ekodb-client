@@ -13,6 +13,7 @@ summary, and the scenario comparison is null.
 
 from __future__ import annotations
 
+import math
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -81,9 +82,15 @@ def _validate_config(config: RunConfig) -> None:
     _require(
         config.evidence in EVIDENCE_LEVELS, f"evidence must be one of {EVIDENCE_LEVELS}"
     )
-    _require(config.pricing.input_usd_per_mtok >= 0, "input price must be non-negative")
     _require(
-        config.pricing.output_usd_per_mtok >= 0, "output price must be non-negative"
+        math.isfinite(config.pricing.input_usd_per_mtok)
+        and config.pricing.input_usd_per_mtok >= 0,
+        "input price must be a finite non-negative number",
+    )
+    _require(
+        math.isfinite(config.pricing.output_usd_per_mtok)
+        and config.pricing.output_usd_per_mtok >= 0,
+        "output price must be a finite non-negative number",
     )
 
 
@@ -106,9 +113,11 @@ def _run_once(
     clock: Callable[[], float],
 ) -> dict[str, Any]:
     started = clock()
+    built: BuildOutcome | None = None
     try:
         outcome = build.build(scenario, arm)
         _check_outcome(outcome)
+        built = outcome
         verdicts = verify.verify(scenario, arm)
         passed = sum(
             1
@@ -117,12 +126,18 @@ def _run_once(
         )
     # Per-run failure isolation: any driver error is recorded as an error run, never a pass.
     except Exception as exc:  # noqa: BLE001
+        # Spend the build already incurred stays on the failed run, so the artifact
+        # still accounts for it. Failed runs remain out of every average.
         return {
             "run_index": index,
             "status": "error",
-            "input_tokens": None,
-            "output_tokens": None,
-            "usd_cost": None,
+            "input_tokens": built.input_tokens if built is not None else None,
+            "output_tokens": built.output_tokens if built is not None else None,
+            "usd_cost": (
+                pricing.cost(built.input_tokens, built.output_tokens)
+                if built is not None
+                else None
+            ),
             "wall_clock_seconds": None,
             "assertions_passed": None,
             "assertions_total": len(scenario.assertions),

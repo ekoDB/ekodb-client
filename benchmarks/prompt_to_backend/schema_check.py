@@ -84,6 +84,10 @@ def _check(
     if unknown:
         raise SchemaError(f"unsupported keyword(s) at {path}: {sorted(unknown)}")
     if "$ref" in schema:
+        if set(schema) - {"$defs"} != {"$ref"}:
+            raise SchemaError(
+                f"$ref at {path} must be the only keyword in its schema object"
+            )
         _check(value, _resolve(root, schema["$ref"]), root, path, errors)
         return
     if "const" in schema and value != schema["const"]:
