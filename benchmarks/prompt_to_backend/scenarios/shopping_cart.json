@@ -1,0 +1,12 @@
+{
+  "id": "shopping_cart",
+  "title": "Shopping Cart Backend",
+  "prompt": "Build a shopping cart backend. It needs a product catalog with stock counts, cart add and remove operations, an atomic inventory decrement when an item is added, and a checkout function that turns the cart into an order and fails cleanly when stock is short.",
+  "assertions": [
+    {"id": "catalog_lists_products", "description": "Listing the catalog returns the seeded products with their stock counts."},
+    {"id": "cart_add_persists", "description": "Adding an item to a cart persists it and is visible on the next read."},
+    {"id": "inventory_decrement_atomic", "description": "Concurrent adds never drive stock below zero."},
+    {"id": "checkout_creates_order", "description": "Checkout creates an order from the cart and empties it."},
+    {"id": "checkout_rejects_short_stock", "description": "Checkout with insufficient stock fails and leaves stock unchanged."}
+  ]
+}

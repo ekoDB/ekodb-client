@@ -55,7 +55,7 @@ YELLOW := \033[33m
 RED := \033[31m
 RESET := \033[0m
 
-.PHONY: all build build-release build-client build-python-client build-typescript-client build-examples check-client-examples example-parity-check test test-hooks test-example-env test-ls test-ls-check test-ci test-client test-examples test-examples-direct test-examples-client test-examples-rust test-examples-python test-examples-go test-examples-typescript test-examples-javascript test-examples-transactions test-examples-scripts test-examples-scripts-crud test-examples-swr test-examples-ts-swr test-examples-py-swr test-examples-go-swr test-examples-rust-swr test-examples-kt-swr function-stage-contract-check clean check fmt fmt-rust fmt-rust-client fmt-rust-examples fmt-python fmt-go fmt-typescript fmt-md format install install-rust install-python install-typescript install-go venv python-example-deps ensure-jvm ensure-ruff ensure-cargo check-toolchains setup install-hooks deps-check deps-update deps-update-kotlin lock-kotlin deploy-client deploy-client-rust deploy-client-py deploy-client-py-simple deploy-client-go deploy-client-ts bump-version sync-versions bump-client-py docs-client
+.PHONY: all build build-release build-client build-python-client build-typescript-client build-examples check-client-examples example-parity-check test test-hooks test-benchmarks test-example-env test-ls test-ls-check test-ci test-client test-examples test-examples-direct test-examples-client test-examples-rust test-examples-python test-examples-go test-examples-typescript test-examples-javascript test-examples-transactions test-examples-scripts test-examples-scripts-crud test-examples-swr test-examples-ts-swr test-examples-py-swr test-examples-go-swr test-examples-rust-swr test-examples-kt-swr function-stage-contract-check clean check fmt fmt-rust fmt-rust-client fmt-rust-examples fmt-python fmt-go fmt-typescript fmt-md format install install-rust install-python install-typescript install-go venv python-example-deps ensure-jvm ensure-ruff ensure-cargo check-toolchains setup install-hooks deps-check deps-update deps-update-kotlin lock-kotlin deploy-client deploy-client-rust deploy-client-py deploy-client-py-simple deploy-client-go deploy-client-ts bump-version sync-versions bump-client-py docs-client
 
 # Color codes for Worthington jet
 MAGENTA := \033[35m
@@ -355,7 +355,7 @@ deploy-client-kt:
 deploy-client-kotlin: deploy-client-kt
 
 # Test targets - runs ALL unit tests across all client libraries
-test: function-stage-contract-check example-parity-check ensure-hooks test-hooks test-example-env test-bump-version examples-ls-check build-python-client ensure-jvm
+test: function-stage-contract-check example-parity-check ensure-hooks test-hooks test-example-env test-bump-version test-benchmarks examples-ls-check build-python-client ensure-jvm
 	@RUST_COUNT=0; TS_COUNT=0; PY_COUNT=0; KT_COUNT=0; \
 	echo "🦀 $(CYAN)Running Rust client tests...$(RESET)"; \
 	RUST_OUTPUT=$$($(CARGO) test -p ekodb_client 2>&1); RUST_STATUS=$$?; \
@@ -402,6 +402,13 @@ test: function-stage-contract-check example-parity-check ensure-hooks test-hooks
 # Regenerate the test inventory (runs the suites; `make test` does this as a
 # side effect — this is just an explicit alias).
 test-ls: test
+
+# Prompt-to-Backend benchmark harness: stdlib unit and contract tests. They call
+# no model and write to no database, so they are safe in CI.
+test-benchmarks:
+	@echo "📊 $(CYAN)Running benchmark harness tests (no live model or database calls)...$(RESET)"
+	@python3 -m unittest discover -s benchmarks/prompt_to_backend/tests -t . -v
+	@echo "✅ $(GREEN)Benchmark harness tests passed!$(RESET)"
 
 # Sanity-check the committed inventory: present, all count lines, and the total
 # equals the sum. (A full count check happens whenever `make test` regenerates
@@ -1172,7 +1179,7 @@ fmt-python: venv
 		echo "$(YELLOW)Installing black into the project virtual environment...$(RESET)"; \
 		$(VENV_PY) -m pip install --quiet 'black>=26.10.1'; \
 	fi
-	@$(VENV_PY) -m black ekodb-client-py/ examples/python/ --line-length 88 --exclude 'target|venv|\.venv|test_env'
+	@$(VENV_PY) -m black ekodb-client-py/ examples/python/ benchmarks/ --line-length 88 --exclude 'target|venv|\.venv|test_env'
 	@echo "✅ $(GREEN)Python formatting complete with project-local black!$(RESET)"
 
 # Format Go code (client + examples)
@@ -1266,7 +1273,7 @@ ensure-ruff: venv
 
 lint-python: ensure-ruff
 	@echo "🐍 $(CYAN)Running Python lint (ruff $(RUFF_VERSION), pinned)...$(RESET)"
-	@$(VENV_PY) -m ruff check $(CLIENT_PY_DIR)/python/ $(CLIENT_PY_DIR)/tests/
+	@$(VENV_PY) -m ruff check $(CLIENT_PY_DIR)/python/ $(CLIENT_PY_DIR)/tests/ benchmarks/
 	@echo "✅ $(GREEN)Python lint complete!$(RESET)"
 
 # Kotlin: ktlint (relaxed ruleset in ekodb-client-kt/.editorconfig; engine
@@ -1294,7 +1301,7 @@ lint-fix-rust:
 
 lint-fix-python: ensure-ruff
 	@echo "🐍 $(CYAN)Auto-fixing Python (ruff check --fix, $(RUFF_VERSION))...$(RESET)"
-	-@$(VENV_PY) -m ruff check --fix $(CLIENT_PY_DIR)/python/ $(CLIENT_PY_DIR)/tests/
+	-@$(VENV_PY) -m ruff check --fix $(CLIENT_PY_DIR)/python/ $(CLIENT_PY_DIR)/tests/ benchmarks/
 	@echo "💡 $(YELLOW)Note: some ruff rules (e.g. E402 import-not-at-top) are NOT auto-fixable; run 'make lint-python' to see what remains.$(RESET)"
 	@echo "✅ $(GREEN)Python lint-fix complete!$(RESET)"
 
