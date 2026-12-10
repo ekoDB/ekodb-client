@@ -21,7 +21,11 @@ from benchmarks.prompt_to_backend.runner import (
     run_benchmark,
 )
 from benchmarks.prompt_to_backend.scenarios import parse_scenario
-from benchmarks.prompt_to_backend.schema_check import SchemaError, validate
+from benchmarks.prompt_to_backend.schema_check import (
+    SchemaError,
+    load_schema,
+    validate,
+)
 from benchmarks.prompt_to_backend.tests.fixtures import (
     ScriptedBuild,
     ScriptedVerify,
@@ -88,7 +92,9 @@ class NonFiniteNumbersTest(unittest.TestCase):
 
     def test_a_non_finite_price_is_refused_before_any_run(self) -> None:
         config = _config(
-            pricing=LlmPricing(input_usd_per_mtok=float("inf"), output_usd_per_mtok=15.0)
+            pricing=LlmPricing(
+                input_usd_per_mtok=float("inf"), output_usd_per_mtok=15.0
+            )
         )
         with self.assertRaises(ValueError):
             run_benchmark(
@@ -104,9 +110,7 @@ class NonFiniteNumbersTest(unittest.TestCase):
 class FailedRunSpendTest(unittest.TestCase):
     def test_a_verify_failure_keeps_the_spend_the_build_incurred(self) -> None:
         scenario = _scenario()
-        build = ScriptedBuild(
-            {("sample", "ekodb"): [BuildOutcome(5000, 2000)]}
-        )
+        build = ScriptedBuild({("sample", "ekodb"): [BuildOutcome(5000, 2000)]})
         run = _run_once(
             scenario, "ekodb", 0, build, _RaisingVerify(), PRICING, StepClock()
         )
@@ -120,6 +124,31 @@ class FailedRunSpendTest(unittest.TestCase):
     def test_a_build_failure_records_no_spend(self) -> None:
         scenario = _scenario()
         build = ScriptedBuild({("sample", "ekodb"): [RuntimeError("build failed")]})
+        run = _run_once(
+            scenario, "ekodb", 0, build, _RaisingVerify(), PRICING, StepClock()
+        )
+        self.assertEqual(run["status"], "error")
+        self.assertIsNone(run["input_tokens"])
+        self.assertIsNone(run["output_tokens"])
+        self.assertIsNone(run["usd_cost"])
+
+
+class NonFiniteSchemaBoundTest(unittest.TestCase):
+    def test_a_schema_file_with_a_nan_bound_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "schema.json"
+            path.write_text(
+                json.dumps({"type": "number", "minimum": float("nan")}),
+                encoding="utf-8",
+            )
+            with self.assertRaises(SchemaError):
+                load_schema(path)
+
+
+class InvalidBuildOutcomeTest(unittest.TestCase):
+    def test_an_invalid_build_outcome_records_no_spend(self) -> None:
+        scenario = _scenario()
+        build = ScriptedBuild({("sample", "ekodb"): [BuildOutcome(-1, 2000)]})
         run = _run_once(
             scenario, "ekodb", 0, build, _RaisingVerify(), PRICING, StepClock()
         )

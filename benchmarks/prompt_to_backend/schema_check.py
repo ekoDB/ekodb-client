@@ -40,8 +40,15 @@ class SchemaError(ValueError):
     """Raised when an instance does not match the schema."""
 
 
+def _reject_constant(token: str) -> float:
+    """Standard JSON has no Infinity or NaN; a schema bound must be a real number."""
+    raise SchemaError(f"non-standard JSON constant {token!r} is not allowed")
+
+
 def load_schema(path: Path = SCHEMA_PATH) -> dict[str, Any]:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(
+        path.read_text(encoding="utf-8"), parse_constant=_reject_constant
+    )
 
 
 def _type_ok(value: Any, name: str) -> bool:
