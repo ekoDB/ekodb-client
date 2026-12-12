@@ -428,7 +428,9 @@ A client with an API key behaves as before. See
   internal chat/system collections
 - `deleteCollection(collection: string): Promise<void>`
 - `collectionExists(collection: string): Promise<boolean>` - Check if collection
-  exists
+  exists. Resolves `false` only when the server answered and the collection is
+  absent; any other failure rejects. It lists the deployment's collections, so
+  each call is proportional to their number.
 - `countDocuments(collection: string, filter?: QueryExpression): Promise<number>` -
   Count every document in a collection, or only those matching `filter`, exactly
   (`POST /api/count`; requires ekoDB server 0.84.0 or later)

@@ -324,10 +324,26 @@ server contract. The Kotlin property name is unchanged.
   set across Rust, Python, Go, TypeScript, and Kotlin. JavaScript executes the
   compiled TypeScript set because both languages use the same npm SDK.
 
+## Batch Write Results
+
+Batch insert, update and delete return the rows the server wrote and the rows
+it refused, each refused row with the server's reason. A refused row is never
+reported as written.
+
+- Rust ✅ (`BatchResult`: `successful`, `failed`) | Python ✅ (dict:
+  `successful`, `failed`) | TypeScript ✅ (`BatchOperationResult`) |
+  JavaScript ✅ (same as TypeScript) | Kotlin ✅ (`BatchResult`)
+- Go ❌ (returns only the written rows; tracked in ekoDB/ekodb-client-go#150)
+
 ## Collection Operations
 
 - `collectionExists()` - Rust ✅ | Go ✅ | Python ✅ | TypeScript ✅ |
   JavaScript ✅ | Kotlin ✅
+  - Returns `false` only when the server answered and the collection is absent.
+    Every other failure is an error in every SDK (ekoDB/ekodb-client#491).
+  - Lists the deployment's collections, so each call is proportional to their
+    number. The server's single-collection route answers 404 for any failure
+    while loading the schema, so a 404 cannot prove absence and is not used.
 - `countDocuments()` - Rust ✅ | Go ✅ | Python ✅ | TypeScript ✅ | JavaScript
   ✅ | Kotlin ✅
 

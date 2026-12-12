@@ -5,9 +5,10 @@
 mod admin;
 
 use ekodb_client::{
-    Attachment, ChatMessageRequest, ChatResponse, Client as RustClient, CollectionConfig,
-    CreateChatSessionRequest, DistinctValuesQuery as RustDistinctValuesQuery, FieldSearchOptions,
-    FieldType, GetMessagesQuery, GetMessagesResponse, ListSessionsQuery, ListSessionsResponse,
+    Attachment, BatchResult as RustBatchResult, ChatMessageRequest, ChatResponse,
+    Client as RustClient, CollectionConfig, CreateChatSessionRequest,
+    DistinctValuesQuery as RustDistinctValuesQuery, FieldSearchOptions, FieldType,
+    GetMessagesQuery, GetMessagesResponse, ListSessionsQuery, ListSessionsResponse,
     Query as RustQuery, RateLimitInfo as RustRateLimitInfo,
     RawCompletionRequest as RustRawCompletionRequest, Record as RustRecord, SchemaConstraintUpdate,
     SearchQuery as RustSearchQuery, SerializationFormat as RustSerializationFormat,
@@ -722,6 +723,11 @@ impl Client {
     ///     bypass_ripple: Optional flag to bypass ripple propagation
     ///     transaction_id: Optional transaction ID to stage the inserts into an
     ///         MVCC transaction instead of committing them immediately
+    ///
+    /// Returns:
+    ///     dict: `{"successful": [id, ...], "failed": [{"id": id or None,
+    ///     "error": reason}, ...]}`. Rows the server refused are listed in `failed`,
+    ///     never dropped.
     #[pyo3(signature = (collection, records, bypass_ripple=None, transaction_id=None))]
     fn batch_insert<'py>(
         &self,
@@ -755,13 +761,7 @@ impl Client {
                     .map_err(|e| map_client_err("Batch insert failed", e))?,
             };
 
-            Python::attach(|py| {
-                let list = PyList::empty(py);
-                for record in results {
-                    list.append(record_to_dict(py, &record)?)?;
-                }
-                Ok(list.into())
-            })
+            Python::attach(|py| batch_result_to_dict(py, &results))
         })
     }
 
@@ -771,6 +771,11 @@ impl Client {
     ///     bypass_ripple: Optional flag to bypass ripple propagation
     ///     transaction_id: Optional transaction ID to stage the updates into an
     ///         MVCC transaction instead of committing them immediately
+    ///
+    /// Returns:
+    ///     dict: `{"successful": [id, ...], "failed": [{"id": id or None,
+    ///     "error": reason}, ...]}`. Rows the server refused are listed in `failed`,
+    ///     never dropped.
     #[pyo3(signature = (collection, updates, bypass_ripple=None, transaction_id=None))]
     fn batch_update<'py>(
         &self,
@@ -806,13 +811,7 @@ impl Client {
                     .map_err(|e| map_client_err("Batch update failed", e))?,
             };
 
-            Python::attach(|py| {
-                let list = PyList::empty(py);
-                for record in results {
-                    list.append(record_to_dict(py, &record)?)?;
-                }
-                Ok(list.into())
-            })
+            Python::attach(|py| batch_result_to_dict(py, &results))
         })
     }
 
@@ -822,6 +821,11 @@ impl Client {
     ///     bypass_ripple: Optional flag to bypass ripple propagation
     ///     transaction_id: Optional transaction ID to stage the deletes into an
     ///         MVCC transaction instead of committing them immediately
+    ///
+    /// Returns:
+    ///     dict: `{"successful": [id, ...], "failed": [{"id": id or None,
+    ///     "error": reason}, ...]}`. Rows the server refused are listed in `failed`,
+    ///     never dropped.
     #[pyo3(signature = (collection, ids, bypass_ripple=None, transaction_id=None))]
     fn batch_delete<'py>(
         &self,
@@ -834,7 +838,7 @@ impl Client {
         let client = self.inner.clone();
 
         future_into_py::<_, Py<PyAny>>(py, async move {
-            let deleted_count = match transaction_id {
+            let outcome = match transaction_id {
                 Some(tx) => {
                     let mut opts =
                         ekodb_client::options::BatchDeleteOptions::new().transaction_id(tx);
@@ -852,7 +856,7 @@ impl Client {
                     .map_err(|e| map_client_err("Batch delete failed", e))?,
             };
 
-            Python::attach(|py| Ok(PyInt::new(py, deleted_count).into()))
+            Python::attach(|py| batch_result_to_dict(py, &outcome))
         })
     }
 
@@ -5590,6 +5594,24 @@ fn decimal_to_py(py: Python, s: &str) -> PyResult<Py<PyAny>> {
 }
 
 /// Convert Rust Record to Python dict
+/// The dict every batch write returns: `successful` holds the IDs the server
+/// wrote, and `failed` holds each refused row as `{"id": <str or None>,
+/// "error": <str>}`. This matches the TypeScript client's `BatchOperationResult`,
+/// so a refused row is never mistaken for a written one.
+fn batch_result_to_dict(py: Python, result: &RustBatchResult) -> PyResult<Py<PyAny>> {
+    let dict = PyDict::new(py);
+    dict.set_item("successful", PyList::new(py, &result.successful)?)?;
+    let failed = PyList::empty(py);
+    for failure in &result.failed {
+        let entry = PyDict::new(py);
+        entry.set_item("id", failure.id.as_deref())?;
+        entry.set_item("error", failure.error.as_str())?;
+        failed.append(entry)?;
+    }
+    dict.set_item("failed", failed)?;
+    Ok(dict.into())
+}
+
 fn record_to_dict(py: Python, record: &RustRecord) -> PyResult<Py<PyAny>> {
     let dict = PyDict::new(py);
 

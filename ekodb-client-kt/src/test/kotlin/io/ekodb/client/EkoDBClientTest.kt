@@ -405,6 +405,18 @@ class EkoDBClientTest {
         assertFalse(result)
     }
 
+    @Test
+    fun `collectionExists throws when the server answers an error`() = runBlocking {
+        // A 500 is not an absent collection: it must surface as the typed HTTP error.
+        val mockEngine = createMockEngine(
+            """{"error": "Server error"}""",
+            HttpStatusCode.InternalServerError,
+        )
+        val client = createTestClient(mockEngine)
+        val error = assertFailsWith<EkoDBHttpException> { client.collectionExists("users") }
+        assertEquals(500, error.statusCode)
+    }
+
     // ========================================================================
     // Restore Tests
     // ========================================================================

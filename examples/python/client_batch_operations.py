@@ -63,8 +63,10 @@ async def batch_operations_examples():
         ]
 
         inserted = await client.batch_insert(collection, records)
-        inserted_ids = [field_value(doc, "id") for doc in inserted]
-        if len(inserted) != 5 or any(not doc_id for doc_id in inserted_ids):
+        if inserted["failed"]:
+            raise AssertionError(f"batch insert refused rows: {inserted['failed']}")
+        inserted_ids = inserted["successful"]
+        if len(inserted_ids) != 5 or any(not doc_id for doc_id in inserted_ids):
             raise AssertionError("batch insert did not return five non-empty IDs")
         if len(set(inserted_ids)) != 5:
             raise AssertionError("batch insert returned duplicate IDs")
@@ -84,9 +86,13 @@ async def batch_operations_examples():
         ]
 
         updated = await client.batch_update(collection, updates)
-        print(f"✓ Batch updated {len(updated)} records")
-        if len(updated) != 3:
-            raise AssertionError(f"expected 3 updated records, got {len(updated)}")
+        if updated["failed"]:
+            raise AssertionError(f"batch update refused rows: {updated['failed']}")
+        print(f"✓ Batch updated {len(updated['successful'])} records")
+        if len(updated["successful"]) != 3:
+            raise AssertionError(
+                f"expected 3 updated records, got {len(updated['successful'])}"
+            )
         for doc_id in inserted_ids[:3]:
             record = await client.find_by_id(collection, doc_id)
             if (
@@ -98,7 +104,10 @@ async def batch_operations_examples():
         # Example 3: Batch Delete
         print("\n=== Batch Delete ===")
         delete_ids = inserted_ids[:3]
-        deleted_count = await client.batch_delete(collection, delete_ids)
+        deleted = await client.batch_delete(collection, delete_ids)
+        if deleted["failed"]:
+            raise AssertionError(f"batch delete refused rows: {deleted['failed']}")
+        deleted_count = len(deleted["successful"])
         print(f"✓ Batch deleted {deleted_count} records")
         if deleted_count != 3:
             raise AssertionError(f"expected 3 deleted records, got {deleted_count}")
