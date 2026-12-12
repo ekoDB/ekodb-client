@@ -8,7 +8,8 @@ use ekodb_client::{
     Attachment, ChatMessageRequest, ChatResponse, Client as RustClient, CollectionConfig,
     CreateChatSessionRequest, DistinctValuesQuery as RustDistinctValuesQuery, FieldSearchOptions,
     FieldType, GetMessagesQuery, GetMessagesResponse, ListSessionsQuery, ListSessionsResponse,
-    Query as RustQuery, RateLimitInfo as RustRateLimitInfo,
+    Query as RustQuery, QueryIndex as RustQueryIndex, QueryIndexRequest as RustQueryIndexRequest,
+    QueryIndexType as RustQueryIndexType, RateLimitInfo as RustRateLimitInfo,
     RawCompletionRequest as RustRawCompletionRequest, Record as RustRecord, SchemaConstraintUpdate,
     SearchQuery as RustSearchQuery, SerializationFormat as RustSerializationFormat,
     UpdateSessionRequest, UserFunction as RustUserFunction, WebSocketClient as RustWebSocketClient,
@@ -42,6 +43,47 @@ create_exception!(
      server's flag, and `True` means begin a new transaction and run the work \
      again (the client never re-sends those calls)."
 );
+
+/// A query index as a dict: `label`, `collection`, `field` (None for a composite index),
+/// `fields`, `index_type` (`"Hash"` or `"BTree"`), `unique` and `sparse`.
+fn query_index_to_dict(py: Python, index: &RustQueryIndex) -> PyResult<Py<PyAny>> {
+    let dict = PyDict::new(py);
+    dict.set_item("label", index.label.as_str())?;
+    dict.set_item("collection", index.collection.as_str())?;
+    dict.set_item("field", index.field.as_deref())?;
+    dict.set_item("fields", PyList::new(py, &index.fields)?)?;
+    let index_type = match index.index_type {
+        RustQueryIndexType::Hash => "Hash",
+        RustQueryIndexType::BTree => "BTree",
+    };
+    dict.set_item("index_type", index_type)?;
+    dict.set_item("unique", index.unique)?;
+    dict.set_item("sparse", index.sparse)?;
+    Ok(dict.into())
+}
+
+/// Read an `index_type` argument: `"Hash"` or `"BTree"`, in either case.
+fn parse_query_index_type(index_type: &str) -> PyResult<RustQueryIndexType> {
+    match index_type.to_ascii_lowercase().as_str() {
+        "hash" => Ok(RustQueryIndexType::Hash),
+        "btree" => Ok(RustQueryIndexType::BTree),
+        _ => Err(pyo3::exceptions::PyValueError::new_err(format!(
+            "index_type must be \"Hash\" or \"BTree\", got {index_type:?}"
+        ))),
+    }
+}
+
+/// Errors from the query index methods. A request the client refuses before sending
+/// (a blank label, no fields, a field name containing `+`) is a bad argument, so it is a
+/// `ValueError`; everything else maps as `map_client_err` maps it.
+fn map_query_index_err(context: &str, e: ekodb_client::Error) -> PyErr {
+    match e {
+        ekodb_client::Error::Validation(message) => {
+            pyo3::exceptions::PyValueError::new_err(format!("{context}: {message}"))
+        }
+        other => map_client_err(context, other),
+    }
+}
 
 /// Map an `ekodb_client::Error` to the most specific Python exception.
 ///
@@ -3239,6 +3281,114 @@ impl Client {
             .map_err(|e| map_client_err("Count documents failed", e))?;
 
             Python::attach(|py| Ok(PyInt::new(py, count as i64).into()))
+        })
+    }
+
+    /// Create a query index on a collection.
+    ///
+    /// `fields` with one name makes a single-field index; with several it makes a
+    /// composite index over those fields, in order. `unique=True` refuses a write that
+    /// repeats an existing combination of values, including one refused over data
+    /// already stored. `sparse=True` leaves out records that lack a field.
+    ///
+    /// Requires a key with administrative rights on the server.
+    ///
+    /// Args:
+    ///     collection: Collection to index
+    ///     label: Name of the index
+    ///     fields: Field names the index covers, in order
+    ///     index_type: `"Hash"` (equality) or `"BTree"` (equality and range)
+    ///     unique: Refuse duplicate combinations of values
+    ///     sparse: Leave out records that lack one of the fields
+    ///
+    /// Returns:
+    ///     The created index, as a dict (see `list_query_indexes`)
+    ///
+    /// Raises:
+    ///     ApiError: The server refused the index. A 409 means the index already
+    ///         exists, or stored records already share the values a unique index
+    ///         would cover; the message names them.
+    #[pyo3(signature = (collection, label, fields, index_type="Hash", unique=false, sparse=false))]
+    fn create_query_index<'py>(
+        &self,
+        py: Python<'py>,
+        collection: String,
+        label: String,
+        fields: Vec<String>,
+        index_type: &str,
+        unique: bool,
+        sparse: bool,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let request = RustQueryIndexRequest {
+            label,
+            fields,
+            index_type: parse_query_index_type(index_type)?,
+            unique,
+            sparse,
+        };
+        let client = self.inner.clone();
+
+        future_into_py::<_, Py<PyAny>>(py, async move {
+            let index = client
+                .create_query_index(&collection, &request)
+                .await
+                .map_err(|e| map_query_index_err("Create query index failed", e))?;
+
+            Python::attach(|py| query_index_to_dict(py, &index))
+        })
+    }
+
+    /// List the query indexes on a collection.
+    ///
+    /// Requires a key with administrative rights on the server.
+    ///
+    /// Returns:
+    ///     A list of dicts with `label`, `collection`, `field` (None for a composite
+    ///     index), `fields`, `index_type`, `unique` and `sparse`
+    fn list_query_indexes<'py>(
+        &self,
+        py: Python<'py>,
+        collection: String,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.inner.clone();
+
+        future_into_py::<_, Py<PyAny>>(py, async move {
+            let indexes = client
+                .list_query_indexes(&collection)
+                .await
+                .map_err(|e| map_client_err("List query indexes failed", e))?;
+
+            Python::attach(|py| {
+                let list = PyList::empty(py);
+                for index in &indexes {
+                    list.append(query_index_to_dict(py, index)?)?;
+                }
+                Ok(list.into())
+            })
+        })
+    }
+
+    /// Delete the query index covering `fields` on a collection.
+    ///
+    /// Pass the same field names, in the same order, that the index was created with.
+    ///
+    /// Requires a key with administrative rights on the server.
+    fn delete_query_index<'py>(
+        &self,
+        py: Python<'py>,
+        collection: String,
+        fields: Vec<String>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.inner.clone();
+
+        future_into_py::<_, Py<PyAny>>(py, async move {
+            let field_refs: Vec<&str> = fields.iter().map(String::as_str).collect();
+            client
+                .delete_query_index(&collection, &field_refs)
+                .await
+                .map_err(|e| map_query_index_err("Delete query index failed", e))?;
+
+            Python::attach(|py| Ok(py.None()))
         })
     }
 

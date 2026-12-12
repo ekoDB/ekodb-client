@@ -11,6 +11,8 @@ import {
   SchemaBuilder,
   CollectionMetadata,
   SchemaConstraintUpdate,
+  QueryIndex,
+  QueryIndexRequest,
 } from "./schema";
 import { UserFunction, FunctionResult } from "./functions";
 import { fetchUnredirected, isRedirect, redirectRefusal } from "./redirect";
@@ -248,6 +250,28 @@ async function errorBodyText(response: Response): Promise<string> {
     // Not MessagePack after all: the bytes as text.
   }
   return new TextDecoder().decode(bytes);
+}
+
+/** The separator the server puts between the fields of a composite index's key. */
+const QUERY_INDEX_KEY_SEPARATOR = "+";
+
+/**
+ * The key a query index is addressed by: its fields joined with `+`. Refuses an
+ * empty field list, an empty field name, and a field name containing the
+ * separator, since the key could not then name the index unambiguously.
+ */
+function queryIndexKey(fields: string[]): string {
+  if (fields.length === 0)
+    throw new Error("A query index needs at least one field");
+  for (const field of fields) {
+    if (field === "")
+      throw new Error("A query index field name cannot be empty");
+    if (field.includes(QUERY_INDEX_KEY_SEPARATOR))
+      throw new Error(
+        `A query index field name cannot contain '${QUERY_INDEX_KEY_SEPARATOR}': ${field}`,
+      );
+  }
+  return fields.join(QUERY_INDEX_KEY_SEPARATOR);
 }
 
 /**
@@ -2313,6 +2337,81 @@ export class EkoDBClient {
       undefined,
       0,
       true, // Force JSON for metadata operations
+    );
+  }
+
+  /**
+   * Create a query index on a collection. With several `fields` it is a
+   * composite index over those fields, in order; with `unique: true` the
+   * combination of values must be unique across the collection.
+   *
+   * Refuses a request with a blank label, no fields, an empty field name or a
+   * field name containing `+` before any request is sent. Throws an
+   * {@link EkoDBApiError} when the server refuses it: 409 when an index on the
+   * same fields already exists, or when `unique` is set over stored records
+   * that already repeat a combination (the message names the values).
+   *
+   * @example
+   * await client.createQueryIndex("memberships", {
+   *   label: "one_membership_per_person",
+   *   fields: ["person_id", "club_id"],
+   *   unique: true,
+   * });
+   */
+  async createQueryIndex(
+    collection: string,
+    request: QueryIndexRequest,
+  ): Promise<QueryIndex> {
+    if (request.label.trim() === "")
+      throw new Error("A query index needs a label");
+    queryIndexKey(request.fields);
+    const result = await this.makeRequest<{ index: QueryIndex }>(
+      "POST",
+      `/api/indexes/query/${encodeURIComponent(collection)}`,
+      {
+        label: request.label,
+        fields: request.fields,
+        index_type: request.index_type ?? "Hash",
+        unique: request.unique ?? false,
+        sparse: request.sparse ?? false,
+      },
+      0,
+      true, // Query indexes are JSON routes
+    );
+    return result.index;
+  }
+
+  /**
+   * List the query indexes on a collection, single-field and composite.
+   */
+  async listQueryIndexes(collection: string): Promise<QueryIndex[]> {
+    const result = await this.makeRequest<{ indexes: QueryIndex[] }>(
+      "GET",
+      `/api/indexes/query/${encodeURIComponent(collection)}`,
+      undefined,
+      0,
+      true,
+    );
+    return result.indexes;
+  }
+
+  /**
+   * Delete a query index. A composite index is named by the same fields, in the
+   * order it was created with: `["person_id", "club_id"]` names the index
+   * whose key the server reports as `person_id+club_id`.
+   */
+  async deleteQueryIndex(collection: string, fields: string[]): Promise<void> {
+    // The separator stays raw in the path, as in the Rust and Python clients.
+    const key = queryIndexKey(fields)
+      .split(QUERY_INDEX_KEY_SEPARATOR)
+      .map((field) => encodeURIComponent(field))
+      .join(QUERY_INDEX_KEY_SEPARATOR);
+    await this.makeRequest<void>(
+      "DELETE",
+      `/api/indexes/query/${encodeURIComponent(collection)}/${key}`,
+      undefined,
+      0,
+      true,
     );
   }
 
@@ -4481,8 +4580,7 @@ export interface SubscribeOptions {
  * used for the new socket instead of a stale snapshot captured once.
  */
 export type TokenProvider =
-  | string
-  | (() => string | null | Promise<string | null>);
+  string | (() => string | null | Promise<string | null>);
 
 /** `token`, refused when there is none to send. */
 function requireToken(token: string | null): string {

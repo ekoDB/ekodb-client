@@ -224,12 +224,11 @@ TypeScript, Go, Kotlin). This includes:
 - Concurrency stages: IdempotencyClaim (SETNX + TTL), RateLimit (fixed-window
   via atomic increment), LockAcquire/Release (token-fenced)
 
-**Admin-only endpoints intentionally excluded from clients:** query index
-management (`create_query_index`, `list_query_indexes`, `delete_query_index`,
-`explain_query`) and the three search-index explain helpers
-(`explain_text_search`, `explain_vector_search`, `explain_hybrid_search`). These
-require `admin_filter` auth and live on the server-side admin surface. See
-ekodb_client/CHANGELOG.md "Removed" section under v0.16.0 for the rationale.
+**Admin-only endpoints intentionally excluded from clients:** `explain_query`
+and the three search-index explain helpers (`explain_text_search`,
+`explain_vector_search`, `explain_hybrid_search`). These live on the server-side
+admin surface. Query index management is supported in the clients (see section 1
+below).
 
 **Atomic KV primitives intentionally not exposed as direct client methods:**
 `kv_increment` and `kv_set_if_absent` exist on the server but are reachable only
@@ -462,34 +461,47 @@ both:
 
 ## Administrative Surface (intentionally excluded)
 
-Query-index and search-index administration belongs to server tooling rather
-than the application SDKs. The endpoint inventory is retained here to explain
-the boundary; the signatures in older revisions were proposals, not shipped
-client methods.
+Search-index administration and query explain plans belong to server tooling
+rather than the application SDKs. The endpoint inventory is retained here to
+explain the boundary; the signatures in older revisions were proposals, not
+shipped client methods. Query index management is a supported client surface
+(section 1).
 
 ---
 
-## 1. Query Index Management ⛔ (Admin-only — not for client library)
+## 1. Query Index Management
 
 ### Description
 
 Query indexes optimize database queries by pre-building indexes on specific
-fields. The server supports creating, listing, and deleting query indexes, plus
-query execution plan analysis.
+fields. A query index is single-field or composite (several fields, in order),
+Hash or BTree, and may be `unique`, which refuses a write that repeats an
+existing combination of values. Query execution plan analysis (`explain`) is not
+a client surface.
 
 ### Server Endpoints
 
 ```
-POST   /api/query/{collection}/explain          - Explain query execution plan
-POST   /api/indexes/query/{collection}          - Create query index on field
+POST   /api/query/{collection}/explain          - Explain query execution plan (not a client surface)
+POST   /api/indexes/query/{collection}          - Create query index (fields, index_type, unique, sparse)
 GET    /api/indexes/query/{collection}          - List all query indexes
-DELETE /api/indexes/query/{collection}/{field}  - Delete specific index
+DELETE /api/indexes/query/{collection}/{key}    - Delete a query index; a composite key is its fields joined with '+'
 ```
 
 ### Client status
 
-These methods are intentionally not exposed by the application clients. Use the
-authenticated administration surface or server-side operational tooling.
+| Language   | Create                       | List                 | Delete               | Status                                               |
+| ---------- | ---------------------------- | -------------------- | -------------------- | ---------------------------------------------------- |
+| Rust       | `Client::create_query_index` | `list_query_indexes` | `delete_query_index` | Implemented                                          |
+| Python     | `create_query_index`         | `list_query_indexes` | `delete_query_index` | Implemented (PyO3 binding over Rust)                 |
+| TypeScript | `createQueryIndex`           | `listQueryIndexes`   | `deleteQueryIndex`   | Implemented                                          |
+| Kotlin     | `createQueryIndex`           | `listQueryIndexes`   | `deleteQueryIndex`   | Implemented                                          |
+| Go         | —                            | —                    | —                    | Not yet implemented (ekodb-client-go ticket pending) |
+
+A duplicate index, or a unique index over stored records that already repeat a
+combination, is refused by the server with 409; the message names the values.
+Validation (a blank label, no fields, an empty field name, or a field name
+containing `+`) is refused in the client before any request is sent.
 
 ### Use Cases
 

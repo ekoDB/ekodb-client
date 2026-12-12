@@ -6,9 +6,50 @@ use crate::http::HttpClient;
 use crate::redirect;
 use crate::schema::{CollectionMetadata, Schema, SchemaConstraintUpdate};
 use crate::search::{DistinctValuesQuery, DistinctValuesResponse, SearchQuery, SearchResponse};
-use crate::types::{FieldType, Query, Record};
+use crate::types::{FieldType, Query, QueryIndex, QueryIndexRequest, Record};
 use std::sync::Arc;
 use std::time::Duration;
+
+/// The separator the server puts between the fields of a composite index's key.
+const QUERY_INDEX_KEY_SEPARATOR: char = '+';
+
+/// Check a query index request before it is sent: a label, at least one field, and no
+/// field name the server would read as something else.
+fn validate_query_index_request(request: &QueryIndexRequest) -> Result<()> {
+    if request.label.trim().is_empty() {
+        return Err(Error::Validation("A query index needs a label".into()));
+    }
+    query_index_key(
+        &request
+            .fields
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+    )?;
+    Ok(())
+}
+
+/// The key the server names a query index by: its fields joined with `+`.
+fn query_index_key(fields: &[&str]) -> Result<String> {
+    if fields.is_empty() {
+        return Err(Error::Validation(
+            "A query index covers at least one field".into(),
+        ));
+    }
+    for field in fields {
+        if field.trim().is_empty() {
+            return Err(Error::Validation(
+                "A query index field cannot be empty".into(),
+            ));
+        }
+        if field.contains(QUERY_INDEX_KEY_SEPARATOR) {
+            return Err(Error::Validation(format!(
+                "A query index field name cannot contain '{QUERY_INDEX_KEY_SEPARATOR}': {field}"
+            )));
+        }
+    }
+    Ok(fields.join(&QUERY_INDEX_KEY_SEPARATOR.to_string()))
+}
 
 /// Rate limit information from the server
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1210,6 +1251,105 @@ impl Client {
     pub async fn collection_exists(&self, collection: &str) -> Result<bool> {
         let collections = self.list_collections().await?;
         Ok(collections.contains(&collection.to_string()))
+    }
+
+    /// Create a query index on a collection.
+    ///
+    /// `fields` with one entry makes a single-field index; with several it makes a
+    /// composite index over those fields, in order. Set `unique` to refuse a write that
+    /// repeats an existing combination of values, including a write that would be
+    /// refused over data already stored. Set `sparse` to leave out records that lack a
+    /// field.
+    ///
+    /// Requires a key with administrative rights on the server.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Validation`] for an empty label or field list, or a field name
+    /// that is empty or contains `+` (the server's separator for composite index keys).
+    /// A 409 from the server (the index already exists, or stored records already share
+    /// the values a unique index would cover) is [`Error::Api`] with status 409; its
+    /// message names the shared values.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// # use ekodb_client::{Client, QueryIndexRequest, QueryIndexType};
+    /// # async fn run(client: &Client) -> ekodb_client::Result<()> {
+    /// // Enforce a unique pair of fields.
+    /// let index = client
+    ///     .create_query_index(
+    ///         "memberships",
+    ///         &QueryIndexRequest {
+    ///             label: "one_membership_per_person".into(),
+    ///             fields: vec!["person_id".into(), "club_id".into()],
+    ///             index_type: QueryIndexType::Hash,
+    ///             unique: true,
+    ///             sparse: false,
+    ///         },
+    ///     )
+    ///     .await?;
+    /// assert_eq!(index.fields, ["person_id", "club_id"]);
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub async fn create_query_index(
+        &self,
+        collection: &str,
+        request: &QueryIndexRequest,
+    ) -> Result<QueryIndex> {
+        validate_query_index_request(request)?;
+        let collection = collection.to_string();
+        let request = request.clone();
+        let http = self.http.clone();
+        self.execute_with_token_refresh(move |token| {
+            let collection = collection.clone();
+            let request = request.clone();
+            let http = http.clone();
+            async move { http.create_query_index(&collection, &request, &token).await }
+        })
+        .await
+    }
+
+    /// List the query indexes on a collection.
+    ///
+    /// Requires a key with administrative rights on the server.
+    pub async fn list_query_indexes(&self, collection: &str) -> Result<Vec<QueryIndex>> {
+        let collection = collection.to_string();
+        let http = self.http.clone();
+        self.execute_with_token_refresh(move |token| {
+            let collection = collection.clone();
+            let http = http.clone();
+            async move { http.list_query_indexes(&collection, &token).await }
+        })
+        .await
+    }
+
+    /// Delete the query index covering `fields` on a collection.
+    ///
+    /// Pass the same fields, in the same order, that the index was created with: a
+    /// single field for a single-field index, several for a composite one.
+    ///
+    /// Requires a key with administrative rights on the server.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Validation`] for an empty field list or a field name that is
+    /// empty or contains `+`.
+    pub async fn delete_query_index(&self, collection: &str, fields: &[&str]) -> Result<()> {
+        let index_key = query_index_key(fields)?;
+        let collection = collection.to_string();
+        let http = self.http.clone();
+        self.execute_with_token_refresh(move |token| {
+            let collection = collection.clone();
+            let index_key = index_key.clone();
+            let http = http.clone();
+            async move {
+                http.delete_query_index(&collection, &index_key, &token)
+                    .await
+            }
+        })
+        .await
     }
 
     /// Set a key-value pair

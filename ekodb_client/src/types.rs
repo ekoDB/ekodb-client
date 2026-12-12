@@ -605,6 +605,55 @@ impl From<serde_json::Value> for FieldType {
     }
 }
 
+/// The structure a query index is built on. Serialized as the server's `index_type`
+/// string (`"Hash"` or `"BTree"`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum QueryIndexType {
+    /// Equality lookups.
+    Hash,
+    /// Equality and range lookups.
+    BTree,
+}
+
+/// A query index to create on a collection.
+///
+/// `fields` with one entry is a single-field index; with several it is a composite
+/// index over those fields, in order. `unique` refuses a write that repeats an existing
+/// combination of values; `sparse` leaves out records that lack a field.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct QueryIndexRequest {
+    /// Name of the index, as the caller wants to see it in listings.
+    pub label: String,
+    /// The fields the index covers, in order.
+    pub fields: Vec<String>,
+    /// The index structure.
+    pub index_type: QueryIndexType,
+    /// Whether the combination of values must be unique across the collection.
+    pub unique: bool,
+    /// Whether records that lack one of the fields are left out of the index.
+    pub sparse: bool,
+}
+
+/// A query index as the server reports it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct QueryIndex {
+    /// The index's label.
+    pub label: String,
+    /// The collection the index is on.
+    pub collection: String,
+    /// The field, for a single-field index.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub field: Option<String>,
+    /// The fields the index covers, in order.
+    pub fields: Vec<String>,
+    /// The index structure.
+    pub index_type: QueryIndexType,
+    /// Whether the index is unique.
+    pub unique: bool,
+    /// Whether the index is sparse.
+    pub sparse: bool,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
