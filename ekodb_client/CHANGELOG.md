@@ -10,6 +10,17 @@ and this project adheres to
 
 ### Added
 
+- Query index management: `create_query_index`, `list_query_indexes` and
+  `delete_query_index` in the Rust, Python, TypeScript and Kotlin clients, over
+  `/api/indexes/query`. A query index is single-field or composite (several
+  fields, in order), Hash or BTree, and may be `unique`, which refuses a write
+  that repeats an existing combination of values. A composite index is deleted
+  by the same fields in the order it was created. The server's 409 for an index
+  that already exists, or for a unique index over records that already repeat a
+  combination, surfaces as the client's API error with the server's message. A
+  blank label, no fields, an empty field name, or a field name containing `+` is
+  refused before any request is sent. The Go client follows in a separate
+  change.
 - Examples: four end-to-end business blueprints that combine several primitives,
   in TypeScript, Python, Go, Rust and Kotlin: a business command center, a
   multi-tenant AI SaaS with an app-level refund approval gate, realtime dispatch
