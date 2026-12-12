@@ -560,7 +560,12 @@ Get collection metadata including schema.
 
 #### `await client.collection_exists(collection: str) -> bool`
 
-Check if a collection exists.
+Check if a collection exists. It returns `False` only when the server answered
+and the collection is not listed. Any other failure (a timeout, a 5xx, an
+expired token, a refused connection) raises `ApiError` (or the matching client
+error), so an outage is never read as an absent collection. The answer comes
+from the full collection list, so each call is proportional to the number of
+collections on the deployment.
 
 **Parameters:**
 
@@ -568,7 +573,12 @@ Check if a collection exists.
 
 **Returns:**
 
-- True if the collection exists, False otherwise
+- True if the collection exists, False if the server lists it as absent
+
+**Raises:**
+
+- `ApiError` when the server answers an error, and the request errors for a
+  connection or timeout failure
 
 #### `await client.count_documents(collection: str, filter: dict | None = None) -> int`
 
@@ -585,6 +595,40 @@ server 0.84.0 or later; an older server raises `ApiError` with status 404.
 **Returns:**
 
 - Number of matching documents
+
+### Batch Writes
+
+`batch_insert`, `batch_update` and `batch_delete` return a dict with the same
+shape as the TypeScript client's `BatchOperationResult`:
+
+```python
+result = await client.batch_insert("users", [{"name": "Alice"}, {"name": "Bob"}])
+# {"successful": ["<id>", ...],
+#  "failed": [{"id": "<id or None>", "error": "<reason>"}, ...]}
+if result["failed"]:
+    for row in result["failed"]:
+        print(f"refused {row['id']}: {row['error']}")
+```
+
+A batch call does not raise when the server refuses some rows: check `failed`. A
+refused row is never reported as written.
+
+#### `await client.batch_insert(collection: str, records: list[dict], bypass_ripple: bool | None = None, transaction_id: str | None = None) -> dict`
+
+Insert several records in one request. Returns `{"successful", "failed"}`.
+
+#### `await client.batch_update(collection: str, updates: list[tuple[str, dict]], bypass_ripple: bool | None = None, transaction_id: str | None = None) -> dict`
+
+Update several records, given as `(id, fields)` pairs. Returns
+`{"successful", "failed"}`.
+
+#### `await client.batch_delete(collection: str, ids: list[str], bypass_ripple: bool | None = None, transaction_id: str | None = None) -> dict`
+
+Delete several records by ID. Returns `{"successful", "failed"}`.
+
+**Breaking change** (see the CHANGELOG): these methods used to return a list of
+records (insert and update) or an integer count (delete). Read
+`result["successful"]` where the old code read the list or count.
 
 ### Chat Models
 

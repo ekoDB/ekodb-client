@@ -1206,15 +1206,20 @@ class EkoDBClient private constructor(
     }
 
     /**
-     * Check if a collection exists
+     * Check if a collection exists.
+     *
+     * Returns `false` only when the server answered and the collection is not
+     * listed. Any other failure (a timeout, a 5xx, an expired token, a refused
+     * connection) is thrown, so an outage is never read as an absent collection.
+     *
+     * Cost: the answer comes from the full collection list
+     * (`GET /api/collections`), so each call is proportional to the number of
+     * collections on the deployment.
+     *
+     * @throws EkoDBHttpException when the server answers an error
      */
     suspend fun collectionExists(collection: String): Boolean {
-        return try {
-            val collections = listCollections()
-            collections.contains(collection)
-        } catch (e: Exception) {
-            false
-        }
+        return listCollections().contains(collection)
     }
 
     /**

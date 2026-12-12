@@ -57,7 +57,15 @@ async def run_examples(client):
         {"name": "Batch 2", "price": 20},
     ]
     batch_results = await client.batch_insert(COLLECTION, records, bypass_ripple=True)
-    print(f"   Batch inserted with bypass_ripple: {len(batch_results)} records\n")
+    # A batch returns the rows it wrote and the rows it refused, with the reason.
+    if batch_results["failed"]:
+        print(
+            f"   {len(batch_results['failed'])} rows refused: {batch_results['failed']}"
+        )
+    print(
+        "   Batch inserted with bypass_ripple: "
+        f"{len(batch_results['successful'])} records\n"
+    )
 
     # Upsert with bypass_ripple (use existing record ID from result1)
     print("6. Upsert with bypass_ripple:")

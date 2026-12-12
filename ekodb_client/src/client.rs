@@ -6,7 +6,7 @@ use crate::http::HttpClient;
 use crate::redirect;
 use crate::schema::{CollectionMetadata, Schema, SchemaConstraintUpdate};
 use crate::search::{DistinctValuesQuery, DistinctValuesResponse, SearchQuery, SearchResponse};
-use crate::types::{FieldType, Query, Record};
+use crate::types::{BatchResult, FieldType, Query, Record};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -589,13 +589,15 @@ impl Client {
     ///
     /// # Returns
     ///
-    /// Vector of inserted records with their IDs
+    /// The IDs the server wrote (`successful`) and the rows it refused,
+    /// each with the server's reason (`failed`). A refused row is never
+    /// reported as written.
     pub async fn batch_insert(
         &self,
         collection: &str,
         records: Vec<Record>,
         bypass_ripple: Option<bool>,
-    ) -> Result<Vec<Record>> {
+    ) -> Result<BatchResult> {
         let collection = collection.to_string();
         let http = self.http.clone();
         self.execute_with_token_refresh(move |token| {
@@ -624,7 +626,7 @@ impl Client {
         collection: &str,
         records: Vec<Record>,
         options: crate::options::BatchInsertOptions,
-    ) -> Result<Vec<Record>> {
+    ) -> Result<BatchResult> {
         let collection = collection.to_string();
         let http = self.http.clone();
         self.execute_with_token_refresh(move |token| {
@@ -655,13 +657,15 @@ impl Client {
     ///
     /// # Returns
     ///
-    /// Vector of updated records
+    /// The IDs the server wrote (`successful`) and the rows it refused,
+    /// each with the server's reason (`failed`). A refused row is never
+    /// reported as written.
     pub async fn batch_update(
         &self,
         collection: &str,
         updates: Vec<(String, Record)>,
         bypass_ripple: Option<bool>,
-    ) -> Result<Vec<Record>> {
+    ) -> Result<BatchResult> {
         let collection = collection.to_string();
         let http = self.http.clone();
         self.execute_with_token_refresh(move |token| {
@@ -690,7 +694,7 @@ impl Client {
         collection: &str,
         updates: Vec<(String, Record)>,
         options: crate::options::BatchUpdateOptions,
-    ) -> Result<Vec<Record>> {
+    ) -> Result<BatchResult> {
         let collection = collection.to_string();
         let http = self.http.clone();
         self.execute_with_token_refresh(move |token| {
@@ -721,13 +725,15 @@ impl Client {
     ///
     /// # Returns
     ///
-    /// The number of records deleted
+    /// The IDs the server wrote (`successful`) and the rows it refused,
+    /// each with the server's reason (`failed`). A refused row is never
+    /// reported as written.
     pub async fn batch_delete(
         &self,
         collection: &str,
         ids: Vec<String>,
         bypass_ripple: Option<bool>,
-    ) -> Result<u64> {
+    ) -> Result<BatchResult> {
         let collection = collection.to_string();
         let http = self.http.clone();
         self.execute_with_token_refresh(move |token| {
@@ -756,7 +762,7 @@ impl Client {
         collection: &str,
         ids: Vec<String>,
         options: crate::options::BatchDeleteOptions,
-    ) -> Result<u64> {
+    ) -> Result<BatchResult> {
         let collection = collection.to_string();
         let http = self.http.clone();
         self.execute_with_token_refresh(move |token| {

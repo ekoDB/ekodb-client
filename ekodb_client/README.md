@@ -284,13 +284,18 @@ user2.insert("email", "bob@example.com");
 
 // Build and execute batch
 let batch = BatchBuilder::new()
-    .insert("users", user1)
-    .insert("users", user2)
+    .add(user1)
+    .add(user2)
     .build();
 
-let results = client.batch_insert("users", &batch.operations).await?;
+// `successful` holds the IDs the server wrote. `failed` holds each refused row
+// with the server's reason: a refused row is never reported as written.
+let results = client.batch_insert("users", batch, None).await?;
 println!("Batch completed: {} successful, {} failed",
     results.successful.len(), results.failed.len());
+for failure in &results.failed {
+    eprintln!("refused {:?}: {}", failure.id, failure.error);
+}
 ```
 
 ### WebSocket Operations
@@ -739,9 +744,12 @@ All examples are located in `examples/rust/examples/` directory.
 
 #### Batch Operations
 
-- `batch_insert(collection, records)` - Bulk insert documents
-- `batch_update(collection, updates)` - Bulk update documents
-- `batch_delete(collection, ids)` - Bulk delete documents
+- `batch_insert(collection, records, bypass_ripple)` - Bulk insert; returns a
+  `BatchResult` with the written `successful` IDs and the refused `failed` rows
+- `batch_update(collection, updates, bypass_ripple)` - Bulk update; returns a
+  `BatchResult`
+- `batch_delete(collection, ids, bypass_ripple)` - Bulk delete; returns a
+  `BatchResult`
 
 #### Query Building
 
@@ -821,7 +829,10 @@ All examples are located in `examples/rust/examples/` directory.
   (`POST /api/count`; requires ekoDB server 0.84.0 or later)
 - `count_documents_where(collection, filter)` - Count the documents matching a
   filter exactly (requires ekoDB server 0.84.0 or later)
-- `collection_exists(collection)` - Check if collection exists
+- `collection_exists(collection)` - Check if a collection exists. `Ok(false)`
+  only when the server answered without it; any other failure is an `Err`. It
+  lists the deployment's collections, so each call is proportional to their
+  number.
 - `delete_collection(collection)` - Delete entire collection
 
 #### Transactions

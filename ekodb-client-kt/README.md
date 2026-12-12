@@ -679,7 +679,10 @@ For complete, runnable examples of all features, see the
   collection exactly (`POST /api/count`; requires ekoDB server 0.84.0 or later)
 - `countDocuments(collection, filter)` - Count the documents matching a filter
   exactly (requires ekoDB server 0.84.0 or later)
-- `collectionExists(collection)` - Check if collection exists
+- `collectionExists(collection)` - Check if collection exists. Returns `false`
+  only when the server answered and the collection is absent; any other failure
+  throws. It lists the deployment's collections, so each call is proportional to
+  their number.
 - `deleteCollection(collection)` - Delete entire collection
 - `createCollection(collection, schema)` - Create with schema
 - `getSchema(collection)` - Get collection schema
