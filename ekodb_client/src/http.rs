@@ -943,6 +943,10 @@ impl HttpClient {
     /// exists, or stored records already break a unique index (the message names the
     /// shared values); both surface as [`Error::Api`] with status 409 and the server's
     /// message. A duplicate-key refusal on insert is a 400 and is not retried.
+    ///
+    /// The create is sent once, outside the retry policy, as `commit_transaction` is:
+    /// a create whose response is lost may already have built the index, and a re-sent
+    /// create would answer 409 for an index that exists.
     pub async fn create_query_index(
         &self,
         collection: &str,
@@ -957,20 +961,16 @@ impl HttpClient {
         let url = self.api_path_url(&["indexes", "query", collection])?;
         let body = serde_json::to_vec(request)?;
 
-        let answer: IndexResponse = self
-            .execute_with_retry(|| async {
-                let response = self
-                    .client
-                    .post(url.clone())
-                    .header("Authorization", format!("Bearer {}", token))
-                    .header("Content-Type", "application/json")
-                    .header("Accept", "application/json")
-                    .body(body.clone())
-                    .send()
-                    .await?;
-                Self::json_body(response).await
-            })
+        let response = self
+            .client
+            .post(url)
+            .header("Authorization", format!("Bearer {}", token))
+            .header("Content-Type", "application/json")
+            .header("Accept", "application/json")
+            .body(body)
+            .send()
             .await?;
+        let answer: IndexResponse = Self::json_body(response).await?;
 
         Ok(answer.index)
     }

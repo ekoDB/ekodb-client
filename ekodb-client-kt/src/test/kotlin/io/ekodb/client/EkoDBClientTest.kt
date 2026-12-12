@@ -1254,6 +1254,39 @@ class EkoDBClientTest {
         assertTrue(result.isNotEmpty())
     }
 
+    @Test
+    fun `createQueryIndex is sent once when the server throttles it`() = runBlocking {
+        var createCalls = 0
+        val mockEngine = MockEngine { request ->
+            if (request.url.encodedPath.contains("/api/auth/token")) {
+                respond(
+                    content = """{"token": "mock_jwt_token"}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+                )
+            } else {
+                createCalls++
+                respond(content = "rate limited", status = HttpStatusCode.TooManyRequests)
+            }
+        }
+        val mockHttpClient = HttpClient(mockEngine) {
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; isLenient = true }) }
+        }
+        val client = EkoDBClient.builder()
+            .baseUrl(testBaseUrl).apiKey(testApiKey).maxRetries(3).httpClient(mockHttpClient).build()
+
+        // A create is not idempotent when a response is lost, so the throttle reaches the
+        // caller after one send instead of being retried into a false 409.
+        val ex = assertFailsWith<Exception> {
+            client.createQueryIndex(
+                "memberships",
+                QueryIndexRequest(label = "memberships_person_club", fields = listOf("person_id", "club_id"), unique = true)
+            )
+        }
+        assertEquals(1, createCalls, "a create is sent once, whatever the server answers")
+        assertTrue(ex.message?.contains("429") == true, "expected 429 in message, got: ${ex.message}")
+    }
+
     // ========================================================================
     // executeTool Tests
     // ========================================================================

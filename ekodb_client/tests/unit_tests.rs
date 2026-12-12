@@ -4618,6 +4618,41 @@ async fn test_create_query_index_that_already_exists_is_409() {
 }
 
 #[tokio::test]
+async fn test_create_query_index_is_sent_once_even_when_retries_are_enabled() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+
+    // A 429 is retryable, so a retrying client would re-send the create. A create is not
+    // idempotent (a lost response may already have built the index, and a re-sent create
+    // answers 409), so it goes out once and the throttle reaches the caller.
+    let create_mock = server
+        .mock("POST", "/api/indexes/query/memberships")
+        .with_status(429)
+        .with_header("retry-after", "0")
+        .expect(1)
+        .create_async()
+        .await;
+
+    let client = Client::builder()
+        .base_url(server.url())
+        .api_key("test-api-key")
+        .should_retry(true)
+        .serialization_format(ekodb_client::SerializationFormat::Json)
+        .build()
+        .expect("Failed to create test client");
+    let err = client
+        .create_query_index("memberships", &composite_unique_request())
+        .await
+        .unwrap_err();
+
+    create_mock.assert_async().await;
+    assert!(
+        matches!(&err, Error::RateLimit { .. }),
+        "expected RateLimit after one send, got {err:?}"
+    );
+}
+
+#[tokio::test]
 async fn test_duplicate_insert_on_unique_index_is_400_and_not_retried() {
     let mut server = Server::new_async().await;
     let _token_mock = mock_token_endpoint(&mut server);

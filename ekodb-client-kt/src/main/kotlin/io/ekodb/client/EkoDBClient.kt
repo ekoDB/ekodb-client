@@ -1072,7 +1072,7 @@ class EkoDBClient private constructor(
     suspend fun createQueryIndex(collection: String, request: QueryIndexRequest): QueryIndex {
         require(request.label.isNotBlank()) { "A query index needs a label" }
         queryIndexKey(request.fields)
-        val response = executeWithRetry { token ->
+        val response = executeWithRetry(sendOnce = true) { token ->
             client.post("$baseUrl/api/indexes/query/${collection.encodeURLPathPart()}") {
                 header("Authorization", "Bearer $token")
                 contentType(ContentType.Application.Json)
@@ -1961,9 +1961,18 @@ class EkoDBClient private constructor(
      * and is sent once more: the request never reached the transaction. Begin
      * and status are not transactional here: they keep the normal retry
      * policy.
+     *
+     * With [sendOnce], the request is sent once, outside the retry policy, and
+     * is never re-sent after a throttle, a server error or a transport failure:
+     * a create whose response was lost may already have built the index, so a
+     * re-sent create would answer 409 for an index that exists. Any answer that
+     * is not a success is thrown as [EkoDBHttpException] with the server's
+     * status and body, as the normal path throws it. A 401 still refreshes the
+     * token and is sent once more: the request never reached the handler.
      */
     private suspend fun executeWithRetry(
         transactional: Boolean = false,
+        sendOnce: Boolean = false,
         block: suspend (String) -> HttpResponse
     ): HttpResponse {
         var lastException: Exception? = null
@@ -2003,7 +2012,7 @@ class EkoDBClient private constructor(
                 // Check for rate limiting — same "only if a retry follows" guard,
                 // so the final attempt reports the real 429 (with body) instead of
                 // sleeping pointlessly and throwing a generic error.
-                if (response.status == HttpStatusCode.TooManyRequests &&
+                if (!sendOnce && response.status == HttpStatusCode.TooManyRequests &&
                     attempt < maxRetries - 1
                 ) {
                     // Clamp the server-supplied Retry-After so a hostile or
@@ -2014,7 +2023,7 @@ class EkoDBClient private constructor(
                 }
 
                 // Check for server errors that should be retried
-                if (response.status.value in 500..599) {
+                if (!sendOnce && response.status.value in 500..599) {
                     if (attempt < maxRetries - 1) {
                         // Clamp the exponential backoff to a fixed ceiling.
                         delay(clampBackoffMs(attempt))
@@ -2043,7 +2052,7 @@ class EkoDBClient private constructor(
                 // A call on an existing transaction is not re-sent after a
                 // transport failure: the failed attempt may have reached the
                 // server.
-                if (transactional) throw e
+                if (transactional || sendOnce) throw e
                 lastException = e
                 if (attempt < maxRetries - 1) {
                     // Share the same clamped exponential backoff as the 5xx and
