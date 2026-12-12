@@ -4575,9 +4575,15 @@ async fn test_create_query_index_over_duplicates_is_409_naming_the_values() {
         .unwrap_err();
 
     match err {
-        Error::Api { code, message: text } => {
+        Error::Api {
+            code,
+            message: text,
+        } => {
             assert_eq!(code, 409);
-            assert!(text.contains("person_id=7, club_id=3"), "message was: {text}");
+            assert!(
+                text.contains("person_id=7, club_id=3"),
+                "message was: {text}"
+            );
         }
         other => panic!("expected Error::Api with status 409, got {other:?}"),
     }
@@ -4592,7 +4598,10 @@ async fn test_create_query_index_that_already_exists_is_409() {
         .mock("POST", "/api/indexes/query/memberships")
         .with_status(409)
         .with_header("content-type", "application/json")
-        .with_body(json!({ "error": "An index on fields [person_id, club_id] already exists" }).to_string())
+        .with_body(
+            json!({ "error": "An index on fields [person_id, club_id] already exists" })
+                .to_string(),
+        )
         .create_async()
         .await;
 
@@ -4726,7 +4735,10 @@ async fn test_query_index_validation_refuses_before_any_request() {
         .create_async()
         .await;
     let no_delete = server
-        .mock("DELETE", mockito::Matcher::Regex(r"^/api/indexes/query/memberships/".into()))
+        .mock(
+            "DELETE",
+            mockito::Matcher::Regex(r"^/api/indexes/query/memberships/".into()),
+        )
         .expect(0)
         .create_async()
         .await;
@@ -4736,7 +4748,9 @@ async fn test_query_index_validation_refuses_before_any_request() {
     let mut empty_fields = composite_unique_request();
     empty_fields.fields.clear();
     assert!(matches!(
-        client.create_query_index("memberships", &empty_fields).await,
+        client
+            .create_query_index("memberships", &empty_fields)
+            .await,
         Err(Error::Validation(_))
     ));
 
@@ -4750,7 +4764,9 @@ async fn test_query_index_validation_refuses_before_any_request() {
     let mut plus_in_field = composite_unique_request();
     plus_in_field.fields = vec!["person+id".into()];
     assert!(matches!(
-        client.create_query_index("memberships", &plus_in_field).await,
+        client
+            .create_query_index("memberships", &plus_in_field)
+            .await,
         Err(Error::Validation(_))
     ));
 
@@ -4766,4 +4782,3 @@ async fn test_query_index_validation_refuses_before_any_request() {
     no_create.assert_async().await;
     no_delete.assert_async().await;
 }
-

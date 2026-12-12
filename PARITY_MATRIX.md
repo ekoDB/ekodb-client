@@ -226,9 +226,9 @@ TypeScript, Go, Kotlin). This includes:
 
 **Admin-only endpoints intentionally excluded from clients:** `explain_query`
 and the three search-index explain helpers (`explain_text_search`,
-`explain_vector_search`, `explain_hybrid_search`). These live on the
-server-side admin surface. Query index management is supported in the clients
-(see section 1 below).
+`explain_vector_search`, `explain_hybrid_search`). These live on the server-side
+admin surface. Query index management is supported in the clients (see section 1
+below).
 
 **Atomic KV primitives intentionally not exposed as direct client methods:**
 `kv_increment` and `kv_set_if_absent` exist on the server but are reachable only
@@ -476,8 +476,8 @@ shipped client methods. Query index management is a supported client surface
 Query indexes optimize database queries by pre-building indexes on specific
 fields. A query index is single-field or composite (several fields, in order),
 Hash or BTree, and may be `unique`, which refuses a write that repeats an
-existing combination of values. Query execution plan analysis (`explain`) is
-not a client surface.
+existing combination of values. Query execution plan analysis (`explain`) is not
+a client surface.
 
 ### Server Endpoints
 
@@ -490,13 +490,13 @@ DELETE /api/indexes/query/{collection}/{key}    - Delete a query index; a compos
 
 ### Client status
 
-| Language | Create | List | Delete | Status |
-| --- | --- | --- | --- | --- |
-| Rust | `Client::create_query_index` | `list_query_indexes` | `delete_query_index` | Implemented |
-| Python | `create_query_index` | `list_query_indexes` | `delete_query_index` | Implemented (PyO3 binding over Rust) |
-| TypeScript | `createQueryIndex` | `listQueryIndexes` | `deleteQueryIndex` | Implemented |
-| Kotlin | `createQueryIndex` | `listQueryIndexes` | `deleteQueryIndex` | Implemented |
-| Go | — | — | — | Not yet implemented (ekodb-client-go ticket pending) |
+| Language   | Create                       | List                 | Delete               | Status                                               |
+| ---------- | ---------------------------- | -------------------- | -------------------- | ---------------------------------------------------- |
+| Rust       | `Client::create_query_index` | `list_query_indexes` | `delete_query_index` | Implemented                                          |
+| Python     | `create_query_index`         | `list_query_indexes` | `delete_query_index` | Implemented (PyO3 binding over Rust)                 |
+| TypeScript | `createQueryIndex`           | `listQueryIndexes`   | `deleteQueryIndex`   | Implemented                                          |
+| Kotlin     | `createQueryIndex`           | `listQueryIndexes`   | `deleteQueryIndex`   | Implemented                                          |
+| Go         | —                            | —                    | —                    | Not yet implemented (ekodb-client-go ticket pending) |
 
 A duplicate index, or a unique index over stored records that already repeat a
 combination, is refused by the server with 409; the message names the values.

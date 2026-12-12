@@ -43,7 +43,8 @@ function mockJsonResponse(data: unknown, status = 200): void {
 /** The request the client sent after the token exchange (call 0 is the exchange). */
 function sentRequest(): { url: string; method: string; body: unknown } {
   const [url, init] = mockFetch.mock.calls[1] as [string, RequestInit];
-  const body = typeof init.body === "string" ? JSON.parse(init.body) : undefined;
+  const body =
+    typeof init.body === "string" ? JSON.parse(init.body) : undefined;
   return { url, method: init.method ?? "GET", body };
 }
 
@@ -99,7 +100,11 @@ describe("createQueryIndex", () => {
     const client = createTestClient();
     mockTokenResponse();
     mockJsonResponse(
-      { status: "success", message: "ok", index: { ...compositeIndex, unique: false } },
+      {
+        status: "success",
+        message: "ok",
+        index: { ...compositeIndex, unique: false },
+      },
       201,
     );
 
@@ -121,7 +126,11 @@ describe("createQueryIndex", () => {
     const client = createTestClient();
     mockTokenResponse();
     mockJsonResponse(
-      { status: "success", message: "ok", index: { ...compositeIndex, index_type: "BTree" } },
+      {
+        status: "success",
+        message: "ok",
+        index: { ...compositeIndex, index_type: "BTree" },
+      },
       201,
     );
 
@@ -131,13 +140,18 @@ describe("createQueryIndex", () => {
       index_type: "BTree",
     });
 
-    expect((sentRequest().body as { index_type: string }).index_type).toBe("BTree");
+    expect((sentRequest().body as { index_type: string }).index_type).toBe(
+      "BTree",
+    );
   });
 
   it("surfaces a 409 for an index that already exists as an EkoDBApiError", async () => {
     const client = createTestClient();
     mockTokenResponse();
-    mockJsonResponse({ error: "An index on fields [person_id, club_id] already exists" }, 409);
+    mockJsonResponse(
+      { error: "An index on fields [person_id, club_id] already exists" },
+      409,
+    );
 
     const error = await client
       .createQueryIndex("memberships", {
@@ -173,14 +187,19 @@ describe("createQueryIndex", () => {
 
     expect(error).toBeInstanceOf(EkoDBApiError);
     expect((error as EkoDBApiError).status).toBe(409);
-    expect((error as EkoDBApiError).message).toContain("stored records already share values");
+    expect((error as EkoDBApiError).message).toContain(
+      "stored records already share values",
+    );
   });
 
   it("refuses a blank label before sending any request", async () => {
     const client = createTestClient();
 
     await expect(
-      client.createQueryIndex("memberships", { label: "   ", fields: ["person_id"] }),
+      client.createQueryIndex("memberships", {
+        label: "   ",
+        fields: ["person_id"],
+      }),
     ).rejects.toThrow("A query index needs a label");
     expect(mockFetch).not.toHaveBeenCalled();
   });
@@ -198,7 +217,10 @@ describe("createQueryIndex", () => {
     const client = createTestClient();
 
     await expect(
-      client.createQueryIndex("memberships", { label: "x", fields: ["person_id", ""] }),
+      client.createQueryIndex("memberships", {
+        label: "x",
+        fields: ["person_id", ""],
+      }),
     ).rejects.toThrow("A query index field name cannot be empty");
     expect(mockFetch).not.toHaveBeenCalled();
   });
@@ -207,7 +229,10 @@ describe("createQueryIndex", () => {
     const client = createTestClient();
 
     await expect(
-      client.createQueryIndex("memberships", { label: "x", fields: ["person+id"] }),
+      client.createQueryIndex("memberships", {
+        label: "x",
+        fields: ["person+id"],
+      }),
     ).rejects.toThrow("cannot contain '+'");
     expect(mockFetch).not.toHaveBeenCalled();
   });
@@ -285,9 +310,9 @@ describe("deleteQueryIndex", () => {
     await expect(client.deleteQueryIndex("memberships", [])).rejects.toThrow(
       "A query index needs at least one field",
     );
-    await expect(client.deleteQueryIndex("memberships", ["a+b"])).rejects.toThrow(
-      "cannot contain '+'",
-    );
+    await expect(
+      client.deleteQueryIndex("memberships", ["a+b"]),
+    ).rejects.toThrow("cannot contain '+'");
     expect(mockFetch).not.toHaveBeenCalled();
   });
 });

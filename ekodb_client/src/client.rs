@@ -19,7 +19,13 @@ fn validate_query_index_request(request: &QueryIndexRequest) -> Result<()> {
     if request.label.trim().is_empty() {
         return Err(Error::Validation("A query index needs a label".into()));
     }
-    query_index_key(&request.fields.iter().map(String::as_str).collect::<Vec<_>>())?;
+    query_index_key(
+        &request
+            .fields
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+    )?;
     Ok(())
 }
 
@@ -32,7 +38,9 @@ fn query_index_key(fields: &[&str]) -> Result<String> {
     }
     for field in fields {
         if field.trim().is_empty() {
-            return Err(Error::Validation("A query index field cannot be empty".into()));
+            return Err(Error::Validation(
+                "A query index field cannot be empty".into(),
+            ));
         }
         if field.contains(QUERY_INDEX_KEY_SEPARATOR) {
             return Err(Error::Validation(format!(
@@ -1298,10 +1306,7 @@ impl Client {
             let collection = collection.clone();
             let request = request.clone();
             let http = http.clone();
-            async move {
-                http.create_query_index(&collection, &request, &token)
-                    .await
-            }
+            async move { http.create_query_index(&collection, &request, &token).await }
         })
         .await
     }

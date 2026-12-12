@@ -135,7 +135,12 @@ async def test_create_query_index_defaults_to_a_non_unique_hash_index(server):
         {
             "status": "success",
             "message": "created",
-            "index": {**COMPOSITE, "fields": ["person_id"], "field": "person_id", "unique": False},
+            "index": {
+                **COMPOSITE,
+                "fields": ["person_id"],
+                "field": "person_id",
+                "unique": False,
+            },
         },
     )
     client = make_client(server["url"])
@@ -155,7 +160,11 @@ async def test_create_query_index_defaults_to_a_non_unique_hash_index(server):
 async def test_create_query_index_sends_btree_and_accepts_any_case(server):
     server["replies"][("POST", "/api/indexes/query/memberships")] = (
         201,
-        {"status": "success", "message": "created", "index": {**COMPOSITE, "index_type": "BTree"}},
+        {
+            "status": "success",
+            "message": "created",
+            "index": {**COMPOSITE, "index_type": "BTree"},
+        },
     )
     client = make_client(server["url"])
 
@@ -172,7 +181,9 @@ async def test_create_query_index_refuses_an_unknown_index_type_before_sending(s
     client = make_client(server["url"])
 
     with pytest.raises(ValueError, match="index_type must be"):
-        await client.create_query_index("memberships", "x", ["person_id"], index_type="GIN")
+        await client.create_query_index(
+            "memberships", "x", ["person_id"], index_type="GIN"
+        )
     assert server["recorded"] == []
 
 
@@ -195,7 +206,9 @@ async def test_create_query_index_refuses_a_plus_in_a_field_name_before_sending(
 
 
 @pytest.mark.asyncio
-async def test_create_query_index_surfaces_a_409_as_an_api_error_naming_the_values(server):
+async def test_create_query_index_surfaces_a_409_as_an_api_error_naming_the_values(
+    server,
+):
     server["replies"][("POST", "/api/indexes/query/memberships")] = (
         409,
         {
@@ -207,7 +220,10 @@ async def test_create_query_index_surfaces_a_409_as_an_api_error_naming_the_valu
 
     with pytest.raises(ApiError) as failure:
         await client.create_query_index(
-            "memberships", "one_membership_per_person", ["person_id", "club_id"], unique=True
+            "memberships",
+            "one_membership_per_person",
+            ["person_id", "club_id"],
+            unique=True,
         )
 
     assert failure.value.status == 409
@@ -249,7 +265,10 @@ async def test_delete_query_index_names_a_composite_index_by_its_joined_fields(s
     await client.delete_query_index("memberships", ["person_id", "club_id"])
 
     assert server["recorded"][0]["method"] == "DELETE"
-    assert server["recorded"][0]["path"] == "/api/indexes/query/memberships/person_id+club_id"
+    assert (
+        server["recorded"][0]["path"]
+        == "/api/indexes/query/memberships/person_id+club_id"
+    )
 
 
 @pytest.mark.asyncio
