@@ -566,6 +566,39 @@ let exists = client.collection_exists("users").await?;
 client.delete_collection("old_data").await?;
 ```
 
+### Query Indexes
+
+```rust
+use ekodb_client::{QueryIndexRequest, QueryIndexType};
+
+// A unique composite index: one membership per person per club.
+// The server refuses it with a 409 that names the values, if stored
+// records already repeat a combination.
+let index = client
+    .create_query_index(
+        "memberships",
+        &QueryIndexRequest {
+            label: "one_membership_per_person".into(),
+            fields: vec!["person_id".into(), "club_id".into()],
+            index_type: QueryIndexType::Hash,
+            unique: true,
+            sparse: false,
+        },
+    )
+    .await?;
+println!("created {} on {:?}", index.label, index.fields);
+
+// List the indexes on a collection, single-field and composite
+for index in client.list_query_indexes("memberships").await? {
+    println!("{}: {:?}", index.label, index.fields);
+}
+
+// A composite index is deleted by the same fields, in the order it was created
+client
+    .delete_query_index("memberships", &["person_id", "club_id"])
+    .await?;
+```
+
 ### Error Handling
 
 ```rust

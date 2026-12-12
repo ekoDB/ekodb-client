@@ -52,6 +52,52 @@ export type IndexConfig =
     };
 
 /**
+ * The structure a query index is built on. Sent to the server as `"Hash"` or
+ * `"BTree"`.
+ */
+export type QueryIndexType = "Hash" | "BTree";
+
+/**
+ * A query index to create on a collection.
+ *
+ * `fields` with one entry is a single-field index; with several it is a
+ * composite index over those fields, in order. `unique` refuses a write that
+ * repeats an existing combination of values across the collection.
+ */
+export interface QueryIndexRequest {
+  /** Name of the index, as it appears in listings. */
+  label: string;
+  /** The fields the index covers, in order. */
+  fields: string[];
+  /** The index structure. Defaults to `"Hash"` when omitted. */
+  index_type?: QueryIndexType;
+  /** Whether the combination of values must be unique across the collection. */
+  unique?: boolean;
+  /** Whether records that lack one of the fields are left out of the index. */
+  sparse?: boolean;
+}
+
+/**
+ * A query index as the server reports it.
+ */
+export interface QueryIndex {
+  /** The index's label. */
+  label: string;
+  /** The collection the index is on. */
+  collection: string;
+  /** The field, for a single-field index. */
+  field?: string;
+  /** The fields the index covers, in order. */
+  fields: string[];
+  /** The index structure. */
+  index_type: QueryIndexType;
+  /** Whether the combination of values is unique across the collection. */
+  unique: boolean;
+  /** Whether records that lack one of the fields are left out of the index. */
+  sparse: boolean;
+}
+
+/**
  * Field type schema with constraints
  *
  * Valid field types (case-sensitive):

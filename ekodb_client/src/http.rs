@@ -14,7 +14,8 @@ use crate::retry::RetryPolicy;
 use crate::schema::{CollectionMetadata, Schema, SchemaConstraintUpdate};
 use crate::search::{DistinctValuesQuery, DistinctValuesResponse, SearchQuery, SearchResponse};
 use crate::types::{
-    FieldType, Query, Record, RestoreCollectionResult, ScheduleStats, SerializationFormat,
+    FieldType, Query, QueryIndex, QueryIndexRequest, Record, RestoreCollectionResult,
+    ScheduleStats, SerializationFormat,
 };
 use reqwest::{Response, StatusCode};
 use serde::{Deserialize, Serialize};
@@ -934,6 +935,98 @@ impl HttpClient {
             Ok(())
         })
         .await
+    }
+
+    /// Create a query index with `POST /api/indexes/query/{collection}`.
+    ///
+    /// The server answers 201 with the index. A 409 means either the index already
+    /// exists, or stored records already break a unique index (the message names the
+    /// shared values); both surface as [`Error::Api`] with status 409 and the server's
+    /// message. A duplicate-key refusal on insert is a 400 and is not retried.
+    pub async fn create_query_index(
+        &self,
+        collection: &str,
+        request: &QueryIndexRequest,
+        token: &str,
+    ) -> Result<QueryIndex> {
+        #[derive(Deserialize)]
+        struct IndexResponse {
+            index: QueryIndex,
+        }
+
+        let url = self.api_path_url(&["indexes", "query", collection])?;
+        let body = serde_json::to_vec(request)?;
+
+        let answer: IndexResponse = self
+            .execute_with_retry(|| async {
+                let response = self
+                    .client
+                    .post(url.clone())
+                    .header("Authorization", format!("Bearer {}", token))
+                    .header("Content-Type", "application/json")
+                    .header("Accept", "application/json")
+                    .body(body.clone())
+                    .send()
+                    .await?;
+                Self::json_body(response).await
+            })
+            .await?;
+
+        Ok(answer.index)
+    }
+
+    /// List the query indexes on a collection with `GET /api/indexes/query/{collection}`.
+    pub async fn list_query_indexes(&self, collection: &str, token: &str) -> Result<Vec<QueryIndex>> {
+        #[derive(Deserialize)]
+        struct ListResponse {
+            indexes: Vec<QueryIndex>,
+        }
+
+        let url = self.api_path_url(&["indexes", "query", collection])?;
+
+        let answer: ListResponse = self
+            .execute_with_retry(|| async {
+                let response = self
+                    .client
+                    .get(url.clone())
+                    .header("Authorization", format!("Bearer {}", token))
+                    .header("Accept", "application/json")
+                    .send()
+                    .await?;
+                Self::json_body(response).await
+            })
+            .await?;
+
+        Ok(answer.indexes)
+    }
+
+    /// Delete the query index covering `index_key` with
+    /// `DELETE /api/indexes/query/{collection}/{index_key}`.
+    ///
+    /// The key is the index's fields joined with `+` (the field itself for a
+    /// single-field index), which is how the server names an index.
+    pub async fn delete_query_index(
+        &self,
+        collection: &str,
+        index_key: &str,
+        token: &str,
+    ) -> Result<()> {
+        let url = self.api_path_url(&["indexes", "query", collection, index_key])?;
+
+        let _: serde_json::Value = self
+            .execute_with_retry(|| async {
+                let response = self
+                    .client
+                    .delete(url.clone())
+                    .header("Authorization", format!("Bearer {}", token))
+                    .header("Accept", "application/json")
+                    .send()
+                    .await?;
+                Self::json_body(response).await
+            })
+            .await?;
+
+        Ok(())
     }
 
     /// Count the records in a collection that match `filter` (every record

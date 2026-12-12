@@ -4,6 +4,10 @@ import io.ekodb.client.types.ChatModels
 import io.ekodb.client.types.CompactChatResponse
 import io.ekodb.client.types.FieldType
 import io.ekodb.client.types.Query
+import io.ekodb.client.types.QueryIndex
+import io.ekodb.client.types.QueryIndexCreated
+import io.ekodb.client.types.QueryIndexList
+import io.ekodb.client.types.QueryIndexRequest
 import io.ekodb.client.types.Record
 import io.ekodb.client.types.SearchQuery
 import io.ekodb.client.types.SearchResponse
@@ -92,6 +96,9 @@ data class HealthStatus(
 
 /** The health snapshot of a server that could not be reached. */
 private fun unreachableHealth() = HealthStatus(false, HealthState.UNKNOWN, false, null)
+
+/** The separator the server puts between the fields of a composite index's key. */
+private const val QUERY_INDEX_KEY_SEPARATOR = '+'
 
 /**
  * Interprets a parsed /api/health body per the shared health contract. A
@@ -1049,6 +1056,80 @@ class EkoDBClient private constructor(
                 header("Authorization", "Bearer $token")
             }
         }
+    }
+
+    /**
+     * Create a query index on a collection. With several [QueryIndexRequest.fields] it is a
+     * composite index over those fields, in order; with `unique = true` the combination of
+     * values must be unique across the collection.
+     *
+     * Refuses a request with a blank label, no fields, an empty field name or a field name
+     * containing `+` (IllegalArgumentException) before any request is sent. Throws
+     * [EkoDBHttpException] when the server refuses it: 409 when an index on the same fields
+     * already exists, or when `unique` is set over stored records that already repeat a
+     * combination (the message names the values).
+     */
+    suspend fun createQueryIndex(collection: String, request: QueryIndexRequest): QueryIndex {
+        require(request.label.isNotBlank()) { "A query index needs a label" }
+        queryIndexKey(request.fields)
+        val response = executeWithRetry { token ->
+            client.post("$baseUrl/api/indexes/query/${collection.encodeURLPathPart()}") {
+                header("Authorization", "Bearer $token")
+                contentType(ContentType.Application.Json)
+                header("Accept", ContentType.Application.Json.toString())
+                // Every field is written out, so a default such as Hash is never left to the encoder.
+                setBody(buildJsonObject {
+                    put("label", request.label)
+                    putJsonArray("fields") { request.fields.forEach { add(JsonPrimitive(it)) } }
+                    put("index_type", request.indexType.name)
+                    put("unique", request.unique)
+                    put("sparse", request.sparse)
+                })
+            }
+        }
+        return response.body<QueryIndexCreated>().index
+    }
+
+    /** List the query indexes on a collection, single-field and composite. */
+    suspend fun listQueryIndexes(collection: String): List<QueryIndex> {
+        val response = executeWithRetry { token ->
+            client.get("$baseUrl/api/indexes/query/${collection.encodeURLPathPart()}") {
+                header("Authorization", "Bearer $token")
+                header("Accept", ContentType.Application.Json.toString())
+            }
+        }
+        return response.body<QueryIndexList>().indexes
+    }
+
+    /**
+     * Delete a query index. A composite index is named by the same [fields], in the order it
+     * was created with: `listOf("person_id", "club_id")` names the index whose key the server
+     * reports as `person_id+club_id`.
+     */
+    suspend fun deleteQueryIndex(collection: String, fields: List<String>) {
+        val key = queryIndexKey(fields)
+        executeWithRetry { token ->
+            client.delete("$baseUrl/api/indexes/query/${collection.encodeURLPathPart()}/${key.encodeURLPathPart()}") {
+                header("Authorization", "Bearer $token")
+                header("Accept", ContentType.Application.Json.toString())
+            }
+        }
+    }
+
+    /**
+     * The key a query index is addressed by: its fields joined with `+`. Refuses an empty field
+     * list, an empty field name, and a field name containing the separator, since the key could
+     * not then name the index unambiguously.
+     */
+    private fun queryIndexKey(fields: List<String>): String {
+        require(fields.isNotEmpty()) { "A query index needs at least one field" }
+        for (field in fields) {
+            require(field.isNotEmpty()) { "A query index field name cannot be empty" }
+            require(QUERY_INDEX_KEY_SEPARATOR !in field) {
+                "A query index field name cannot contain '$QUERY_INDEX_KEY_SEPARATOR': $field"
+            }
+        }
+        return fields.joinToString(QUERY_INDEX_KEY_SEPARATOR.toString())
     }
 
     /**

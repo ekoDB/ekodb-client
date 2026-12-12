@@ -6,7 +6,8 @@
 //! Run with: `cargo test -p ekodb_client --test unit_tests`
 
 use ekodb_client::{
-    Client, Error, FieldType, Query, QueryBuilder, Record, SchemaConstraintUpdate, SearchQuery,
+    Client, Error, FieldType, Query, QueryBuilder, QueryIndexRequest, QueryIndexType, Record,
+    SchemaConstraintUpdate, SearchQuery,
 };
 use mockito::{Matcher, Server};
 use serde_json::json;
@@ -4487,3 +4488,282 @@ async fn test_ws_create_collection_without_a_schema_sends_empty_fields() {
         json!({"name": "things", "schema": {"fields": {}}})
     );
 }
+
+fn composite_unique_request() -> QueryIndexRequest {
+    QueryIndexRequest {
+        label: "one_membership_per_person".into(),
+        fields: vec!["person_id".into(), "club_id".into()],
+        index_type: QueryIndexType::Hash,
+        unique: true,
+        sparse: false,
+    }
+}
+
+#[tokio::test]
+async fn test_create_query_index_posts_the_composite_unique_definition() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+
+    let create_mock = server
+        .mock("POST", "/api/indexes/query/memberships")
+        .match_header("authorization", "Bearer test-jwt-token")
+        .match_body(Matcher::Json(json!({
+            "label": "one_membership_per_person",
+            "fields": ["person_id", "club_id"],
+            "index_type": "Hash",
+            "unique": true,
+            "sparse": false
+        })))
+        .with_status(201)
+        .with_header("content-type", "application/json")
+        .with_body(
+            json!({
+                "status": "success",
+                "message": "Index 'one_membership_per_person' created successfully",
+                "index": {
+                    "label": "one_membership_per_person",
+                    "collection": "memberships",
+                    "fields": ["person_id", "club_id"],
+                    "index_type": "Hash",
+                    "unique": true,
+                    "sparse": false
+                }
+            })
+            .to_string(),
+        )
+        .expect(1)
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    let index = client
+        .create_query_index("memberships", &composite_unique_request())
+        .await
+        .unwrap();
+
+    create_mock.assert_async().await;
+    assert_eq!(index.label, "one_membership_per_person");
+    assert_eq!(index.collection, "memberships");
+    assert_eq!(index.field, None);
+    assert_eq!(index.fields, ["person_id", "club_id"]);
+    assert_eq!(index.index_type, QueryIndexType::Hash);
+    assert!(index.unique);
+    assert!(!index.sparse);
+}
+
+#[tokio::test]
+async fn test_create_query_index_over_duplicates_is_409_naming_the_values() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+
+    // The server refuses a unique index over stored duplicates with 409 and names the
+    // shared values in its message; the client keeps that message on the error.
+    let message = "cannot create a unique index on [person_id, club_id] in collection \
+                   'memberships': stored records already share person_id=7, club_id=3";
+    let _create_mock = server
+        .mock("POST", "/api/indexes/query/memberships")
+        .with_status(409)
+        .with_header("content-type", "application/json")
+        .with_body(json!({ "error": message }).to_string())
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    let err = client
+        .create_query_index("memberships", &composite_unique_request())
+        .await
+        .unwrap_err();
+
+    match err {
+        Error::Api { code, message: text } => {
+            assert_eq!(code, 409);
+            assert!(text.contains("person_id=7, club_id=3"), "message was: {text}");
+        }
+        other => panic!("expected Error::Api with status 409, got {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn test_create_query_index_that_already_exists_is_409() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+
+    let _create_mock = server
+        .mock("POST", "/api/indexes/query/memberships")
+        .with_status(409)
+        .with_header("content-type", "application/json")
+        .with_body(json!({ "error": "An index on fields [person_id, club_id] already exists" }).to_string())
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    let err = client
+        .create_query_index("memberships", &composite_unique_request())
+        .await
+        .unwrap_err();
+
+    assert!(
+        matches!(&err, Error::Api { code: 409, message } if message.contains("already exists")),
+        "expected 409 Api naming the existing index, got {err:?}"
+    );
+}
+
+#[tokio::test]
+async fn test_duplicate_insert_on_unique_index_is_400_and_not_retried() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+
+    // Refused on a unique index: a 400 that repeats on every attempt, so it must reach the
+    // caller after one request.
+    let insert_mock = server
+        .mock("POST", "/api/insert/memberships")
+        .with_status(400)
+        .with_header("content-type", "application/json")
+        .with_body(json!({ "error": "unique index refused the write" }).to_string())
+        .expect(1)
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    let mut record = Record::new();
+    record.insert("person_id", 7i64);
+    record.insert("club_id", 3i64);
+
+    let err = client
+        .insert("memberships", record, None)
+        .await
+        .unwrap_err();
+
+    insert_mock.assert_async().await;
+    assert!(
+        matches!(&err, Error::Api { code: 400, .. }),
+        "expected 400 Api, got {err:?}"
+    );
+}
+
+#[tokio::test]
+async fn test_list_query_indexes_reads_single_and_composite_indexes() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+
+    let _list_mock = server
+        .mock("GET", "/api/indexes/query/memberships")
+        .with_status(200)
+        .with_header("content-type", "application/json")
+        .with_body(
+            json!({
+                "collection": "memberships",
+                "count": 2,
+                "indexes": [
+                    {
+                        "label": "by_club",
+                        "collection": "memberships",
+                        "field": "club_id",
+                        "fields": ["club_id"],
+                        "index_type": "BTree",
+                        "unique": false,
+                        "sparse": false
+                    },
+                    {
+                        "label": "one_membership_per_person",
+                        "collection": "memberships",
+                        "fields": ["person_id", "club_id"],
+                        "index_type": "Hash",
+                        "unique": true,
+                        "sparse": true
+                    }
+                ]
+            })
+            .to_string(),
+        )
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    let indexes = client.list_query_indexes("memberships").await.unwrap();
+
+    assert_eq!(indexes.len(), 2);
+    assert_eq!(indexes[0].field.as_deref(), Some("club_id"));
+    assert_eq!(indexes[0].index_type, QueryIndexType::BTree);
+    assert_eq!(indexes[1].field, None);
+    assert_eq!(indexes[1].fields, ["person_id", "club_id"]);
+    assert!(indexes[1].unique);
+    assert!(indexes[1].sparse);
+}
+
+#[tokio::test]
+async fn test_delete_query_index_names_a_composite_index_by_its_joined_fields() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+
+    let delete_mock = server
+        .mock("DELETE", "/api/indexes/query/memberships/person_id+club_id")
+        .with_status(200)
+        .with_header("content-type", "application/json")
+        .with_body(json!({ "status": "success", "message": "Index deleted" }).to_string())
+        .expect(1)
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    client
+        .delete_query_index("memberships", &["person_id", "club_id"])
+        .await
+        .unwrap();
+
+    delete_mock.assert_async().await;
+}
+
+#[tokio::test]
+async fn test_query_index_validation_refuses_before_any_request() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+
+    // None of these may reach the query-index routes.
+    let no_create = server
+        .mock("POST", "/api/indexes/query/memberships")
+        .expect(0)
+        .create_async()
+        .await;
+    let no_delete = server
+        .mock("DELETE", mockito::Matcher::Regex(r"^/api/indexes/query/memberships/".into()))
+        .expect(0)
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+
+    let mut empty_fields = composite_unique_request();
+    empty_fields.fields.clear();
+    assert!(matches!(
+        client.create_query_index("memberships", &empty_fields).await,
+        Err(Error::Validation(_))
+    ));
+
+    let mut blank_label = composite_unique_request();
+    blank_label.label = "  ".into();
+    assert!(matches!(
+        client.create_query_index("memberships", &blank_label).await,
+        Err(Error::Validation(_))
+    ));
+
+    let mut plus_in_field = composite_unique_request();
+    plus_in_field.fields = vec!["person+id".into()];
+    assert!(matches!(
+        client.create_query_index("memberships", &plus_in_field).await,
+        Err(Error::Validation(_))
+    ));
+
+    assert!(matches!(
+        client.delete_query_index("memberships", &[]).await,
+        Err(Error::Validation(_))
+    ));
+    assert!(matches!(
+        client.delete_query_index("memberships", &["a+b"]).await,
+        Err(Error::Validation(_))
+    ));
+
+    no_create.assert_async().await;
+    no_delete.assert_async().await;
+}
+

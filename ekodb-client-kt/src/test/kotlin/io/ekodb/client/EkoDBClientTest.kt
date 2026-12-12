@@ -1,5 +1,8 @@
 package io.ekodb.client
 
+import io.ekodb.client.types.QueryIndex
+import io.ekodb.client.types.QueryIndexRequest
+import io.ekodb.client.types.QueryIndexType
 import io.ekodb.client.types.Record
 import io.ktor.client.*
 import io.ktor.client.engine.mock.*
@@ -3525,5 +3528,165 @@ class EkoDBClientTest {
             .batchDelete("users", listOf("id_1"), transactionId = reservedTxId)
         assertEquals(reservedTxId, deleteUrl?.parameters?.get("transaction_id"))
         assertEquals(null, deleteUrl?.parameters?.get("injected"))
+    }
+
+    // ============================================================================
+    // Query index management (/api/indexes/query)
+    // ============================================================================
+
+    private val compositeIndexJson =
+        """
+        {"label": "one_membership_per_person", "collection": "memberships",
+         "fields": ["person_id", "club_id"], "index_type": "Hash", "unique": true, "sparse": false}
+        """.trimIndent()
+
+    @Test
+    fun `createQueryIndex posts the composite unique definition and returns the index`() = runBlocking {
+        val recorded = mutableListOf<HttpRequestData>()
+        val client = createTestClient(
+            capturingMockEngine(
+                recorded,
+                """{"status": "success", "message": "created", "index": $compositeIndexJson}""",
+                HttpStatusCode.Created,
+            ),
+        )
+
+        val index = client.createQueryIndex(
+            "memberships",
+            QueryIndexRequest(
+                label = "one_membership_per_person",
+                fields = listOf("person_id", "club_id"),
+                indexType = QueryIndexType.Hash,
+                unique = true,
+                sparse = false,
+            ),
+        )
+
+        val sent = recorded.single()
+        assertEquals(HttpMethod.Post, sent.method)
+        assertEquals("/api/indexes/query/memberships", sent.url.encodedPath)
+        val body = Json.parseToJsonElement((sent.body as TextContent).text).jsonObject
+        assertEquals("one_membership_per_person", body["label"]?.jsonPrimitive?.content)
+        assertEquals(listOf("person_id", "club_id"), body["fields"]?.jsonArray?.map { it.jsonPrimitive.content })
+        assertEquals("Hash", body["index_type"]?.jsonPrimitive?.content)
+        assertEquals("true", body["unique"]?.jsonPrimitive?.content)
+        assertEquals("false", body["sparse"]?.jsonPrimitive?.content)
+        assertEquals(
+            QueryIndex(
+                label = "one_membership_per_person",
+                collection = "memberships",
+                fields = listOf("person_id", "club_id"),
+                indexType = QueryIndexType.Hash,
+                unique = true,
+                sparse = false,
+            ),
+            index,
+        )
+    }
+
+    @Test
+    fun `createQueryIndex sends a BTree index type as the server's BTree string`() = runBlocking {
+        val recorded = mutableListOf<HttpRequestData>()
+        val client = createTestClient(
+            capturingMockEngine(
+                recorded,
+                """{"status": "success", "message": "created", "index": {"label": "by_person", "collection": "memberships", "field": "person_id", "fields": ["person_id"], "index_type": "BTree", "unique": false, "sparse": false}}""",
+                HttpStatusCode.Created,
+            ),
+        )
+
+        client.createQueryIndex("memberships", QueryIndexRequest("by_person", listOf("person_id"), QueryIndexType.BTree))
+
+        val body = Json.parseToJsonElement((recorded.single().body as TextContent).text).jsonObject
+        assertEquals("BTree", body["index_type"]?.jsonPrimitive?.content)
+    }
+
+    @Test
+    fun `createQueryIndex surfaces a 409 as EkoDBHttpException carrying the server's message`() = runBlocking {
+        val client = createTestClient(
+            createMockEngine(
+                """{"error": "cannot create a unique index on [person_id, club_id] in collection 'memberships': stored records already share values"}""",
+                HttpStatusCode.Conflict,
+            ),
+        )
+
+        val error = assertFailsWith<EkoDBHttpException> {
+            client.createQueryIndex(
+                "memberships",
+                QueryIndexRequest("one_membership_per_person", listOf("person_id", "club_id"), unique = true),
+            )
+        }
+
+        assertEquals(409, error.statusCode)
+        assertTrue(error.message.contains("stored records already share values"))
+    }
+
+    @Test
+    fun `createQueryIndex refuses invalid requests before sending any request`() = runBlocking {
+        val recorded = mutableListOf<HttpRequestData>()
+        val client = createTestClient(capturingMockEngine(recorded, "{}"))
+
+        assertFailsWith<IllegalArgumentException> {
+            client.createQueryIndex("memberships", QueryIndexRequest("   ", listOf("person_id")))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            client.createQueryIndex("memberships", QueryIndexRequest("x", emptyList()))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            client.createQueryIndex("memberships", QueryIndexRequest("x", listOf("person_id", "")))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            client.createQueryIndex("memberships", QueryIndexRequest("x", listOf("person+id")))
+        }
+
+        assertTrue(recorded.isEmpty(), "an invalid request must not reach the server")
+    }
+
+    @Test
+    fun `listQueryIndexes reads single-field and composite indexes`() = runBlocking {
+        val recorded = mutableListOf<HttpRequestData>()
+        val client = createTestClient(
+            capturingMockEngine(
+                recorded,
+                """{"collection": "memberships", "count": 2, "indexes": [
+                     {"label": "by_person", "collection": "memberships", "field": "person_id",
+                      "fields": ["person_id"], "index_type": "BTree", "unique": false, "sparse": true},
+                     $compositeIndexJson
+                   ]}""",
+            ),
+        )
+
+        val indexes = client.listQueryIndexes("memberships")
+
+        assertEquals(HttpMethod.Get, recorded.single().method)
+        assertEquals("/api/indexes/query/memberships", recorded.single().url.encodedPath)
+        assertEquals(2, indexes.size)
+        assertEquals("person_id", indexes[0].field)
+        assertEquals(QueryIndexType.BTree, indexes[0].indexType)
+        assertNull(indexes[1].field)
+        assertEquals(listOf("person_id", "club_id"), indexes[1].fields)
+    }
+
+    @Test
+    fun `deleteQueryIndex names a composite index by its fields joined with plus`() = runBlocking {
+        val recorded = mutableListOf<HttpRequestData>()
+        val client = createTestClient(capturingMockEngine(recorded, """{"status": "success", "message": "deleted", "index": null}"""))
+
+        client.deleteQueryIndex("memberships", listOf("person_id", "club_id"))
+
+        val sent = recorded.single()
+        assertEquals(HttpMethod.Delete, sent.method)
+        assertEquals("person_id+club_id", sent.url.encodedPath.substringAfterLast('/').decodeURLPart())
+    }
+
+    @Test
+    fun `deleteQueryIndex refuses invalid field lists before sending any request`() = runBlocking {
+        val recorded = mutableListOf<HttpRequestData>()
+        val client = createTestClient(capturingMockEngine(recorded, "{}"))
+
+        assertFailsWith<IllegalArgumentException> { client.deleteQueryIndex("memberships", emptyList()) }
+        assertFailsWith<IllegalArgumentException> { client.deleteQueryIndex("memberships", listOf("a+b")) }
+
+        assertTrue(recorded.isEmpty(), "an invalid delete must not reach the server")
     }
 }
