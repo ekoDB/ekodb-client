@@ -326,13 +326,13 @@ server contract. The Kotlin property name is unchanged.
 
 ## Batch Write Results
 
-Batch insert, update and delete return the rows the server wrote and the rows
-it refused, each refused row with the server's reason. A refused row is never
+Batch insert, update and delete return the rows the server wrote and the rows it
+refused, each refused row with the server's reason. A refused row is never
 reported as written.
 
 - Rust ✅ (`BatchResult`: `successful`, `failed`) | Python ✅ (dict:
-  `successful`, `failed`) | TypeScript ✅ (`BatchOperationResult`) |
-  JavaScript ✅ (same as TypeScript) | Kotlin ✅ (`BatchResult`)
+  `successful`, `failed`) | TypeScript ✅ (`BatchOperationResult`) | JavaScript
+  ✅ (same as TypeScript) | Kotlin ✅ (`BatchResult`)
 - Go ❌ (returns only the written rows; tracked in ekoDB/ekodb-client-go#150)
 
 ## Collection Operations
