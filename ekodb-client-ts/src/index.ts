@@ -57,6 +57,9 @@ export type {
   IndexConfig,
   CollectionMetadata,
   SchemaConstraintUpdate,
+  QueryIndex,
+  QueryIndexRequest,
+  QueryIndexType,
 } from "./schema";
 export type { JoinConfig } from "./join";
 export type {

@@ -95,8 +95,9 @@ pub use search::{
     DistinctValuesQuery, DistinctValuesResponse, SearchQuery, SearchResponse, SearchResult,
 };
 pub use types::{
-    BatchFailure, BatchResult, FieldType, NumberValue, Query, QueryOperator, Record,
-    RestoreCollectionResult, ScheduleStats, SerializationFormat,
+    BatchFailure, BatchResult, FieldType, NumberValue, Query, QueryIndex, QueryIndexRequest,
+    QueryIndexType, QueryOperator, Record, RestoreCollectionResult, ScheduleStats,
+    SerializationFormat,
 };
 pub use utils::{
     extract_record, extract_record_id, get_array_value, get_binary_value, get_bool_value,
