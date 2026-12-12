@@ -3676,7 +3676,8 @@ class EkoDBClientTest {
 
         val sent = recorded.single()
         assertEquals(HttpMethod.Delete, sent.method)
-        assertEquals("person_id+club_id", sent.url.encodedPath.substringAfterLast('/').decodeURLPart())
+        // Assert the raw path segment, not a decoded one: a percent-encoded `+` is a different request.
+        assertEquals("person_id+club_id", sent.url.encodedPath.substringAfterLast('/'))
     }
 
     @Test

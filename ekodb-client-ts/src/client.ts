@@ -252,13 +252,6 @@ async function errorBodyText(response: Response): Promise<string> {
   return new TextDecoder().decode(bytes);
 }
 
-/**
- * Build the typed error for a failed call on an existing transaction from its
- * status and body. The server answers `{"error", "transaction_id",
- * "retryable"}`; the message is the `error` text, else a `message` text (as the
- * Rust client reads it), and a body that is neither keeps its raw text. An
- * absent or non-boolean flag is `false`.
- */
 /** The separator the server puts between the fields of a composite index's key. */
 const QUERY_INDEX_KEY_SEPARATOR = "+";
 
@@ -281,6 +274,13 @@ function queryIndexKey(fields: string[]): string {
   return fields.join(QUERY_INDEX_KEY_SEPARATOR);
 }
 
+/**
+ * Build the typed error for a failed call on an existing transaction from its
+ * status and body. The server answers `{"error", "transaction_id",
+ * "retryable"}`; the message is the `error` text, else a `message` text (as the
+ * Rust client reads it), and a body that is neither keeps its raw text. An
+ * absent or non-boolean flag is `false`.
+ */
 function transactionError(status: number, body: string): EkoDBApiError {
   let message = body.trim();
   let retryable = false;
@@ -2401,10 +2401,14 @@ export class EkoDBClient {
    * whose key the server reports as `person_id+club_id`.
    */
   async deleteQueryIndex(collection: string, fields: string[]): Promise<void> {
-    const key = queryIndexKey(fields);
+    // The separator stays raw in the path, as in the Rust and Python clients.
+    const key = queryIndexKey(fields)
+      .split(QUERY_INDEX_KEY_SEPARATOR)
+      .map((field) => encodeURIComponent(field))
+      .join(QUERY_INDEX_KEY_SEPARATOR);
     await this.makeRequest<void>(
       "DELETE",
-      `/api/indexes/query/${encodeURIComponent(collection)}/${encodeURIComponent(key)}`,
+      `/api/indexes/query/${encodeURIComponent(collection)}/${key}`,
       undefined,
       0,
       true,

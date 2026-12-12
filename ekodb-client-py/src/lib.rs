@@ -44,28 +44,6 @@ create_exception!(
      again (the client never re-sends those calls)."
 );
 
-/// Map an `ekodb_client::Error` to the most specific Python exception.
-///
-/// - A `RateLimit` error (HTTP 429) is surfaced as `RateLimitError`, with the
-///   server-provided wait as `exc.retry_after_secs` and also as `exc.args[0]`
-///   (kept for callers written before the attribute existed), and `exc.status`
-///   429.
-/// - An error the server answered with an HTTP status (`Api`, `Transaction`,
-///   `NotFound`, `ServiceUnavailable`, and a `TokenExpired` the client could
-///   not refresh away) is surfaced as `ApiError`, with `exc.status`,
-///   `exc.message` and `exc.retryable`. For a call on an existing transaction
-///   (`Transaction`) `retryable` is the server's flag (`True`: begin a new
-///   transaction and run the work again; the client never re-sends the call);
-///   otherwise it is the Rust error's `is_retryable()`.
-///   `Api` also covers a WebSocket error frame (its status) and a failure the
-///   server reports inside a streamed completion (status 500).
-///   `message` is the server's message where the Rust client keeps it (`Api`,
-///   `Transaction`, `ServiceUnavailable`); for `NotFound` and `TokenExpired` the Rust client
-///   does not keep the server's body, so `message` is the client's text.
-/// - Every other error becomes a `RuntimeError`.
-///
-/// The message is always `"{context}: {error}"` (for a rate limit, its args
-/// tuple), as before.
 /// A query index as a dict: `label`, `collection`, `field` (None for a composite index),
 /// `fields`, `index_type` (`"Hash"` or `"BTree"`), `unique` and `sparse`.
 fn query_index_to_dict(py: Python, index: &RustQueryIndex) -> PyResult<Py<PyAny>> {
@@ -107,6 +85,28 @@ fn map_query_index_err(context: &str, e: ekodb_client::Error) -> PyErr {
     }
 }
 
+/// Map an `ekodb_client::Error` to the most specific Python exception.
+///
+/// - A `RateLimit` error (HTTP 429) is surfaced as `RateLimitError`, with the
+///   server-provided wait as `exc.retry_after_secs` and also as `exc.args[0]`
+///   (kept for callers written before the attribute existed), and `exc.status`
+///   429.
+/// - An error the server answered with an HTTP status (`Api`, `Transaction`,
+///   `NotFound`, `ServiceUnavailable`, and a `TokenExpired` the client could
+///   not refresh away) is surfaced as `ApiError`, with `exc.status`,
+///   `exc.message` and `exc.retryable`. For a call on an existing transaction
+///   (`Transaction`) `retryable` is the server's flag (`True`: begin a new
+///   transaction and run the work again; the client never re-sends the call);
+///   otherwise it is the Rust error's `is_retryable()`.
+///   `Api` also covers a WebSocket error frame (its status) and a failure the
+///   server reports inside a streamed completion (status 500).
+///   `message` is the server's message where the Rust client keeps it (`Api`,
+///   `Transaction`, `ServiceUnavailable`); for `NotFound` and `TokenExpired` the Rust client
+///   does not keep the server's body, so `message` is the client's text.
+/// - Every other error becomes a `RuntimeError`.
+///
+/// The message is always `"{context}: {error}"` (for a rate limit, its args
+/// tuple), as before.
 fn map_client_err(context: &str, e: ekodb_client::Error) -> PyErr {
     use ekodb_client::Error as E;
     let (status, message, retryable) = match &e {

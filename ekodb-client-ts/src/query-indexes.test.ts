@@ -261,7 +261,7 @@ describe("deleteQueryIndex", () => {
     await client.deleteQueryIndex("memberships", ["person_id", "club_id"]);
 
     expect(sentRequest()).toEqual({
-      url: "http://localhost:8080/api/indexes/query/memberships/person_id%2Bclub_id",
+      url: "http://localhost:8080/api/indexes/query/memberships/person_id+club_id",
       method: "DELETE",
       body: undefined,
     });
