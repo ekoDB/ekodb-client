@@ -12,6 +12,30 @@ use std::collections::HashMap;
 use std::time::Duration;
 use uuid::Uuid;
 
+/// The outcome of a batch write (insert, update or delete).
+///
+/// A batch call succeeds even when the server refuses some of its rows. Each
+/// refused row is listed in `failed` with the server's reason, so a rejected
+/// row is never mistaken for a written one. The shape matches the TypeScript
+/// client's `BatchOperationResult`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BatchResult {
+    /// IDs of the rows the server wrote, in the server's order.
+    pub successful: Vec<String>,
+    /// Rows the server refused, each with the reason.
+    pub failed: Vec<BatchFailure>,
+}
+
+/// One row a batch write refused.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BatchFailure {
+    /// The refused row's ID, when the server could attribute the refusal to
+    /// one. An insert refused before an ID exists carries `None`.
+    pub id: Option<String>,
+    /// The server's reason for refusing the row.
+    pub error: String,
+}
+
 /// The server's schedule summary (`GET /api/schedules/stats`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScheduleStats {

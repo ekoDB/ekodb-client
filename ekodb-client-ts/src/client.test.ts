@@ -2368,15 +2368,25 @@ describe("EkoDBClient collection utilities", () => {
     expect(result).toBe(false);
   });
 
-  it("collectionExists returns false on error", async () => {
+  it("collectionExists throws when the server answers an error (#491)", async () => {
     const client = createTestClient();
 
     mockTokenResponse();
     mockErrorResponse(500, "Server error");
 
-    const result = await client.collectionExists("users");
+    // A 5xx is not an absent collection: the caller must see the failure.
+    await expect(client.collectionExists("users")).rejects.toThrow(/500/);
+  });
 
-    expect(result).toBe(false);
+  it("collectionExists throws when the server cannot be reached (#491)", async () => {
+    const client = createTestClient();
+
+    mockTokenResponse();
+    mockFetch.mockRejectedValueOnce(new TypeError("fetch failed"));
+
+    await expect(client.collectionExists("users")).rejects.toThrow(
+      "fetch failed",
+    );
   });
 
   it("countDocuments returns a count above one page exactly", async () => {
