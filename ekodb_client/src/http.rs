@@ -14,7 +14,8 @@ use crate::retry::RetryPolicy;
 use crate::schema::{CollectionMetadata, Schema, SchemaConstraintUpdate};
 use crate::search::{DistinctValuesQuery, DistinctValuesResponse, SearchQuery, SearchResponse};
 use crate::types::{
-    FieldType, Query, Record, RestoreCollectionResult, ScheduleStats, SerializationFormat,
+    BatchResult, FieldType, Query, Record, RestoreCollectionResult, ScheduleStats,
+    SerializationFormat,
 };
 use reqwest::{Response, StatusCode};
 use serde::{Deserialize, Serialize};
@@ -651,7 +652,7 @@ impl HttpClient {
         token: &str,
         bypass_ripple: Option<bool>,
         transaction_id: Option<&str>,
-    ) -> Result<Vec<Record>> {
+    ) -> Result<BatchResult> {
         let url_path = "/api/batch/insert/";
         let mut url = self.api_path_url(&["batch", "insert", collection])?;
 
@@ -685,16 +686,9 @@ impl HttpClient {
                 .collect(),
         };
 
-        #[derive(Deserialize)]
-        struct BatchOperationResult {
-            successful: Vec<String>,
-            #[allow(dead_code)]
-            failed: Vec<serde_json::Value>,
-        }
-
         let body = self.serialize(url_path, &batch_data)?;
 
-        let result: BatchOperationResult = self
+        let result: BatchResult = self
             .execute_with_retry(|| async {
                 let response = self
                     .add_format_headers(
@@ -711,16 +705,7 @@ impl HttpClient {
             })
             .await?;
 
-        // Convert IDs to Record objects with just the ID field
-        Ok(result
-            .successful
-            .into_iter()
-            .map(|id| {
-                let mut record = Record::new();
-                record.insert("id".to_string(), FieldType::String(id));
-                record
-            })
-            .collect())
+        Ok(result)
     }
 
     /// Batch update records
@@ -731,7 +716,7 @@ impl HttpClient {
         token: &str,
         bypass_ripple: Option<bool>,
         transaction_id: Option<&str>,
-    ) -> Result<Vec<Record>> {
+    ) -> Result<BatchResult> {
         let url_path = "/api/batch/update/";
         let mut url = self.api_path_url(&["batch", "update", collection])?;
 
@@ -765,16 +750,9 @@ impl HttpClient {
                 .collect(),
         };
 
-        #[derive(Deserialize)]
-        struct BatchOperationResult {
-            successful: Vec<String>,
-            #[allow(dead_code)]
-            failed: Vec<serde_json::Value>,
-        }
-
         let body = self.serialize(url_path, &batch_data)?;
 
-        let result: BatchOperationResult = self
+        let result: BatchResult = self
             .execute_with_retry(|| async {
                 let response = self
                     .add_format_headers(
@@ -791,16 +769,7 @@ impl HttpClient {
             })
             .await?;
 
-        // Convert IDs to Record objects with just the ID field
-        Ok(result
-            .successful
-            .into_iter()
-            .map(|id| {
-                let mut record = Record::new();
-                record.insert("id".to_string(), FieldType::String(id));
-                record
-            })
-            .collect())
+        Ok(result)
     }
 
     /// Batch delete records by IDs
@@ -811,7 +780,7 @@ impl HttpClient {
         token: &str,
         bypass_ripple: Option<bool>,
         transaction_id: Option<&str>,
-    ) -> Result<u64> {
+    ) -> Result<BatchResult> {
         let url_path = "/api/batch/delete/";
         let mut url = self.api_path_url(&["batch", "delete", collection])?;
 
@@ -840,16 +809,9 @@ impl HttpClient {
                 .collect(),
         };
 
-        #[derive(Deserialize)]
-        struct BatchOperationResult {
-            successful: Vec<String>,
-            #[allow(dead_code)]
-            failed: Vec<serde_json::Value>,
-        }
-
         let body = self.serialize(url_path, &batch_data)?;
 
-        let result: BatchOperationResult = self
+        let result: BatchResult = self
             .execute_with_retry(|| async {
                 let response = self
                     .add_format_headers(
@@ -866,7 +828,7 @@ impl HttpClient {
             })
             .await?;
 
-        Ok(result.successful.len() as u64)
+        Ok(result)
     }
 
     /// List all collections

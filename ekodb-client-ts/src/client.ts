@@ -4030,17 +4030,24 @@ export class EkoDBClient {
   // ========================================================================
 
   /**
-   * Check if a collection exists
+   * Check if a collection exists.
+   *
+   * Resolves `false` only when the server answered and the collection is not
+   * listed. Any other failure (a timeout, a 5xx, an expired token, a refused
+   * connection) rejects with the client's typed error, so an outage is never
+   * read as an absent collection.
+   *
+   * Cost: the answer comes from the full collection list
+   * (`GET /api/collections`), so each call is proportional to the number of
+   * collections on the deployment.
+   *
    * @param collection - Collection name to check
-   * @returns true if the collection exists, false otherwise
+   * @returns true if the collection exists, false if the server lists it as absent
+   * @throws when the server cannot be asked or answers an error
    */
   async collectionExists(collection: string): Promise<boolean> {
-    try {
-      const collections = await this.listCollections();
-      return collections.includes(collection);
-    } catch {
-      return false;
-    }
+    const collections = await this.listCollections();
+    return collections.includes(collection);
   }
 
   /**

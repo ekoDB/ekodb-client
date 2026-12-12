@@ -851,11 +851,187 @@ async fn test_batch_insert_success() {
         })
         .collect();
 
-    let result = client.batch_insert("users", records, None).await;
+    let result = client
+        .batch_insert("users", records, None)
+        .await
+        .expect("batch insert should succeed");
 
-    assert!(result.is_ok());
-    let inserted = result.unwrap();
-    assert_eq!(inserted.len(), 3);
+    assert_eq!(result.successful, vec!["id_1", "id_2", "id_3"]);
+    assert!(result.failed.is_empty());
+}
+
+#[tokio::test]
+async fn test_batch_insert_returns_refused_rows_with_reason() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+    let _batch_mock = server
+        .mock("POST", "/api/batch/insert/users")
+        .with_status(200)
+        .with_header("content-type", "application/json")
+        .with_body(
+            json!({
+                "successful": ["id_1", "id_3"],
+                "failed": [{"id": "id_2", "error": "role: invalid enum value"}]
+            })
+            .to_string(),
+        )
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    let records: Vec<Record> = (0..3)
+        .map(|i| {
+            let mut r = Record::new();
+            r.insert("name", format!("User {}", i));
+            r
+        })
+        .collect();
+
+    let result = client
+        .batch_insert("users", records, None)
+        .await
+        .expect("a partly refused batch is still a successful call");
+
+    assert_eq!(result.successful, vec!["id_1", "id_3"]);
+    assert_eq!(result.failed.len(), 1);
+    assert_eq!(result.failed[0].id.as_deref(), Some("id_2"));
+    assert_eq!(result.failed[0].error, "role: invalid enum value");
+}
+
+#[tokio::test]
+async fn test_batch_insert_keeps_refused_row_without_id() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+    let _batch_mock = server
+        .mock("POST", "/api/batch/insert/users")
+        .with_status(200)
+        .with_header("content-type", "application/json")
+        .with_body(
+            json!({
+                "successful": [],
+                "failed": [{"error": "missing required field: name"}]
+            })
+            .to_string(),
+        )
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    let mut r = Record::new();
+    r.insert("role", "admin");
+
+    let result = client
+        .batch_insert("users", vec![r], None)
+        .await
+        .expect("batch insert should succeed");
+
+    assert!(result.successful.is_empty());
+    assert_eq!(result.failed.len(), 1);
+    assert_eq!(result.failed[0].id, None);
+    assert_eq!(result.failed[0].error, "missing required field: name");
+}
+
+#[tokio::test]
+async fn test_batch_update_returns_refused_rows_with_reason() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+    let _batch_mock = server
+        .mock("PUT", "/api/batch/update/users")
+        .with_status(200)
+        .with_header("content-type", "application/json")
+        .with_body(
+            json!({
+                "successful": ["id_1"],
+                "failed": [{"id": "id_2", "error": "not found"}]
+            })
+            .to_string(),
+        )
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    let mut r = Record::new();
+    r.insert("name", "Renamed");
+    let updates = vec![("id_1".to_string(), r.clone()), ("id_2".to_string(), r)];
+
+    let result = client
+        .batch_update("users", updates, None)
+        .await
+        .expect("a partly refused batch is still a successful call");
+
+    assert_eq!(result.successful, vec!["id_1"]);
+    assert_eq!(result.failed.len(), 1);
+    assert_eq!(result.failed[0].id.as_deref(), Some("id_2"));
+    assert_eq!(result.failed[0].error, "not found");
+}
+
+#[tokio::test]
+async fn test_batch_delete_returns_refused_rows_with_reason() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+    let _batch_mock = server
+        .mock("DELETE", "/api/batch/delete/users")
+        .with_status(200)
+        .with_header("content-type", "application/json")
+        .with_body(
+            json!({
+                "successful": ["id_1"],
+                "failed": [{"id": "id_2", "error": "record is referenced"}]
+            })
+            .to_string(),
+        )
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    let ids = vec!["id_1".to_string(), "id_2".to_string()];
+
+    let result = client
+        .batch_delete("users", ids, None)
+        .await
+        .expect("a partly refused batch is still a successful call");
+
+    assert_eq!(result.successful, vec!["id_1"]);
+    assert_eq!(result.failed.len(), 1);
+    assert_eq!(result.failed[0].id.as_deref(), Some("id_2"));
+    assert_eq!(result.failed[0].error, "record is referenced");
+}
+
+#[tokio::test]
+async fn test_batch_insert_with_transaction_id_returns_refused_rows() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+    let _batch_mock = server
+        .mock("POST", "/api/batch/insert/users")
+        .match_query(Matcher::UrlEncoded(
+            "transaction_id".into(),
+            "tx_123".into(),
+        ))
+        .with_status(200)
+        .with_header("content-type", "application/json")
+        .with_body(
+            json!({
+                "successful": ["id_1"],
+                "failed": [{"id": "id_2", "error": "role: invalid enum value"}]
+            })
+            .to_string(),
+        )
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    let mut r = Record::new();
+    r.insert("name", "Alice");
+    let opts = ekodb_client::options::BatchInsertOptions::new().transaction_id("tx_123");
+
+    let result = client
+        .batch_insert_with_options("users", vec![r], opts)
+        .await
+        .expect("a partly refused staged batch is still a successful call");
+
+    assert_eq!(result.successful, vec!["id_1"]);
+    assert_eq!(result.failed.len(), 1);
+    assert_eq!(result.failed[0].error, "role: invalid enum value");
 }
 
 #[tokio::test]
@@ -881,10 +1057,71 @@ async fn test_batch_delete_success() {
     let client = create_test_client(&server).await;
 
     let ids = vec!["id_1".to_string(), "id_2".to_string()];
-    let result = client.batch_delete("users", ids, None).await;
+    let result = client
+        .batch_delete("users", ids, None)
+        .await
+        .expect("batch delete should succeed");
 
-    assert!(result.is_ok());
-    assert_eq!(result.unwrap(), 2);
+    assert_eq!(result.successful, vec!["id_1", "id_2"]);
+    assert!(result.failed.is_empty());
+}
+
+// ============================================================================
+// Collection existence (#491)
+// ============================================================================
+
+#[tokio::test]
+async fn test_collection_exists_true_when_listed() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+    let _list_mock = server
+        .mock("GET", "/api/collections")
+        .match_query(Matcher::Any)
+        .with_status(200)
+        .with_header("content-type", "application/json")
+        .with_body(json!({"collections": ["users", "orders"]}).to_string())
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    assert!(client.collection_exists("users").await.unwrap());
+}
+
+#[tokio::test]
+async fn test_collection_exists_false_when_server_answers_without_it() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+    let _list_mock = server
+        .mock("GET", "/api/collections")
+        .match_query(Matcher::Any)
+        .with_status(200)
+        .with_header("content-type", "application/json")
+        .with_body(json!({"collections": ["orders"]}).to_string())
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    assert!(!client.collection_exists("users").await.unwrap());
+}
+
+#[tokio::test]
+async fn test_collection_exists_propagates_server_error_not_false() {
+    let mut server = Server::new_async().await;
+    let _token_mock = mock_token_endpoint(&mut server);
+    let _list_mock = server
+        .mock("GET", "/api/collections")
+        .match_query(Matcher::Any)
+        .with_status(500)
+        .with_header("content-type", "application/json")
+        .with_body(json!({"error": "internal failure"}).to_string())
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+    assert!(
+        client.collection_exists("users").await.is_err(),
+        "a 5xx must surface as an error, never as an absent collection"
+    );
 }
 
 #[tokio::test]
@@ -984,7 +1221,9 @@ async fn test_batch_delete_with_transaction_id_sends_query_param() {
         result.is_ok(),
         "batch_delete_with_options failed: {result:?}"
     );
-    assert_eq!(result.unwrap(), 2);
+    let outcome = result.unwrap();
+    assert_eq!(outcome.successful, vec!["id_1", "id_2"]);
+    assert!(outcome.failed.is_empty());
 }
 
 // ============================================================================

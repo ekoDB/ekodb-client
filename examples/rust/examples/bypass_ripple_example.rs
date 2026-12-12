@@ -96,9 +96,17 @@ async fn run_examples(client: &Client) -> Result<(), Box<dyn std::error::Error>>
         Record::new().field("name", "Batch 2").field("price", 20),
     ];
     let batch_results = client.batch_insert(COLLECTION, records, Some(true)).await?;
+    // A batch returns the rows it wrote and the rows it refused, with the reason.
+    if !batch_results.failed.is_empty() {
+        println!(
+            "   {} rows refused: {:?}",
+            batch_results.failed.len(),
+            batch_results.failed
+        );
+    }
     println!(
         "   Batch inserted with bypass_ripple: {} records\n",
-        batch_results.len()
+        batch_results.successful.len()
     );
 
     // Upsert with bypass_ripple
