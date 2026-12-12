@@ -937,7 +937,11 @@ impl HttpClient {
     }
 
     /// List the query indexes on a collection with `GET /api/indexes/query/{collection}`.
-    pub async fn list_query_indexes(&self, collection: &str, token: &str) -> Result<Vec<QueryIndex>> {
+    pub async fn list_query_indexes(
+        &self,
+        collection: &str,
+        token: &str,
+    ) -> Result<Vec<QueryIndex>> {
         #[derive(Deserialize)]
         struct ListResponse {
             indexes: Vec<QueryIndex>,
