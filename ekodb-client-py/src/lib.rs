@@ -5593,7 +5593,6 @@ fn decimal_to_py(py: Python, s: &str) -> PyResult<Py<PyAny>> {
     Ok(dec.into())
 }
 
-/// Convert Rust Record to Python dict
 /// The dict every batch write returns: `successful` holds the IDs the server
 /// wrote, and `failed` holds each refused row as `{"id": <str or None>,
 /// "error": <str>}`. This matches the TypeScript client's `BatchOperationResult`,
@@ -5612,6 +5611,7 @@ fn batch_result_to_dict(py: Python, result: &RustBatchResult) -> PyResult<Py<PyA
     Ok(dict.into())
 }
 
+/// Convert Rust Record to Python dict
 fn record_to_dict(py: Python, record: &RustRecord) -> PyResult<Py<PyAny>> {
     let dict = PyDict::new(py);
 
