@@ -610,8 +610,8 @@ if result["failed"]:
         print(f"refused {row['id']}: {row['error']}")
 ```
 
-A batch call does not raise when the server refuses some rows: check `failed`.
-A refused row is never reported as written.
+A batch call does not raise when the server refuses some rows: check `failed`. A
+refused row is never reported as written.
 
 #### `await client.batch_insert(collection: str, records: list[dict], bypass_ripple: bool | None = None, transaction_id: str | None = None) -> dict`
 
