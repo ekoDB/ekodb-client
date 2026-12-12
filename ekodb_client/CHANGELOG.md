@@ -18,6 +18,15 @@ and this project adheres to
 
 ### Changed
 
+- **Breaking:** batch insert, update and delete (Rust and Python) return the
+  rows the server wrote and the rows it refused. Rust returns `BatchResult`
+  (`successful: Vec<String>` of IDs, `failed: Vec<BatchFailure>` with an
+  optional `id` and the server's `error`). Python returns a dict with the same
+  two keys. Before, insert and update returned the written records, delete
+  returned a count, and refused rows were dropped. Read `successful` where the
+  old code read the list or count, and check `failed` for refused rows.
+  TypeScript and Kotlin already returned this shape.
+
 - Documentation: the root and per-language READMEs lead with the platform
   positioning, a 60-second start and a solution-first index of working examples.
   The examples README places the solution-first catalog and quick links by
@@ -33,6 +42,16 @@ and this project adheres to
 - Public tree: the example transcripts and the Kotlin publishing script no
   longer carry a maintainer's home directory. The keyring path and the Python
   interpreter path are written as `$HOME/...`.
+
+### Fixed
+
+- `collection_exists` (Rust, and Python through the binding) and
+  `collectionExists` (TypeScript, Kotlin) return `false` only when the server
+  answered and the collection is absent. Any other failure is an error. The
+  TypeScript and Kotlin clients used to return `false` on every error, so a
+  timeout, a 5xx or an expired token read as an absent collection. Rust already
+  propagated errors. The check still lists the deployment's collections, so each
+  call is proportional to their number; this is documented, not changed.
 
 ## [0.39.0] - 2026-12-08
 
