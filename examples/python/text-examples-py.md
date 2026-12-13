@@ -3,7 +3,7 @@ make test-examples-python
 🔧 Ensuring maturin is available in .venv...
 🔨 Building wheel...
 🍹 Building a mixed python/rust project
-🐍 Found CPython 3.15 at /Users/tek/.local/bin/python3
+🐍 Found CPython 3.15 at $HOME/.local/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.8 support
 💻 Using `MACOSX_DEPLOYMENT_TARGET=11.0` for aarch64-apple-darwin by default
     Finished `release` profile [optimized] target(s) in 0.10s
