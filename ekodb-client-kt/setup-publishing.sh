@@ -62,7 +62,7 @@ ossrhPassword=$MAVEN_PASS
 # GPG Signing
 signing.keyId=1EBBB1C3
 signing.password=$GPG_PASS
-signing.secretKeyRingFile=/Users/tek/.gnupg/secring.gpg
+signing.secretKeyRingFile=$HOME/.gnupg/secring.gpg
 EOF
 
 echo -e "${GREEN}✅ Configuration saved to $GRADLE_PROPS${RESET}"

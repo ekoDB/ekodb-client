@@ -2201,7 +2201,7 @@ All projection examples completed successfully!
 🔧 Ensuring maturin is available in .venv...
 🔨 Building wheel...
 🍹 Building a mixed python/rust project
-🐍 Found CPython 3.15 at /Users/tek/.local/bin/python3
+🐍 Found CPython 3.15 at $HOME/.local/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.8 support
 💻 Using `MACOSX_DEPLOYMENT_TARGET=11.0` for aarch64-apple-darwin by default
     Finished `release` profile [optimized] target(s) in 0.10s
@@ -15182,7 +15182,7 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 🔧 Ensuring maturin is available in .venv...
 🔨 Building wheel...
 🍹 Building a mixed python/rust project
-🐍 Found CPython 3.15 at /Users/tek/.local/bin/python3
+🐍 Found CPython 3.15 at $HOME/.local/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.8 support
 💻 Using `MACOSX_DEPLOYMENT_TARGET=11.0` for aarch64-apple-darwin by default
     Finished `release` profile [optimized] target(s) in 0.10s
@@ -16819,7 +16819,7 @@ Result: {
 🔧 Ensuring maturin is available in .venv...
 🔨 Building wheel...
 🍹 Building a mixed python/rust project
-🐍 Found CPython 3.15 at /Users/tek/.local/bin/python3
+🐍 Found CPython 3.15 at $HOME/.local/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.8 support
 💻 Using `MACOSX_DEPLOYMENT_TARGET=11.0` for aarch64-apple-darwin by default
     Finished `release` profile [optimized] target(s) in 0.09s
@@ -17682,7 +17682,7 @@ Building complex workflows from small, reusable pieces...
 🔧 Ensuring maturin is available in .venv...
 🔨 Building wheel...
 🍹 Building a mixed python/rust project
-🐍 Found CPython 3.15 at /Users/tek/.local/bin/python3
+🐍 Found CPython 3.15 at $HOME/.local/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.8 support
 💻 Using `MACOSX_DEPLOYMENT_TARGET=11.0` for aarch64-apple-darwin by default
     Finished `release` profile [optimized] target(s) in 0.09s
