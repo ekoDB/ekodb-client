@@ -25,6 +25,8 @@ and this project adheres to
   v0.24.0 callouts.
 - Examples: the Python example requirements are pinned to exact versions, so
   every example run installs the same dependency set.
+- Build: the `audit-rust` Makefile note names the pinned cargo-audit version
+  (0.22.1) that the audit workflow installs.
 
 ## [0.39.0] - 2026-12-08
 
