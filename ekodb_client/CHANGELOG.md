@@ -28,6 +28,12 @@ and this project adheres to
 - Build: the `audit-rust` Makefile note names the pinned cargo-audit version
   (0.22.1) that the audit workflow installs.
 
+### Fixed
+
+- Public tree: the example transcripts and the Kotlin publishing script no
+  longer carry a maintainer's home directory. The keyring path and the Python
+  interpreter path are written as `$HOME/...`.
+
 ## [0.39.0] - 2026-12-08
 
 ### Security
