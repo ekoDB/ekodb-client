@@ -1676,7 +1676,7 @@ check-tls-profiles:
 	$(CARGO) clippy -p ekodb_client --all-targets --features native-tls -- -D warnings
 	$(CARGO) clippy -p ekodb_client --all-targets --no-default-features --features native-tls -- -D warnings
 
-# Advisories for every Rust lockfile; needs `cargo install cargo-audit --locked`.
+# Advisories for every Rust lockfile; needs `cargo install cargo-audit --version 0.22.1 --locked` (the version audit.yml installs).
 .PHONY: audit-rust
 audit-rust:
 	@for lock in Cargo.lock ekodb-client-py/Cargo.lock examples/rust/Cargo.lock; do \
