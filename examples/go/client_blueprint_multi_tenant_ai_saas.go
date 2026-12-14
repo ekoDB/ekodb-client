@@ -160,6 +160,12 @@ func refundExecuteFunction(label string) ekodb.UserFunction {
 
 // hasStatus reports whether err is an SDK HTTP error with the given status.
 func hasStatus(err error, code int) bool {
+	if code == 429 {
+		var rlErr *ekodb.RateLimitError
+		if errors.As(err, &rlErr) {
+			return true
+		}
+	}
 	var httpErr *ekodb.HTTPError
 	return errors.As(err, &httpErr) && httpErr.StatusCode == code
 }
@@ -232,7 +238,11 @@ func run() (runErr error) {
 	if err := godotenv.Load(); err != nil {
 		fmt.Println("No .env file found, using defaults")
 	}
-	client, err := ekodb.NewClient(getenv("API_BASE_URL", defaultBaseURL), getenv("API_BASE_KEY", defaultAPIKey))
+	client, err := ekodb.NewClientWithConfig(ekodb.ClientConfig{
+		BaseURL:     getenv("API_BASE_URL", defaultBaseURL),
+		APIKey:      getenv("API_BASE_KEY", defaultAPIKey),
+		ShouldRetry: false,
+	})
 	if err != nil {
 		return err
 	}
@@ -278,7 +288,7 @@ func run() (runErr error) {
 				"tenant_id": tenant,
 				"title":     t.title,
 				"body":      t.body,
-				"embedding": embedding,
+				"embedding": ekodb.FieldVector(embedding),
 			}); err != nil {
 				return err
 			}

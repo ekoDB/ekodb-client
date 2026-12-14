@@ -11,7 +11,7 @@ dotenv.config();
 
 const BASE_URL = process.env.API_BASE_URL || "http://localhost:8080";
 const API_KEY = process.env.API_BASE_KEY || "a-test-api-key-from-ekodb-0123456789";
-const TEST_COLLECTION = "functions_users_http_js";
+const TEST_COLLECTION = "fn_users_http_js";
 const FUNCTION_LABELS = [
   "get_active_users_http_js",
   "get_active_users_paginated_http_js",
