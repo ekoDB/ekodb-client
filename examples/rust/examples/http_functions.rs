@@ -11,7 +11,7 @@ use std::sync::OnceLock;
 use std::time::Duration;
 
 static AUTH_TOKEN: OnceLock<String> = OnceLock::new();
-const TEST_COLLECTION: &str = "functions_users_http_rs";
+const TEST_COLLECTION: &str = "fn_users_http_rs";
 const ACTIVE_LABEL: &str = "get_active_users_http_rs";
 const PAGINATED_LABEL: &str = "get_active_users_paginated_http_rs";
 const HIGH_SCORE_LABEL: &str = "get_high_scoring_active_users_http_rs";

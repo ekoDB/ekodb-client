@@ -18,7 +18,7 @@ load_dotenv(env_path)
 
 BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8080")
 API_KEY = os.getenv("API_BASE_KEY", "a-test-api-key-from-ekodb-0123456789")
-TEST_COLLECTION = "functions_users_http_py"
+TEST_COLLECTION = "fn_users_http_py"
 FUNCTION_LABELS = (
     "get_active_users_http_py",
     "get_active_users_paginated_http_py",
