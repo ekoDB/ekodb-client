@@ -140,7 +140,7 @@ private fun sweepFunction(label: String): UserFunction = UserFunction(
 )
 
 private fun Record.unwrapped(field: String): FieldType? =
-    this[field]?.let { (it as? FieldType.ObjectValue)?.value?.get("value") ?: it }
+    this[field]?.let { o -> (o as? FieldType.ObjectValue)?.value?.takeIf { it.containsKey("type") }?.get("value") ?: o }
 
 private fun Record.text(field: String): String? = (unwrapped(field) as? FieldType.StringValue)?.value
 

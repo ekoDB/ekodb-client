@@ -200,14 +200,14 @@ private fun refundExecuteFunction(label: String): UserFunction = UserFunction(
 )
 
 private fun Record.unwrapped(field: String): FieldType? =
-    this[field]?.let { (it as? FieldType.ObjectValue)?.value?.get("value") ?: it }
+    this[field]?.let { o -> (o as? FieldType.ObjectValue)?.value?.takeIf { it.containsKey("type") }?.get("value") ?: o }
 
 private fun Record.text(field: String): String? = (unwrapped(field) as? FieldType.StringValue)?.value
 
 private fun Record.id(): String = requireNotNull(text("id")) { "record has no id" }
 
 private fun JsonObject.text(key: String): String? =
-    this[key]?.let { ((it as? JsonObject)?.get("value") ?: it) as? JsonPrimitive }?.content
+    this[key]?.let { ((it as? JsonObject)?.takeIf { o -> o.containsKey("type") }?.get("value") ?: it) as? JsonPrimitive }?.content
 
 private fun gateParams(userId: String): Map<String, JsonElement> = mapOf(
     "tenant_id" to JsonPrimitive("acme"),
@@ -381,6 +381,7 @@ fun main() = runBlocking {
     val client = EkoDBClient.builder()
         .baseUrl(dotenv["API_BASE_URL"] ?: "http://localhost:8080")
         .apiKey(dotenv["API_BASE_KEY"] ?: "a-test-api-key-from-ekodb-0123456789")
+        .maxRetries(1) // surface the 429 immediately in the rate-limit demo
         .build()
     try {
         runSaasBlueprint(client)
