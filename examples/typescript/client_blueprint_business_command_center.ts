@@ -30,6 +30,7 @@ import {
   FieldTypeSchemaBuilder,
   SchemaBuilder,
   Stage,
+  getValue,
   type UserFunction,
 } from "@ekodb/ekodb-client";
 import * as dotenv from "dotenv";
@@ -267,26 +268,26 @@ async function buildSnapshot(
 
   const capacityByRegion = new Map<string, Record<string, any>>();
   for (const row of capacityResult.records) {
-    capacityByRegion.set(String(row.region), row);
+    capacityByRegion.set(String(getValue(row.region)), row);
   }
 
   const regions: RegionKpi[] = budgetResult.records.map((row) => {
-    const region = String(row.region);
+    const region = String(getValue(row.region));
     const capacity = capacityByRegion.get(region);
     return {
       region,
-      projects: Number(row.projects),
+      projects: Number(getValue(row.projects)),
       budget_burn_pct: percent(
-        Number(row.total_spent),
-        Number(row.total_budget),
+        Number(getValue(row.total_spent)),
+        Number(getValue(row.total_budget)),
       ),
       delivery_pct: percent(
-        Number(row.delivered_tasks),
-        Number(row.planned_tasks),
+        Number(getValue(row.delivered_tasks)),
+        Number(getValue(row.planned_tasks)),
       ),
       capacity_pct: percent(
-        Number(capacity?.allocated_hours ?? 0),
-        Number(capacity?.capacity_hours ?? 0),
+        Number(getValue(capacity?.allocated_hours) ?? 0),
+        Number(getValue(capacity?.capacity_hours) ?? 0),
       ),
     };
   });

@@ -51,6 +51,7 @@ from ekodb_client import (
     SchemaBuilder,
     Stage,
     field_vector,
+    get_value,
 )
 
 load_dotenv()
@@ -242,12 +243,12 @@ async def transition_refund(client, refund_id, next_status, actor):
     """Moves a refund to next_status after checking the state machine and the
     approval rule, then records who decided and writes the audit row."""
     current = await client.find_by_id(REFUNDS, refund_id)
-    current_status = current["status"]
+    current_status = get_value(current["status"])
     if next_status not in TRANSITIONS[current_status]:
         raise RuntimeError(
             f"refund {refund_id}: cannot move from {current_status} to {next_status}"
         )
-    if next_status == "approved" and actor == current["requested_by"]:
+    if next_status == "approved" and actor == get_value(current["requested_by"]):
         raise RuntimeError(f"refund {refund_id}: the requester cannot approve it")
     await client.update(
         REFUNDS, refund_id, {"status": next_status, "decided_by": actor}
@@ -255,7 +256,7 @@ async def transition_refund(client, refund_id, next_status, actor):
     await client.insert(
         AUDIT,
         {
-            "tenant_id": current["tenant_id"],
+            "tenant_id": get_value(current["tenant_id"]),
             "actor": actor,
             "action": f"refund_{next_status}",
             "target": refund_id,
@@ -266,11 +267,15 @@ async def transition_refund(client, refund_id, next_status, actor):
 async def execute_refund(client, execute_label, refund_id, actor):
     """Executes a refund only from the approved state, then through the stored function."""
     current = await client.find_by_id(REFUNDS, refund_id)
-    if current["status"] != "approved":
+    if get_value(current["status"]) != "approved":
         raise RuntimeError(f"refund {refund_id}: only an approved refund can execute")
     await client.call_function(
         execute_label,
-        {"refund_id": refund_id, "tenant_id": current["tenant_id"], "actor": actor},
+        {
+            "refund_id": refund_id,
+            "tenant_id": get_value(current["tenant_id"]),
+            "actor": actor,
+        },
     )
 
 
@@ -353,11 +358,11 @@ async def main():
         hits = await client.hybrid_search(
             ticket_collection("acme"), query_text, query_vector, 3
         )
-        if any(hit["tenant_id"] != "acme" for hit in hits):
+        if any(get_value(hit["tenant_id"]) != "acme" for hit in hits):
             raise RuntimeError("Search returned another tenant's tickets")
         print(f'Hybrid search "{query_text}" in acme: {len(hits)} hits')
         for hit in hits:
-            print(f"  - {hit['title']}")
+            print(f"  - {get_value(hit['title'])}")
         print("")
 
         print("--- 3. Refund approval state machine ---")
@@ -371,7 +376,7 @@ async def main():
                 "requested_by": "agent-8",
             },
         )
-        refund_id = str(refund["id"])
+        refund_id = str(get_value(refund["id"]))
 
         await expect_refused(
             "execute before approval",
@@ -408,7 +413,7 @@ async def main():
                 "requested_by": "agent-9",
             },
         )
-        second_id = str(second["id"])
+        second_id = str(get_value(second["id"]))
         await transition_refund(client, second_id, "rejected", "lead-3")
         await expect_refused(
             "approve after rejection",

@@ -153,10 +153,14 @@ private fun teamCapacityFunction(label: String): UserFunction = UserFunction(
     ),
 )
 
-private fun JsonObject.text(key: String): String = this[key]?.jsonPrimitive?.content.orEmpty()
+private fun JsonObject.unwrapped(key: String): JsonElement? =
+    this[key]?.let { (it as? JsonObject)?.get("value") ?: it }
+
+private fun JsonObject.text(key: String): String =
+    (unwrapped(key) as? JsonPrimitive)?.content.orEmpty()
 
 private fun JsonObject.number(key: String): Double =
-    this[key]?.jsonPrimitive?.content?.toDoubleOrNull() ?: 0.0
+    (unwrapped(key) as? JsonPrimitive)?.content?.toDoubleOrNull() ?: 0.0
 
 private fun percent(part: Double, whole: Double): Double {
     if (!part.isFinite() || !whole.isFinite() || whole <= 0.0) return 0.0

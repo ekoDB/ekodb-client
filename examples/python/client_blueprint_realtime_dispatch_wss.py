@@ -33,7 +33,13 @@ import os
 import time
 
 from dotenv import load_dotenv
-from ekodb_client import Client, FieldTypeSchemaBuilder, SchemaBuilder, Stage
+from ekodb_client import (
+    Client,
+    FieldTypeSchemaBuilder,
+    SchemaBuilder,
+    Stage,
+    get_value,
+)
 
 load_dotenv()
 
@@ -202,7 +208,7 @@ async def main():
             record = await client.insert(
                 ZONES, {"zone": zone, "active_jobs": 0, "capacity": 100}
             )
-            zone_ids[zone] = str(record["id"])
+            zone_ids[zone] = str(get_value(record["id"]))
         print("Zones ready: north, south.\n")
 
         print("--- 2. Subscribe to live job changes over WebSocket ---")
@@ -236,7 +242,7 @@ async def main():
                 "eta_minutes": 10,
             },
         )
-        late_id = str(late["id"])
+        late_id = str(get_value(late["id"]))
         # Match the update, not the insert that created the job.
         live_late = asyncio.create_task(
             next_mutation(
@@ -277,7 +283,7 @@ async def main():
                 assign_label,
                 {
                     "zone_id": zone_ids["north"],
-                    "job_id": str(burst_a["id"]),
+                    "job_id": str(get_value(burst_a["id"])),
                     "driver": "driver-8",
                 },
             ),
@@ -285,7 +291,7 @@ async def main():
                 assign_label,
                 {
                     "zone_id": zone_ids["north"],
-                    "job_id": str(burst_b["id"]),
+                    "job_id": str(get_value(burst_b["id"])),
                     "driver": "driver-9",
                 },
             ),
@@ -293,21 +299,23 @@ async def main():
                 assign_label,
                 {
                     "zone_id": zone_ids["south"],
-                    "job_id": str(on_time["id"]),
+                    "job_id": str(get_value(on_time["id"])),
                     "driver": "driver-10",
                 },
             ),
         )
         north = await client.find_by_id(ZONES, zone_ids["north"])
         south = await client.find_by_id(ZONES, zone_ids["south"])
+        north_active = get_value(north["active_jobs"])
+        south_active = get_value(south["active_jobs"])
         print(
-            f"Zone counters after the burst: north {north['active_jobs']}, "
-            f"south {south['active_jobs']}"
+            f"Zone counters after the burst: north {north_active}, "
+            f"south {south_active}"
         )
-        if north["active_jobs"] != 3 or south["active_jobs"] != 1:
+        if north_active != 3 or south_active != 1:
             raise RuntimeError(
-                f"Expected north 3 and south 1, got north {north['active_jobs']} "
-                f"and south {south['active_jobs']}"
+                f"Expected north 3 and south 1, got north {north_active} "
+                f"and south {south_active}"
             )
 
         print("\n--- 6. Scheduled sweep reroutes the late job ---")
@@ -319,7 +327,7 @@ async def main():
                 "enabled": True,
             }
         )
-        schedule_id = str(schedule["id"])
+        schedule_id = str(get_value(schedule["id"]))
         print(f"Schedule created (every minute): {schedule_id}")
 
         rerouted = asyncio.create_task(
@@ -331,11 +339,13 @@ async def main():
         await client.call_function(sweep_label)
         moved = await rerouted
         late_job = await client.find_by_id(JOBS, late_id)
+        late_status = get_value(late_job["status"])
+        late_driver = get_value(late_job["driver"])
         print(
-            f"Sweep ran ({moved['event']}). Late job is now {late_job['status']}, "
-            f"driver {late_job['driver']}."
+            f"Sweep ran ({moved['event']}). Late job is now {late_status}, "
+            f"driver {late_driver}."
         )
-        if late_job["status"] != "rerouted" or late_job["driver"] != "pool":
+        if late_status != "rerouted" or late_driver != "pool":
             raise RuntimeError(f"Late job was not rerouted: {late_job}")
     except Exception as error:
         primary_error = error

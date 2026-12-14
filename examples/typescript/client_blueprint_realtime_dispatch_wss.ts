@@ -33,6 +33,7 @@ import {
   SchemaBuilder,
   Stage,
   WebSocketClient,
+  getValue,
   queryExpression,
   type MutationNotification,
   type UserFunction,
@@ -197,7 +198,7 @@ async function main() {
         active_jobs: 0,
         capacity: 100,
       });
-      zoneIds.set(zone, String(record.id));
+      zoneIds.set(zone, String(getValue(record.id)));
     }
     console.log("Zones ready: north, south.\n");
 
@@ -237,7 +238,7 @@ async function main() {
       driver: "unassigned",
       eta_minutes: 10,
     });
-    const lateId = String(late.id);
+    const lateId = String(getValue(late.id));
     // Match the update, not the insert that created the job.
     const liveLate = nextMutation(
       (n) => n.event === "update" && n.recordIds.includes(lateId),
@@ -270,28 +271,30 @@ async function main() {
     await Promise.all([
       client.callFunction(assignLabel, {
         zone_id: zoneIds.get("north"),
-        job_id: String(burstA.id),
+        job_id: String(getValue(burstA.id)),
         driver: "driver-8",
       }),
       client.callFunction(assignLabel, {
         zone_id: zoneIds.get("north"),
-        job_id: String(burstB.id),
+        job_id: String(getValue(burstB.id)),
         driver: "driver-9",
       }),
       client.callFunction(assignLabel, {
         zone_id: zoneIds.get("south"),
-        job_id: String(onTime.id),
+        job_id: String(getValue(onTime.id)),
         driver: "driver-10",
       }),
     ]);
     const north = await client.findById(ZONES, zoneIds.get("north") as string);
     const south = await client.findById(ZONES, zoneIds.get("south") as string);
+    const northActive = getValue(north.active_jobs);
+    const southActive = getValue(south.active_jobs);
     console.log(
-      `Zone counters after the burst: north ${north.active_jobs}, south ${south.active_jobs}`,
+      `Zone counters after the burst: north ${northActive}, south ${southActive}`,
     );
-    if (north.active_jobs !== 3 || south.active_jobs !== 1) {
+    if (northActive !== 3 || southActive !== 1) {
       throw new Error(
-        `Expected north 3 and south 1, got north ${north.active_jobs} and south ${south.active_jobs}`,
+        `Expected north 3 and south 1, got north ${northActive} and south ${southActive}`,
       );
     }
 
@@ -302,7 +305,7 @@ async function main() {
       cron_expression: "0 * * * * *",
       enabled: true,
     });
-    scheduleId = String(schedule.id);
+    scheduleId = String(getValue(schedule.id));
     console.log(`Schedule created (every minute): ${scheduleId}`);
 
     const rerouted = nextMutation(
@@ -311,10 +314,12 @@ async function main() {
     await client.callFunction(sweepLabel);
     const moved = await rerouted;
     const lateJob = await client.findById(JOBS, lateId);
+    const lateStatus = getValue(lateJob.status);
+    const lateDriver = getValue(lateJob.driver);
     console.log(
-      `Sweep ran (${moved.event}). Late job is now ${lateJob.status}, driver ${lateJob.driver}.`,
+      `Sweep ran (${moved.event}). Late job is now ${lateStatus}, driver ${lateDriver}.`,
     );
-    if (lateJob.status !== "rerouted" || lateJob.driver !== "pool") {
+    if (lateStatus !== "rerouted" || lateDriver !== "pool") {
       throw new Error(`Late job was not rerouted: ${JSON.stringify(lateJob)}`);
     }
   } catch (error) {
