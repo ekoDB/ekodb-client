@@ -227,8 +227,8 @@ TypeScript, Go, Kotlin). This includes:
 **Admin-only endpoints intentionally excluded from clients:** `explain_query`
 and the three search-index explain helpers (`explain_text_search`,
 `explain_vector_search`, `explain_hybrid_search`). These live on the server-side
-admin surface. Query index management is supported in the clients (see section 1
-below).
+admin surface. Query index management is also admin-only, and the clients expose
+it to admin keys (see section 1 below).
 
 **Atomic KV primitives intentionally not exposed as direct client methods:**
 `kv_increment` and `kv_set_if_absent` exist on the server but are reachable only
@@ -480,8 +480,8 @@ both:
 Search-index administration and query explain plans belong to server tooling
 rather than the application SDKs. The endpoint inventory is retained here to
 explain the boundary; the signatures in older revisions were proposals, not
-shipped client methods. Query index management is a supported client surface
-(section 1).
+shipped client methods. Query index management is a supported client surface for
+admin keys (section 1).
 
 ---
 
@@ -492,8 +492,9 @@ shipped client methods. Query index management is a supported client surface
 Query indexes optimize database queries by pre-building indexes on specific
 fields. A query index is single-field or composite (several fields, in order),
 Hash or BTree, and may be `unique`, which refuses a write that repeats an
-existing combination of values. Query execution plan analysis (`explain`) is not
-a client surface.
+existing combination of values. The three query index endpoints are admin-only,
+so the clients need an API key with admin rights to use them. Query execution
+plan analysis (`explain`) is not a client surface.
 
 ### Server Endpoints
 
