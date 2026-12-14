@@ -573,6 +573,9 @@ client.delete_collection("old_data").await?;
 
 ### Query Indexes
 
+The query index helpers call admin-only endpoints, so they need an API key with
+admin rights; an ordinary key cannot use them.
+
 ```rust
 use ekodb_client::{QueryIndexRequest, QueryIndexType};
 
