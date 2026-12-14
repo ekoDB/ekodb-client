@@ -19,8 +19,9 @@ and this project adheres to
   that already exists, or for a unique index over records that already repeat a
   combination, surfaces as the client's API error with the server's message. A
   blank label, no fields, an empty field name, or a field name containing `+` is
-  refused before any request is sent. The Go client follows in a separate
-  change.
+  refused before any request is sent. The helpers call admin-only endpoints, so
+  they need an API key with admin rights; an ordinary key cannot use them. The
+  Go client follows in a separate change.
 - Examples: four end-to-end business blueprints that combine several primitives,
   in TypeScript, Python, Go, Rust and Kotlin: a business command center, a
   multi-tenant AI SaaS with an app-level refund approval gate, realtime dispatch
