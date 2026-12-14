@@ -277,8 +277,8 @@ private suspend fun attempt(cleanupErrors: MutableList<Exception>, action: suspe
 }
 
 private suspend fun runSaasBlueprint(client: EkoDBClient) {
-    val gateLabel = "blueprint_saas_search_gate_kt_$RUN_ID"
-    val executeLabel = "blueprint_saas_refund_execute_kt_$RUN_ID"
+    val gateLabel = "bp_gate_kt_$RUN_ID"
+    val executeLabel = "bp_refund_kt_$RUN_ID"
     val collections = TENANTS.map { ticketCollection(it) } + listOf(REFUNDS, AUDIT)
     val labels = listOf(gateLabel, executeLabel)
 

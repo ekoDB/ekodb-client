@@ -51,7 +51,7 @@ const API_KEY =
   process.env.API_BASE_KEY || "a-test-api-key-from-ekodb-0123456789";
 
 const RUN_ID = `${process.pid}_${Date.now()}`;
-const TARGET = `blueprint_tdd_order_intake_${RUN_ID}`;
+const TARGET = `bp_intake_${RUN_ID}`;
 const TEST_FUNCTION = `test_${TARGET}`;
 const FIXTURES = `test_${TARGET}_fixtures`;
 const ORDERS = "blueprint_tdd_orders_ts";

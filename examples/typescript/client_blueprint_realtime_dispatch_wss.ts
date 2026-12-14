@@ -158,8 +158,8 @@ async function main() {
   const client = new EkoDBClient(BASE_URL, API_KEY);
   await client.init();
 
-  const assignLabel = `blueprint_dispatch_assign_ts_${RUN_ID}`;
-  const sweepLabel = `blueprint_dispatch_sweep_ts_${RUN_ID}`;
+  const assignLabel = `bp_assign_ts_${RUN_ID}`;
+  const sweepLabel = `bp_sweep_ts_${RUN_ID}`;
   const labels = [assignLabel, sweepLabel];
   let scheduleId: string | undefined;
   let ws: WebSocketClient | undefined;
@@ -297,7 +297,7 @@ async function main() {
 
     console.log("\n--- 6. Scheduled sweep reroutes the late job ---");
     const schedule = await client.createSchedule({
-      name: `blueprint_dispatch_sweep_${RUN_ID}`,
+      name: `bp_sweep_${RUN_ID}`,
       function_label: sweepLabel,
       cron_expression: "0 * * * * *",
       enabled: true,

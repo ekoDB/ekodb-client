@@ -215,8 +215,8 @@ func run() (runErr error) {
 		return err
 	}
 
-	assignLabel := "blueprint_dispatch_assign_go_" + runID
-	sweepLabel := "blueprint_dispatch_sweep_go_" + runID
+	assignLabel := "bp_assign_go_" + runID
+	sweepLabel := "bp_sweep_go_" + runID
 	labels := []string{assignLabel, sweepLabel}
 	var scheduleID string
 	var conn *websocket.Conn
@@ -425,7 +425,7 @@ func run() (runErr error) {
 
 	fmt.Println("\n--- 6. Scheduled sweep reroutes the late job ---")
 	schedule, err := client.CreateSchedule(map[string]interface{}{
-		"name":            "blueprint_dispatch_sweep_" + runID,
+		"name":            "bp_sweep_" + runID,
 		"function_label":  sweepLabel,
 		"cron_expression": "0 * * * * *",
 		"enabled":         true,

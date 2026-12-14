@@ -180,8 +180,8 @@ func run() (runErr error) {
 		return err
 	}
 
-	budgetLabel := "blueprint_cc_budget_by_region_go_" + runID
-	capacityLabel := "blueprint_cc_team_capacity_go_" + runID
+	budgetLabel := "bp_budget_go_" + runID
+	capacityLabel := "bp_cap_go_" + runID
 	functionLabels := []string{budgetLabel, capacityLabel}
 	var chatID string
 	defer func() {

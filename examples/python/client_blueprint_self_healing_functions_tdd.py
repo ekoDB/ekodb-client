@@ -56,7 +56,7 @@ BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8080")
 API_KEY = os.getenv("API_BASE_KEY", "a-test-api-key-from-ekodb-0123456789")
 
 RUN_ID = f"{os.getpid()}_{int(time.time() * 1000)}"
-TARGET = f"blueprint_tdd_order_intake_{RUN_ID}"
+TARGET = f"bp_intake_{RUN_ID}"
 TEST_FUNCTION = f"test_{TARGET}"
 FIXTURES = f"test_{TARGET}_fixtures"
 ORDERS = "blueprint_tdd_orders_py"

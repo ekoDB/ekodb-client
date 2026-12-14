@@ -325,7 +325,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         std::process::id(),
         chrono::Utc::now().timestamp_millis()
     );
-    let target = format!("blueprint_tdd_order_intake_{run_id}");
+    let target = format!("bp_intake_{run_id}");
     let names = RunNames {
         test_function: format!("test_{target}"),
         fixtures: format!("test_{target}_fixtures"),

@@ -298,8 +298,8 @@ async def main():
 
     client = Client.new(BASE_URL, API_KEY)
 
-    gate_label = f"blueprint_saas_search_gate_ts_{RUN_ID}"
-    execute_label = f"blueprint_saas_refund_execute_ts_{RUN_ID}"
+    gate_label = f"bp_gate_ts_{RUN_ID}"
+    execute_label = f"bp_refund_ts_{RUN_ID}"
     collections = [ticket_collection(tenant) for tenant in TENANTS] + [REFUNDS, AUDIT]
     labels = [gate_label, execute_label]
     primary_error = None

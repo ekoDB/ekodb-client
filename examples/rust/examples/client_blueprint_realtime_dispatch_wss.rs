@@ -233,8 +233,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
         std::process::id(),
         chrono::Utc::now().timestamp_millis()
     );
-    let assign_label = format!("blueprint_dispatch_assign_rs_{run_id}");
-    let sweep_label = format!("blueprint_dispatch_sweep_rs_{run_id}");
+    let assign_label = format!("bp_assign_rs_{run_id}");
+    let sweep_label = format!("bp_sweep_rs_{run_id}");
     let mut schedule_id: Option<String> = None;
     let mut ws: Option<WebSocketClient> = None;
     let mut subscribed = false;
@@ -382,7 +382,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         println!("\n--- 6. Scheduled sweep reroutes the late job ---");
         let schedule = client
             .create_schedule(json!({
-                "name": format!("blueprint_dispatch_sweep_{run_id}"),
+                "name": format!("bp_sweep_{run_id}"),
                 "function_label": sweep_label,
                 "cron_expression": "0 * * * * *",
                 "enabled": true,
