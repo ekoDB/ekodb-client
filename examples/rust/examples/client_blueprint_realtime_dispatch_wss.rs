@@ -174,8 +174,12 @@ fn record_id(record: &Record) -> Result<String, Box<dyn Error>> {
         .to_string())
 }
 
-fn integer(row: &Value, field: &str) -> i64 {
-    row[field].as_i64().unwrap_or(-1)
+fn integer(record: &Record, field: &str) -> i64 {
+    match record.get(field) {
+        Some(FieldType::Integer(n)) => *n,
+        Some(FieldType::Float(f)) => *f as i64,
+        _ => -1,
+    }
 }
 
 async fn insert_zone(client: &Client, zone: &str) -> Result<String, Box<dyn Error>> {
@@ -363,8 +367,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
                 ])),
             ),
         )?;
-        let north = serde_json::to_value(client.find_by_id(ZONES, &north_id, None).await?)?;
-        let south = serde_json::to_value(client.find_by_id(ZONES, &south_id, None).await?)?;
+        let north = client.find_by_id(ZONES, &north_id, None).await?;
+        let south = client.find_by_id(ZONES, &south_id, None).await?;
         let north_jobs = integer(&north, "active_jobs");
         let south_jobs = integer(&south, "active_jobs");
         println!("Zone counters after the burst: north {north_jobs}, south {south_jobs}");
@@ -396,17 +400,17 @@ async fn main() -> Result<(), Box<dyn Error>> {
             notification.event == "update" && notification.record_ids.contains(&late_id)
         })
         .await?;
-        let late_job = serde_json::to_value(client.find_by_id(JOBS, &late_id, None).await?)?;
+        let late_job = client.find_by_id(JOBS, &late_id, None).await?;
         println!(
             "Sweep ran ({}). Late job is now {}, driver {}.",
             moved.event,
-            late_job["status"].as_str().unwrap_or_default(),
-            late_job["driver"].as_str().unwrap_or_default()
+            late_job.get_string("status").unwrap_or_default(),
+            late_job.get_string("driver").unwrap_or_default()
         );
-        if late_job["status"].as_str() != Some("rerouted")
-            || late_job["driver"].as_str() != Some("pool")
+        if late_job.get_string("status") != Some("rerouted")
+            || late_job.get_string("driver") != Some("pool")
         {
-            return Err(format!("Late job was not rerouted: {late_job}").into());
+            return Err(format!("Late job was not rerouted: {late_job:?}").into());
         }
         Ok(())
     }
