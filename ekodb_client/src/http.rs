@@ -14,8 +14,8 @@ use crate::retry::RetryPolicy;
 use crate::schema::{CollectionMetadata, Schema, SchemaConstraintUpdate};
 use crate::search::{DistinctValuesQuery, DistinctValuesResponse, SearchQuery, SearchResponse};
 use crate::types::{
-    BatchResult, FieldType, Query, QueryIndex, QueryIndexRequest, Record,
-    RestoreCollectionResult, ScheduleStats, SerializationFormat,
+    BatchResult, FieldType, Query, QueryIndex, QueryIndexRequest, Record, RestoreCollectionResult,
+    ScheduleStats, SerializationFormat,
 };
 use reqwest::{Response, StatusCode};
 use serde::{Deserialize, Serialize};
