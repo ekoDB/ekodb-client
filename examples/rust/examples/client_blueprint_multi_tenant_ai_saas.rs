@@ -259,8 +259,8 @@ fn record_id(record: &Record) -> Result<String, Box<dyn Error>> {
         .to_string())
 }
 
-fn text(row: &Value, field: &str) -> String {
-    row[field].as_str().unwrap_or_default().to_string()
+fn text(record: &Record, field: &str) -> String {
+    record.get_string(field).unwrap_or_default().to_string()
 }
 
 /// True when a stored-function call failed with the given HTTP status. A stored
@@ -277,7 +277,7 @@ async fn transition_refund(
     next: &str,
     actor: &str,
 ) -> Result<(), Box<dyn Error>> {
-    let current = serde_json::to_value(client.find_by_id(REFUNDS, refund_id, None).await?)?;
+    let current = client.find_by_id(REFUNDS, refund_id, None).await?;
     let from = text(&current, "status");
     if !allowed_transitions(&from)
         .iter()
@@ -285,7 +285,7 @@ async fn transition_refund(
     {
         return Err(format!("refund {refund_id}: cannot move from {from} to {next}").into());
     }
-    if next == "approved" && current["requested_by"].as_str() == Some(actor) {
+    if next == "approved" && current.get_string("requested_by") == Some(actor) {
         return Err(format!("refund {refund_id}: the requester cannot approve it").into());
     }
     let tenant = text(&current, "tenant_id");
@@ -319,8 +319,8 @@ async fn execute_refund(
     refund_id: &str,
     actor: &str,
 ) -> Result<(), Box<dyn Error>> {
-    let current = serde_json::to_value(client.find_by_id(REFUNDS, refund_id, None).await?)?;
-    if current["status"].as_str() != Some("approved") {
+    let current = client.find_by_id(REFUNDS, refund_id, None).await?;
+    if current.get_string("status") != Some("approved") {
         return Err(format!("refund {refund_id}: only an approved refund can execute").into());
     }
     let tenant = text(&current, "tenant_id");
