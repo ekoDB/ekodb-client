@@ -1320,7 +1320,7 @@ class EkoDBClientTest {
                 QueryIndexRequest(label = "x", fields = listOf("person_id", "   "))
             )
         }
-        assertEquals("A query index field name cannot be empty", ex.message)
+        assertEquals("A query index field cannot be empty", ex.message)
         assertEquals(0, requests, "a refused field name sends nothing, not even the token exchange")
     }
 

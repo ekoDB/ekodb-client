@@ -262,10 +262,10 @@ const QUERY_INDEX_KEY_SEPARATOR = "+";
  */
 function queryIndexKey(fields: string[]): string {
   if (fields.length === 0)
-    throw new Error("A query index needs at least one field");
+    throw new Error("A query index covers at least one field");
   for (const field of fields) {
     if (field.trim() === "")
-      throw new Error("A query index field name cannot be empty");
+      throw new Error("A query index field cannot be empty");
     if (field.includes(QUERY_INDEX_KEY_SEPARATOR))
       throw new Error(
         `A query index field name cannot contain '${QUERY_INDEX_KEY_SEPARATOR}': ${field}`,

@@ -209,7 +209,7 @@ describe("createQueryIndex", () => {
 
     await expect(
       client.createQueryIndex("memberships", { label: "x", fields: [] }),
-    ).rejects.toThrow("A query index needs at least one field");
+    ).rejects.toThrow("A query index covers at least one field");
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
@@ -221,7 +221,7 @@ describe("createQueryIndex", () => {
         label: "x",
         fields: ["person_id", ""],
       }),
-    ).rejects.toThrow("A query index field name cannot be empty");
+    ).rejects.toThrow("A query index field cannot be empty");
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
@@ -314,7 +314,7 @@ describe("createQueryIndex is sent once", () => {
         label: "x",
         fields: ["person_id", "   "],
       }),
-    ).rejects.toThrow("A query index field name cannot be empty");
+    ).rejects.toThrow("A query index field cannot be empty");
     expect(mockFetch).not.toHaveBeenCalled();
   });
 });
@@ -389,7 +389,7 @@ describe("deleteQueryIndex", () => {
     const client = createTestClient();
 
     await expect(client.deleteQueryIndex("memberships", [])).rejects.toThrow(
-      "A query index needs at least one field",
+      "A query index covers at least one field",
     );
     await expect(
       client.deleteQueryIndex("memberships", ["a+b"]),
