@@ -62,13 +62,10 @@ func run() (runErr error) {
 		return err
 	}
 	owned = true
-	fmt.Printf("✓ Batch inserted %d records\n", len(inserted))
+	fmt.Printf("✓ Batch inserted %d records (%d failed)\n", len(inserted.Successful), len(inserted.Failed))
 
 	// Collect IDs
-	ids := make([]string, len(inserted))
-	for i, rec := range inserted {
-		ids[i] = rec["id"].(string)
-	}
+	ids := inserted.Successful
 
 	// Verify
 	limit := 100
@@ -92,16 +89,16 @@ func run() (runErr error) {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("✓ Batch updated %d records\n", len(updated))
+	fmt.Printf("✓ Batch updated %d records (%d failed)\n", len(updated.Successful), len(updated.Failed))
 
 	// Example 3: Batch Delete
 	fmt.Println("\n=== Batch Delete ===")
 	deleteIDs := ids[:3]
-	deletedCount, err := client.BatchDelete(collection, deleteIDs)
+	deletedResult, err := client.BatchDelete(collection, deleteIDs)
 	if err != nil {
 		return err
 	}
-	fmt.Printf("✓ Batch deleted %d records\n", deletedCount)
+	fmt.Printf("✓ Batch deleted %d records (%d failed)\n", len(deletedResult.Successful), len(deletedResult.Failed))
 
 	// Cleanup: Delete the collection
 	fmt.Println("\n=== Cleanup ===")
