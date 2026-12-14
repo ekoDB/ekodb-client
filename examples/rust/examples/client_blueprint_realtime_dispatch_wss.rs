@@ -178,6 +178,11 @@ fn integer(record: &Record, field: &str) -> i64 {
     match record.get(field) {
         Some(FieldType::Integer(n)) => *n,
         Some(FieldType::Float(f)) => *f as i64,
+        Some(FieldType::Object(map)) => match map.get("value") {
+            Some(FieldType::Integer(n)) => *n,
+            Some(FieldType::Float(f)) => *f as i64,
+            _ => -1,
+        },
         _ => -1,
     }
 }

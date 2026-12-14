@@ -272,11 +272,11 @@ fn rows(result: &FunctionResult) -> Result<Vec<Value>, serde_json::Error> {
 }
 
 fn number(row: &Value, field: &str) -> f64 {
-    row[field].as_f64().unwrap_or(0.0)
+    ekodb_client::get_float_value(&row[field]).unwrap_or(0.0)
 }
 
 fn text(row: &Value, field: &str) -> String {
-    row[field].as_str().unwrap_or_default().to_string()
+    ekodb_client::get_string_value(&row[field]).unwrap_or_default()
 }
 
 /// Runs both stored functions and derives the per-region percentages.
