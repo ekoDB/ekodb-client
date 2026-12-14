@@ -264,7 +264,7 @@ function queryIndexKey(fields: string[]): string {
   if (fields.length === 0)
     throw new Error("A query index needs at least one field");
   for (const field of fields) {
-    if (field === "")
+    if (field.trim() === "")
       throw new Error("A query index field name cannot be empty");
     if (field.includes(QUERY_INDEX_KEY_SEPARATOR))
       throw new Error(
@@ -1244,7 +1244,12 @@ export class EkoDBClient {
   }
 
   /**
-   * Make an HTTP request to the ekoDB API with retry logic
+   * Make an HTTP request to the ekoDB API with retry logic.
+   *
+   * `sendOnce` marks a request the server must receive at most once (a query
+   * index create, whose lost response would otherwise retry into a false 409).
+   * It disables the 429, 503 and transport retries. The 401 token refresh still
+   * runs: a 401 means the handler never ran.
    */
   protected async makeRequest<T>(
     method: string,
@@ -1253,6 +1258,7 @@ export class EkoDBClient {
     attempt: number = 0,
     forceJson: boolean = false,
     readDeleteResponse: boolean = false,
+    sendOnce: boolean = false,
   ): Promise<T> {
     // With an API key a cached token is sent as it is. With a token source it
     // is replaced first when it is within 60s of its expiry.
@@ -1343,7 +1349,7 @@ export class EkoDBClient {
           response.headers.get("retry-after"),
         );
 
-        if (this.shouldRetry && attempt < this.maxRetries) {
+        if (!sendOnce && this.shouldRetry && attempt < this.maxRetries) {
           // Honor the server's Retry-After, but cap it so a hostile/large value
           // can't pin the client for minutes.
           const wait = Math.min(retryAfter, 60);
@@ -1356,6 +1362,7 @@ export class EkoDBClient {
             attempt + 1,
             forceJson,
             readDeleteResponse,
+            sendOnce,
           );
         }
 
@@ -1374,12 +1381,14 @@ export class EkoDBClient {
           attempt + 1,
           forceJson,
           readDeleteResponse,
+          sendOnce,
         );
       }
 
       // Handle service unavailable (503)
       if (
         response.status === 503 &&
+        !sendOnce &&
         this.shouldRetry &&
         attempt < this.maxRetries
       ) {
@@ -1395,6 +1404,7 @@ export class EkoDBClient {
           attempt + 1,
           forceJson,
           readDeleteResponse,
+          sendOnce,
         );
       }
 
@@ -1451,9 +1461,11 @@ export class EkoDBClient {
       }
 
       // Handle network errors with retry. A call on an existing transaction is
-      // not re-sent: the failed attempt may have reached the server.
+      // not re-sent: the failed attempt may have reached the server. Neither is
+      // a send-once request, whose failed attempt may have been handled.
       if (
         error instanceof TypeError &&
+        !sendOnce &&
         this.shouldRetry &&
         attempt < this.maxRetries &&
         !actsOnExistingTransaction(method, path)
@@ -1470,6 +1482,7 @@ export class EkoDBClient {
           attempt + 1,
           forceJson,
           readDeleteResponse,
+          sendOnce,
         );
       }
 
@@ -2365,6 +2378,8 @@ export class EkoDBClient {
     if (request.label.trim() === "")
       throw new Error("A query index needs a label");
     queryIndexKey(request.fields);
+    // A create is sent once, as commit_transaction is: a lost response retried
+    // would answer 409 for the index it already made.
     const result = await this.makeRequest<{ index: QueryIndex }>(
       "POST",
       `/api/indexes/query/${encodeURIComponent(collection)}`,
@@ -2375,8 +2390,10 @@ export class EkoDBClient {
         unique: request.unique ?? false,
         sparse: request.sparse ?? false,
       },
-      0,
-      true, // Query indexes are JSON routes
+      0, // attempt
+      true, // forceJson: query indexes are JSON routes
+      false, // readDeleteResponse
+      true, // sendOnce
     );
     return result.index;
   }

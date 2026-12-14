@@ -1299,6 +1299,31 @@ class EkoDBClientTest {
         assertTrue(ex.message?.contains("429") == true, "expected 429 in message, got: ${ex.message}")
     }
 
+    @Test
+    fun `createQueryIndex refuses a whitespace-only field name before sending any request`() = runBlocking {
+        var requests = 0
+        val mockEngine = MockEngine { _ ->
+            requests++
+            respond(content = "{}", status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
+        }
+        val mockHttpClient = HttpClient(mockEngine) {
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; isLenient = true }) }
+        }
+        val client = EkoDBClient.builder()
+            .baseUrl(testBaseUrl).apiKey(testApiKey).httpClient(mockHttpClient).build()
+
+        // Rust and Python refuse a whitespace-only field name; so does every client.
+        val ex = assertFailsWith<IllegalArgumentException> {
+            client.createQueryIndex(
+                "memberships",
+                QueryIndexRequest(label = "x", fields = listOf("person_id", "   "))
+            )
+        }
+        assertEquals("A query index field name cannot be empty", ex.message)
+        assertEquals(0, requests, "a refused field name sends nothing, not even the token exchange")
+    }
+
     // ========================================================================
     // executeTool Tests
     // ========================================================================

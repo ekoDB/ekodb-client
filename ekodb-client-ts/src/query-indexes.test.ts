@@ -238,6 +238,87 @@ describe("createQueryIndex", () => {
   });
 });
 
+describe("createQueryIndex is sent once", () => {
+  /** A client with retries enabled, as a default client is: the create must still go out once. */
+  function retryingClient(): EkoDBClient {
+    return new EkoDBClient({
+      baseURL: "http://localhost:8080",
+      apiKey: "test-api-key",
+      format: SerializationFormat.Json,
+      shouldRetry: true,
+      maxRetries: 3,
+    });
+  }
+
+  const createRequest = {
+    label: "memberships_person_club",
+    fields: ["person_id", "club_id"],
+    unique: true,
+  };
+
+  beforeEach(() => {
+    mockFetch.mockReset();
+  });
+
+  it("does not re-send a create the server throttles with 429", async () => {
+    const client = retryingClient();
+    mockTokenResponse();
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 429,
+      json: async () => ({}),
+      text: async () => "rate limited",
+      headers: new Headers({ "retry-after": "0" }),
+    });
+
+    await expect(
+      client.createQueryIndex("memberships", createRequest),
+    ).rejects.toThrow();
+    // Call 0 is the token exchange; the create is exactly one send.
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not re-send a create the server answers 503", async () => {
+    const client = retryingClient();
+    mockTokenResponse();
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 503,
+      json: async () => ({}),
+      text: async () => "unavailable",
+      headers: new Headers(),
+    });
+
+    await expect(
+      client.createQueryIndex("memberships", createRequest),
+    ).rejects.toThrow();
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not re-send a create whose transport failed", async () => {
+    const client = retryingClient();
+    mockTokenResponse();
+    mockFetch.mockRejectedValueOnce(new TypeError("fetch failed"));
+
+    await expect(
+      client.createQueryIndex("memberships", createRequest),
+    ).rejects.toThrow();
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("refuses a whitespace-only field name before sending any request, as Rust and Python do", async () => {
+    const client = retryingClient();
+
+    await expect(
+      client.createQueryIndex("memberships", {
+        label: "x",
+        fields: ["person_id", "   "],
+      }),
+    ).rejects.toThrow("A query index field name cannot be empty");
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+});
+
 describe("listQueryIndexes", () => {
   beforeEach(() => {
     mockFetch.mockReset();
