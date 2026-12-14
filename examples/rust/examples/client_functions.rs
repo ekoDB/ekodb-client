@@ -7,7 +7,7 @@ use ekodb_client::{
 };
 use std::{collections::HashMap, env};
 
-const TEST_COLLECTION: &str = "functions_users_client_rs";
+const TEST_COLLECTION: &str = "fn_users_client_rs";
 const ACTIVE_LABEL: &str = "get_active_users_client_rs";
 const STATUS_LABEL: &str = "get_users_by_status_client_rs";
 const STATS_LABEL: &str = "user_stats_client_rs";

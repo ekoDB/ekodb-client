@@ -27,7 +27,7 @@ var (
 	authToken string
 )
 
-const testCollection = "functions_users_http_go"
+const testCollection = "fn_users_http_go"
 const activeLabel = "get_active_users_http_go"
 const paginatedLabel = "get_active_users_paginated_http_go"
 const statsLabel = "user_stats_http_go"

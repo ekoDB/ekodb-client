@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	functionsCollection = "functions_users_client_go"
+	functionsCollection = "fn_users_client_go"
 	activeUsersLabel    = "get_active_users_client_go"
 	usersByStatusLabel  = "get_users_by_status_client_go"
 	userStatsLabel      = "user_stats_client_go"

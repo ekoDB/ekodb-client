@@ -14,7 +14,7 @@ import * as dotenv from "dotenv";
 
 dotenv.config();
 
-const COLLECTION = "functions_users_client_ts";
+const COLLECTION = "fn_users_client_ts";
 const ACTIVE_LABEL = "get_active_users_client_ts";
 const STATUS_LABEL = "get_users_by_status_client_ts";
 const STATS_LABEL = "user_stats_client_ts";
