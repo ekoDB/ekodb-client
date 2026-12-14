@@ -139,9 +139,12 @@ private fun sweepFunction(label: String): UserFunction = UserFunction(
     ),
 )
 
-private fun Record.text(field: String): String? = (this[field] as? FieldType.StringValue)?.value
+private fun Record.unwrapped(field: String): FieldType? =
+    this[field]?.let { (it as? FieldType.ObjectValue)?.value?.get("value") ?: it }
 
-private fun Record.long(field: String): Long? = (this[field] as? FieldType.IntegerValue)?.value
+private fun Record.text(field: String): String? = (unwrapped(field) as? FieldType.StringValue)?.value
+
+private fun Record.long(field: String): Long? = (unwrapped(field) as? FieldType.IntegerValue)?.value
 
 private fun Record.id(): String = requireNotNull(text("id")) { "record has no id" }
 
