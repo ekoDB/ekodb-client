@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Kotlin blueprint examples: the `unwrapped` helpers now unwrap only a typed
+  wrapper carrying both `type` and `value`, and the multi-tenant rate-limit demo
+  builds its client with `maxRetries(1)` so the 429 is observed immediately
+  (#502).
+
 ## [0.40.0] - 2026-12-14
 
 ### Added
