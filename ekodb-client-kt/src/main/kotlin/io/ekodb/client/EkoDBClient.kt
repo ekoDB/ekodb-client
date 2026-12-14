@@ -1122,9 +1122,9 @@ class EkoDBClient private constructor(
      * not then name the index unambiguously.
      */
     private fun queryIndexKey(fields: List<String>): String {
-        require(fields.isNotEmpty()) { "A query index needs at least one field" }
+        require(fields.isNotEmpty()) { "A query index covers at least one field" }
         for (field in fields) {
-            require(field.isNotBlank()) { "A query index field name cannot be empty" }
+            require(field.isNotBlank()) { "A query index field cannot be empty" }
             require(QUERY_INDEX_KEY_SEPARATOR !in field) {
                 "A query index field name cannot contain '$QUERY_INDEX_KEY_SEPARATOR': $field"
             }
