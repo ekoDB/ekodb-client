@@ -104,7 +104,7 @@ npm install @ekodb/ekodb-client
 
 ```kotlin
 // Gradle (Kotlin DSL)
-implementation("io.ekodb:ekodb-client-kt:0.39.0")
+implementation("io.ekodb:ekodb-client-kt:0.40.0")
 ```
 
 **Features:**
