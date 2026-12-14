@@ -53,7 +53,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 private val RUN_ID = "${ProcessHandle.current().pid()}_${System.currentTimeMillis()}"
-private val TARGET = "blueprint_tdd_order_intake_$RUN_ID"
+private val TARGET = "bp_intake_$RUN_ID"
 private val TEST_FUNCTION = "test_$TARGET"
 private val FIXTURES = "test_${TARGET}_fixtures"
 private const val ORDERS = "blueprint_tdd_orders_kt"

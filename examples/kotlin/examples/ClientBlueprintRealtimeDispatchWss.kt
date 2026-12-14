@@ -185,8 +185,8 @@ private suspend fun attempt(cleanupErrors: MutableList<Exception>, action: suspe
 }
 
 private suspend fun CoroutineScope.runDispatchBlueprint(client: EkoDBClient, wsUrl: String) {
-    val assignLabel = "blueprint_dispatch_assign_kt_$RUN_ID"
-    val sweepLabel = "blueprint_dispatch_sweep_kt_$RUN_ID"
+    val assignLabel = "bp_assign_kt_$RUN_ID"
+    val sweepLabel = "bp_sweep_kt_$RUN_ID"
     val labels = listOf(assignLabel, sweepLabel)
     val mutations = Channel<MutationNotification>(Channel.UNLIMITED)
     var scheduleId: String? = null
@@ -247,7 +247,7 @@ private suspend fun CoroutineScope.runDispatchBlueprint(client: EkoDBClient, wsU
         println("\n--- 6. Scheduled sweep reroutes the late job ---")
         val schedule = client.createSchedule(
             buildJsonObject {
-                put("name", "blueprint_dispatch_sweep_$RUN_ID")
+                put("name", "bp_sweep_$RUN_ID")
                 put("function_label", sweepLabel)
                 put("cron_expression", "0 * * * * *")
                 put("enabled", true)

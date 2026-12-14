@@ -228,7 +228,7 @@ func run() (runErr error) {
 		return err
 	}
 
-	target := "blueprint_tdd_order_intake_go_" + runID
+	target := "bp_intake_go_" + runID
 	testFn := "test_" + target
 	fixtures := "test_" + target + "_fixtures"
 	labels := []string{testFn, target}

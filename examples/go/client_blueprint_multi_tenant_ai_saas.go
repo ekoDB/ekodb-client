@@ -237,8 +237,8 @@ func run() (runErr error) {
 		return err
 	}
 
-	gateLabel := "blueprint_saas_search_gate_go_" + runID
-	executeLabel := "blueprint_saas_refund_execute_go_" + runID
+	gateLabel := "bp_gate_go_" + runID
+	executeLabel := "bp_refund_go_" + runID
 	labels := []string{gateLabel, executeLabel}
 	collections := []string{}
 	for _, tenant := range tenants {

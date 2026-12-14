@@ -195,8 +195,8 @@ private suspend fun attempt(cleanupErrors: MutableList<Exception>, action: suspe
 }
 
 private suspend fun runCommandCenter(client: EkoDBClient) {
-    val budgetLabel = "blueprint_cc_budget_by_region_$RUN_ID"
-    val capacityLabel = "blueprint_cc_team_capacity_$RUN_ID"
+    val budgetLabel = "bp_budget_$RUN_ID"
+    val capacityLabel = "bp_cap_$RUN_ID"
     var chatId: String? = null
 
     val primaryError = runCatching {

@@ -334,8 +334,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
         std::process::id(),
         chrono::Utc::now().timestamp_millis()
     );
-    let budget_label = format!("blueprint_cc_budget_by_region_{run_id}");
-    let capacity_label = format!("blueprint_cc_team_capacity_{run_id}");
+    let budget_label = format!("bp_budget_{run_id}");
+    let capacity_label = format!("bp_cap_{run_id}");
     let mut chat_id: Option<String> = None;
 
     let operations: Result<(), Box<dyn Error>> = async {

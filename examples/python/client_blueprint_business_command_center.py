@@ -280,8 +280,8 @@ async def main():
 
     client = Client.new(BASE_URL, API_KEY)
 
-    budget_label = f"blueprint_cc_budget_by_region_{RUN_ID}"
-    capacity_label = f"blueprint_cc_team_capacity_{RUN_ID}"
+    budget_label = f"bp_budget_{RUN_ID}"
+    capacity_label = f"bp_cap_{RUN_ID}"
     function_labels = [budget_label, capacity_label]
     chat_id = None
     primary_error = None

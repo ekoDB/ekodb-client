@@ -304,8 +304,8 @@ async function main() {
   );
   await client.init();
 
-  const budgetLabel = `blueprint_cc_budget_by_region_${RUN_ID}`;
-  const capacityLabel = `blueprint_cc_team_capacity_${RUN_ID}`;
+  const budgetLabel = `bp_budget_${RUN_ID}`;
+  const capacityLabel = `bp_cap_${RUN_ID}`;
   const functionLabels = [budgetLabel, capacityLabel];
   let chatId: string | undefined;
   let primaryError: unknown;

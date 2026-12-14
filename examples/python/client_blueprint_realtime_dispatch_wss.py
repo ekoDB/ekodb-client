@@ -184,8 +184,8 @@ async def main():
 
     client = Client.new(BASE_URL, API_KEY)
 
-    assign_label = f"blueprint_dispatch_assign_ts_{RUN_ID}"
-    sweep_label = f"blueprint_dispatch_sweep_ts_{RUN_ID}"
+    assign_label = f"bp_assign_ts_{RUN_ID}"
+    sweep_label = f"bp_sweep_ts_{RUN_ID}"
     labels = [assign_label, sweep_label]
     schedule_id = None
     ws = None
@@ -313,7 +313,7 @@ async def main():
         print("\n--- 6. Scheduled sweep reroutes the late job ---")
         schedule = await client.create_schedule(
             {
-                "name": f"blueprint_dispatch_sweep_{RUN_ID}",
+                "name": f"bp_sweep_{RUN_ID}",
                 "function_label": sweep_label,
                 "cron_expression": "0 * * * * *",
                 "enabled": True,

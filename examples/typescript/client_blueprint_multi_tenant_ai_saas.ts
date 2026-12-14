@@ -266,8 +266,8 @@ async function main() {
   const client = new EkoDBClient(BASE_URL, API_KEY);
   await client.init();
 
-  const gateLabel = `blueprint_saas_search_gate_ts_${RUN_ID}`;
-  const executeLabel = `blueprint_saas_refund_execute_ts_${RUN_ID}`;
+  const gateLabel = `bp_gate_ts_${RUN_ID}`;
+  const executeLabel = `bp_refund_ts_${RUN_ID}`;
   const collections = [...TENANTS.map(ticketCollection), REFUNDS, AUDIT];
   const labels = [gateLabel, executeLabel];
   let primaryError: unknown;

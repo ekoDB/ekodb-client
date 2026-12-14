@@ -367,8 +367,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
         std::process::id(),
         chrono::Utc::now().timestamp_millis()
     );
-    let gate_label = format!("blueprint_saas_search_gate_rs_{run_id}");
-    let execute_label = format!("blueprint_saas_refund_execute_rs_{run_id}");
+    let gate_label = format!("bp_gate_rs_{run_id}");
+    let execute_label = format!("bp_refund_rs_{run_id}");
     let mut collections: Vec<String> = TICKETS
         .iter()
         .map(|(tenant, _)| ticket_collection(tenant))
