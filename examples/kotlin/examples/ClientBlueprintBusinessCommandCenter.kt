@@ -155,7 +155,7 @@ private fun teamCapacityFunction(label: String): UserFunction = UserFunction(
 )
 
 private fun JsonObject.unwrapped(key: String): JsonElement? =
-    this[key]?.let { (it as? JsonObject)?.get("value") ?: it }
+    this[key]?.let { (it as? JsonObject)?.takeIf { o -> o.containsKey("type") }?.get("value") ?: it }
 
 private fun JsonObject.text(key: String): String =
     (unwrapped(key) as? JsonPrimitive)?.content.orEmpty()
