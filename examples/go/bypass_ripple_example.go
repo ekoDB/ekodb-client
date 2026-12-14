@@ -100,7 +100,7 @@ func run() (runErr error) {
 	if err != nil {
 		return fmt.Errorf("batch insert with bypass_ripple: %w", err)
 	}
-	fmt.Printf("Batch inserted with bypass_ripple: %d records\n", len(batchResults))
+	fmt.Printf("Batch inserted with bypass_ripple: %d records (%d failed)\n", len(batchResults.Successful), len(batchResults.Failed))
 
 	// Upsert with bypass_ripple
 	upsertRecord := ekodb.Record{"name": "Upsert Product", "price": 500}
