@@ -203,7 +203,8 @@ private fun Record.text(field: String): String? = (this[field] as? FieldType.Str
 
 private fun Record.id(): String = requireNotNull(text("id")) { "record has no id" }
 
-private fun JsonObject.text(key: String): String? = this[key]?.let { (it as? JsonPrimitive)?.content }
+private fun JsonObject.text(key: String): String? =
+    this[key]?.let { ((it as? JsonObject)?.get("value") ?: it) as? JsonPrimitive }?.content
 
 private fun gateParams(userId: String): Map<String, JsonElement> = mapOf(
     "tenant_id" to JsonPrimitive("acme"),

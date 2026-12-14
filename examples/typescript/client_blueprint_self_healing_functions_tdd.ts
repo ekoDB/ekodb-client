@@ -169,6 +169,14 @@ function testFunction(label: string): UserFunction {
 
 /** Status code carried by an SDK error ("... status 400 ..."), or undefined. */
 function statusOf(error: unknown): number | undefined {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    typeof (error as { status?: unknown }).status === "number"
+  ) {
+    return (error as { status: number }).status;
+  }
   const message = error instanceof Error ? error.message : String(error);
   const match = /status (\d{3})/.exec(message);
   return match ? Number(match[1]) : undefined;

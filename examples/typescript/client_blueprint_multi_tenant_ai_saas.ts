@@ -39,9 +39,11 @@
 
 import {
   EkoDBClient,
+  Field,
   FieldTypeSchemaBuilder,
   SchemaBuilder,
   Stage,
+  getValue,
   type UserFunction,
 } from "@ekodb/ekodb-client";
 import * as dotenv from "dotenv";
@@ -211,6 +213,14 @@ function refundExecuteFunction(label: string): UserFunction {
 
 /** True when a thrown SDK error carries the given HTTP status. */
 function isStatus(error: unknown, code: number): boolean {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    (error as { status?: unknown }).status === code
+  ) {
+    return true;
+  }
   const message = error instanceof Error ? error.message : String(error);
   return message.includes(`status ${code}`);
 }
@@ -226,16 +236,16 @@ async function transitionRefund(
   actor: string,
 ): Promise<void> {
   const current = await client.findById(REFUNDS, refundId);
-  const from = current.status as RefundStatus;
+  const from = getValue(current.status) as RefundStatus;
   if (!TRANSITIONS[from].includes(next)) {
     throw new Error(`refund ${refundId}: cannot move from ${from} to ${next}`);
   }
-  if (next === "approved" && actor === current.requested_by) {
+  if (next === "approved" && actor === getValue(current.requested_by)) {
     throw new Error(`refund ${refundId}: the requester cannot approve it`);
   }
   await client.update(REFUNDS, refundId, { status: next, decided_by: actor });
   await client.insert(AUDIT, {
-    tenant_id: current.tenant_id,
+    tenant_id: getValue(current.tenant_id),
     actor,
     action: `refund_${next}`,
     target: refundId,
@@ -250,12 +260,12 @@ async function executeRefund(
   actor: string,
 ): Promise<void> {
   const current = await client.findById(REFUNDS, refundId);
-  if (current.status !== "approved") {
+  if (getValue(current.status) !== "approved") {
     throw new Error(`refund ${refundId}: only an approved refund can execute`);
   }
   await client.callFunction(executeLabel, {
     refund_id: refundId,
-    tenant_id: current.tenant_id,
+    tenant_id: getValue(current.tenant_id),
     actor,
   });
 }
@@ -263,7 +273,11 @@ async function executeRefund(
 async function main() {
   console.log("=== Multi-tenant AI SaaS Blueprint (TypeScript) ===\n");
 
-  const client = new EkoDBClient(BASE_URL, API_KEY);
+  const client = new EkoDBClient({
+    baseURL: BASE_URL,
+    apiKey: API_KEY,
+    shouldRetry: false,
+  });
   await client.init();
 
   const gateLabel = `bp_gate_ts_${RUN_ID}`;
@@ -285,7 +299,7 @@ async function main() {
           tenant_id: tenant,
           title: ticket.title,
           body: ticket.body,
-          embedding,
+          embedding: Field.vector(embedding),
         });
       }
       console.log(`${tenant}: ${TICKETS[tenant].length} tickets embedded.`);
@@ -331,11 +345,11 @@ async function main() {
       queryVector,
       3,
     );
-    if (hits.some((hit) => hit.tenant_id !== "acme")) {
+    if (hits.some((hit) => getValue(hit.tenant_id) !== "acme")) {
       throw new Error("Search returned another tenant's tickets");
     }
     console.log(`Hybrid search "${queryText}" in acme: ${hits.length} hits`);
-    for (const hit of hits) console.log(`  - ${hit.title}`);
+    for (const hit of hits) console.log(`  - ${getValue(hit.title)}`);
     console.log("");
 
     console.log("--- 3. Refund approval state machine ---");
@@ -346,7 +360,7 @@ async function main() {
       status: "requested",
       requested_by: "agent-8",
     });
-    const refundId = String(refund.id);
+    const refundId = String(getValue(refund.id));
 
     await expectRefused("execute before approval", () =>
       executeRefund(client, executeLabel, refundId, "agent-8"),
@@ -379,9 +393,10 @@ async function main() {
       status: "requested",
       requested_by: "agent-9",
     });
-    await transitionRefund(client, String(second.id), "rejected", "lead-3");
+    const secondId = String(getValue(second.id));
+    await transitionRefund(client, secondId, "rejected", "lead-3");
     await expectRefused("approve after rejection", () =>
-      transitionRefund(client, String(second.id), "approved", "lead-4"),
+      transitionRefund(client, secondId, "approved", "lead-4"),
     );
   } catch (error) {
     primaryError = error;

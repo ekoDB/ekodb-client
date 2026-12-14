@@ -33,7 +33,13 @@ import os
 import time
 
 from dotenv import load_dotenv
-from ekodb_client import Client, FieldTypeSchemaBuilder, SchemaBuilder, Stage
+from ekodb_client import (
+    Client,
+    FieldTypeSchemaBuilder,
+    SchemaBuilder,
+    Stage,
+    get_value,
+)
 
 load_dotenv()
 
@@ -241,24 +247,28 @@ async def build_snapshot(client, budget_label, capacity_label):
     budget_result = await client.call_function(budget_label)
     capacity_result = await client.call_function(capacity_label)
 
-    capacity_by_region = {str(row["region"]): row for row in capacity_result["records"]}
+    capacity_by_region = {
+        str(get_value(row["region"])): row for row in capacity_result["records"]
+    }
     regions = []
     for row in budget_result["records"]:
-        region = str(row["region"])
+        region = str(get_value(row["region"]))
         capacity = capacity_by_region.get(region, {})
         regions.append(
             {
                 "region": region,
-                "projects": int(row["projects"]),
+                "projects": int(get_value(row["projects"])),
                 "budget_burn_pct": percent(
-                    float(row["total_spent"]), float(row["total_budget"])
+                    float(get_value(row["total_spent"])),
+                    float(get_value(row["total_budget"])),
                 ),
                 "delivery_pct": percent(
-                    float(row["delivered_tasks"]), float(row["planned_tasks"])
+                    float(get_value(row["delivered_tasks"])),
+                    float(get_value(row["planned_tasks"])),
                 ),
                 "capacity_pct": percent(
-                    float(capacity.get("allocated_hours", 0)),
-                    float(capacity.get("capacity_hours", 0)),
+                    float(get_value(capacity.get("allocated_hours", 0))),
+                    float(get_value(capacity.get("capacity_hours", 0))),
                 ),
             }
         )
@@ -306,7 +316,12 @@ async def main():
         if await client.kv_exists(CACHE_KEY):
             print("Cache hit: serving the KPI snapshot from the key-value store.\n")
             cached = await client.kv_get(CACHE_KEY)
-            snapshot = json.loads(cached["value"])
+            cached_value = get_value(cached["value"])
+            snapshot = (
+                json.loads(cached_value)
+                if isinstance(cached_value, str)
+                else cached_value
+            )
         else:
             print("Cache miss: computing the KPI snapshot from the functions.")
             snapshot = await build_snapshot(client, budget_label, capacity_label)
