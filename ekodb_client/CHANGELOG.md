@@ -10,6 +10,11 @@ and this project adheres to
 
 ### Fixed
 
+- TypeScript SSE subscriptions accept an `AbortSignal` and expose public,
+  idempotent `close()`. Canceling setup or an idle/active stream aborts fetch,
+  cancels the reader and releases its lock without duplicate close events
+  (#488).
+
 - Kotlin blueprint examples: the `unwrapped` helpers now unwrap only a typed
   wrapper carrying both `type` and `value`, and the multi-tenant rate-limit demo
   builds its client with `maxRetries(1)` so the 429 is observed immediately
