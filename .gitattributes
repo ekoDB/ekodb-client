@@ -1,1 +1,5 @@
 *.bat text eol=crlf whitespace=cr-at-eol
+# The wrapper script is stored with CRLF line endings. Without this, any checkout
+# that lacks a local `-text` override re-normalizes it to LF on `git add`, so a
+# tarball of the commit hashes to a different tree and format tools dirty it.
+ekodb-client-kt/gradlew.bat -text
