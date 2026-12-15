@@ -670,3 +670,31 @@ prefer hybrid `X25519MLKEM768` key exchange with classical fallback. Older Node
 releases still connect, with classical key exchange, so the package declares no
 `engines` floor. See the [TLS guide](../TLS.md) for custom-transport and browser
 limits.
+
+## Canceling an SSE subscription (unreleased)
+
+Pass an `AbortSignal` to stop connection setup or an active subscription,
+including an idle stream:
+
+```typescript
+const controller = new AbortController();
+const stream = client.subscribeSSE("orders", {
+  filterField: "status",
+  filterValue: "pending",
+  signal: controller.signal,
+});
+stream.on("event", (notification) => console.log(notification));
+stream.on("error", (error) => console.error(error));
+stream.on("close", () => console.log("Subscription ended"));
+
+// On navigation or component disposal:
+controller.abort();
+// Alternatively, stream.close() stops this subscription directly.
+```
+
+Cancellation aborts the HTTP request, cancels the response reader, and emits
+`close` exactly once without emitting `error`. Repeated `close()` calls are
+safe. An already-aborted signal prevents connection setup; attach listeners
+immediately after calling `subscribeSSE` to observe its close notification. No
+server update is required. See the
+[real-time documentation](https://docs.ekodb.io/real-time).

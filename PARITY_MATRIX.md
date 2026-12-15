@@ -15,6 +15,26 @@ maintained in the separate `ekodb-client-go` repository.
 
 ## Status: Core and stored-function contract parity
 
+### SSE subscription cancellation (TypeScript unreleased)
+
+TypeScript `subscribeSSE(collection, { signal })` supports canceling setup and
+idle or active reads; the returned `EventStream.close()` is public and
+idempotent. Cancellation aborts fetch, cancels the reader, removes the caller's
+abort listener and releases the reader lock. Intentional cancellation emits one
+`close` and no `error`. No server API change is required.
+
+| SDK        | Cancellation path                                          | Behavior evidence / remaining work                                                                                                                                     |
+| ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript | `AbortSignal` or public `close()`                          | `src/sse-cancellation.test.ts`: pre-connect, idle and mid-stream abort, real HTTP disconnect, repeated close, EOF/error and late response cleanup; README example      |
+| Rust       | Caller can drop the setup future or returned mpsc receiver | Detached read task only notices receiver loss on mutation send; idle teardown gap tracked in [#505](https://github.com/ekoDB/ekodb-client/issues/505)                  |
+| Python     | Rust receiver wrapped by `SubscriptionReceiver.recv()`     | No public cancellation method; active receive owns an Arc and mutex; binding/transport gap tracked in [#506](https://github.com/ekoDB/ekodb-client/issues/506)         |
+| Kotlin     | Cancel the coroutine collecting the cold Flow              | Scoped `prepareGet(...).execute` and suspending channel reads provide cancellation; dedicated SSE idle-cancellation behavior test not verified in this audit           |
+| Go         | Caller context on the HTTP request                         | Idle/in-flight reads are cancelable; unconditional sends can block when the event buffer fills, tracked in [#153](https://github.com/ekoDB/ekodb-client-go/issues/153) |
+
+Other SDK implementations, tests, examples and documentation were inspected;
+this TypeScript fix does not claim complete cancellation parity. Rust, Python
+and Go follow-ups remain separate from this change.
+
 ### Redirects are not followed (unreleased)
 
 No SDK follows a redirect: not the token exchange, whose body is the API key,
