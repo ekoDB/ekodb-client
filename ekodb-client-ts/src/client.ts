@@ -4216,15 +4216,41 @@ export class EkoDBClient {
    * Returns an EventStream that emits MutationNotification events.
    * Use this when WebSocket connections aren't available (e.g. behind
    * reverse proxies that block WS upgrades).
+   * Pass `options.signal` or call the returned stream's public `close()` to
+   * cancel connection setup or an idle stream. Cancellation emits `close`
+   * once, without an `error` event, and releases the response reader.
    */
   subscribeSSE(
     collection: string,
-    options?: { filterField?: string; filterValue?: string },
+    options?: {
+      filterField?: string;
+      filterValue?: string;
+      signal?: AbortSignal;
+    },
   ): EventStream<MutationNotification> {
     const stream = new EventStream<MutationNotification>();
 
+    const signal = options?.signal;
+    const controller = new AbortController();
+    let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+    let cancellation: Promise<void> | undefined;
+    const abort = () => stream.close();
+    stream.on("close", () => {
+      signal?.removeEventListener("abort", abort);
+      // Cancel the reader as well as fetch: a pending read must settle even
+      // when a custom fetch implementation does not propagate signal aborts.
+      if (reader) cancellation = reader.cancel().catch(() => {});
+      controller.abort();
+    });
+    signal?.addEventListener("abort", abort, { once: true });
+
     (async () => {
       try {
+        // Defer startup so callers can attach listeners to an already-aborted
+        // subscription before its single close notification.
+        await Promise.resolve();
+        if (signal?.aborted) stream.close();
+        if (stream.closed) return;
         let url = `${this.baseURL}/api/subscribe/${encodeURIComponent(collection)}`;
         const params: string[] = [];
         if (options?.filterField)
@@ -4237,16 +4263,26 @@ export class EkoDBClient {
           );
         if (params.length > 0) url += `?${params.join("&")}`;
 
-        const response = await this.openStream(url, (token) => ({
-          method: "GET",
-          headers: {
-            Accept: "text/event-stream",
-            Authorization: `Bearer ${token}`,
-          },
-        }));
+        const response = await this.openStream(url, (token) => {
+          controller.signal.throwIfAborted();
+          return {
+            signal: controller.signal,
+            method: "GET",
+            headers: {
+              Accept: "text/event-stream",
+              Authorization: `Bearer ${token}`,
+            },
+          };
+        });
+
+        if (stream.closed) {
+          await response.body?.cancel();
+          return;
+        }
 
         if (!response.ok) {
           const body = await errorBodyText(response);
+          if (stream.closed) return;
           stream.emit(
             "error",
             `SSE subscribe failed (${response.status}): ${body}`,
@@ -4255,7 +4291,7 @@ export class EkoDBClient {
           return;
         }
 
-        const reader = response.body?.getReader();
+        reader = response.body?.getReader();
         if (!reader) {
           stream.emit("error", "SSE subscribe failed: streaming not supported");
           stream.close();
@@ -4269,13 +4305,14 @@ export class EkoDBClient {
 
         while (!stream.closed) {
           const { value, done } = await reader.read();
-          if (done) break;
+          if (done || stream.closed) break;
 
           buffer += decoder.decode(value, { stream: true });
           const lines = buffer.split("\n");
           buffer = lines.pop() ?? "";
 
           for (const line of lines) {
+            if (stream.closed) break;
             if (line === "") {
               // End of event block
               if (eventType === "mutation" && dataLines.length > 0) {
@@ -4303,10 +4340,13 @@ export class EkoDBClient {
             }
           }
         }
-        stream.close();
       } catch (err: any) {
-        stream.emit("error", err.message ?? String(err));
+        if (!stream.closed) stream.emit("error", err.message ?? String(err));
+      } finally {
         stream.close();
+        await cancellation;
+        reader?.releaseLock();
+        reader = undefined;
       }
     })();
 
@@ -4604,7 +4644,8 @@ export interface SubscribeOptions {
  * used for the new socket instead of a stale snapshot captured once.
  */
 export type TokenProvider =
-  string | (() => string | null | Promise<string | null>);
+  | string
+  | (() => string | null | Promise<string | null>);
 
 /** `token`, refused when there is none to send. */
 function requireToken(token: string | null): string {
@@ -4678,8 +4719,11 @@ export class EventStream<_T = unknown> {
     return this._closed;
   }
 
-  /** @internal */
+  /** Close this stream. Repeated calls have no effect. SSE subscriptions
+   * also cancel their HTTP request and response reader immediately.
+   */
   close(): void {
+    if (this._closed) return;
     this._closed = true;
     this.emit("close");
   }

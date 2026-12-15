@@ -4363,20 +4363,12 @@ describe("submitChatToolKeepalive", () => {
 describe("subscribeSSE", () => {
   /** Create a mock ReadableStream from a string */
   function mockReadableStream(data: string) {
-    const encoder = new TextEncoder();
-    const bytes = encoder.encode(data);
-    let sent = false;
-    return {
-      getReader: () => ({
-        read: async () => {
-          if (!sent) {
-            sent = true;
-            return { value: bytes, done: false };
-          }
-          return { value: undefined, done: true };
-        },
-      }),
-    };
+    return new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(data));
+        controller.close();
+      },
+    });
   }
 
   it("parses mutation events from SSE stream", async () => {
