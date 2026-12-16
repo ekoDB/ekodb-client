@@ -356,6 +356,19 @@ while let Some(event) = rx.recv().await {
 }
 ```
 
+To stop a subscription, drop the receiver or call `rx.close()`. Either one ends
+the background task and closes the HTTP stream at once, even when no event is
+arriving; after `close()`, events already buffered can still be read and
+`recv()` then returns `None`. To cancel while the subscription is still being
+opened, drop the `subscribe_sse` future (for example with `tokio::time::timeout`
+or `tokio::select!`).
+
+```rust
+let mut rx = client.subscribe_sse("orders", None, None).await?;
+// ... later, from the code that owns `rx`:
+rx.close(); // or drop(rx)
+```
+
 ### TTL (Time-To-Live) Support
 
 ```rust
