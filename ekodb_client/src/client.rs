@@ -3685,6 +3685,15 @@ impl Client {
     ///
     /// Use this when WebSocket connections aren't available (e.g. behind reverse
     /// proxies that block WS upgrades).
+    ///
+    /// # Cancellation
+    ///
+    /// Drop the receiver, or call [`Receiver::close`](tokio::sync::mpsc::Receiver::close)
+    /// on it, to end the subscription: the background task stops and the HTTP
+    /// connection is closed at once, even while the stream is idle. Events
+    /// already buffered stay readable after `close`, and `recv` then returns
+    /// `None`. To cancel while the subscription is still being opened, drop
+    /// the future this method returns.
     pub async fn subscribe_sse(
         &self,
         collection: &str,
@@ -3731,16 +3740,27 @@ impl Client {
         let (tx, rx) = tokio::sync::mpsc::channel(256);
         let schema_cache = self.schema_cache.clone();
 
-        // Spawn background task to parse SSE stream
+        // Spawn background task to parse SSE stream. It owns the response, so
+        // returning from it closes the HTTP connection.
         tokio::spawn(async move {
             use futures_util::StreamExt;
             let mut stream = response.bytes_stream();
             let mut buffer = String::new();
 
-            while let Some(chunk) = stream.next().await {
-                let chunk = match chunk {
-                    Ok(c) => c,
-                    Err(_) => break,
+            loop {
+                // Wait for the next chunk or for the receiver to be dropped or
+                // closed, whichever comes first. Waiting on the stream alone
+                // noticed a gone receiver only when a mutation was sent, so an
+                // idle subscription (or one seeing only schema changes and
+                // heartbeats) kept its connection open indefinitely.
+                let next = tokio::select! {
+                    biased;
+                    () = tx.closed() => return,
+                    next = stream.next() => next,
+                };
+                let chunk = match next {
+                    Some(Ok(c)) => c,
+                    Some(Err(_)) | None => break,
                 };
                 let text = String::from_utf8_lossy(&chunk);
                 // Normalize CRLF to LF for cross-platform SSE compatibility
