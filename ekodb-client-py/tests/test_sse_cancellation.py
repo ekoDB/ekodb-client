@@ -241,3 +241,21 @@ async def test_cancelling_subscribe_during_setup_closes_the_connection():
         assert await asyncio.to_thread(closed.wait, TEARDOWN), "the request stayed open"
     finally:
         listener.close()
+
+
+@pytest.mark.asyncio
+async def test_close_discards_events_not_yet_received():
+    def mutation(record_id):
+        data = json.loads(MUTATION)
+        data["record_ids"] = [record_id]
+        return f"event: mutation\ndata: {json.dumps(data)}\n\n"
+
+    with stream([mutation("a") + mutation("b")]) as server:
+        sub = await subscribe(server)
+        first = await asyncio.wait_for(sub.recv(), 3)
+        assert first["record_ids"] == ["a"]
+
+        sub.close()
+
+        assert await sub.recv() is None
+        assert await server.closed_by_client(), "the stream stayed open"

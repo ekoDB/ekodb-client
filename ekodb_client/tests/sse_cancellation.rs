@@ -189,6 +189,51 @@ async fn mutations_arrive_until_the_receiver_is_dropped() {
     assert!(server.await.unwrap());
 }
 
+/// `Receiver::close` keeps what was already delivered into the channel: it is
+/// still returned, then `recv` reports the end.
+#[tokio::test]
+async fn events_buffered_before_close_are_still_received() {
+    let event = |id: &str| {
+        format!(
+            "event: mutation\ndata: {{\"collection\":\"orders\",\"event\":\"insert\",\"record_ids\":[\"{id}\"],\"timestamp\":\"2026-01-01T00:00:00Z\"}}\n\n"
+        )
+    };
+    let both = format!("{}{}", event("a"), event("b"));
+    let (listener, url) = listener().await;
+    let server = tokio::spawn(async move {
+        let mut socket = accept_subscription(&listener).await;
+        socket.write_all(&chunk(&both)).await.unwrap();
+        closed_by_client(socket, None).await
+    });
+
+    let mut rx = client(&url)
+        .subscribe_sse("orders", None, None)
+        .await
+        .unwrap();
+    let first = tokio::time::timeout(Duration::from_secs(3), rx.recv())
+        .await
+        .expect("the first mutation arrives")
+        .expect("the subscription is open");
+    assert_eq!(first.record_ids, vec!["a".to_string()]);
+    // Close only once the second event is in the channel.
+    tokio::time::timeout(Duration::from_secs(3), async {
+        while rx.is_empty() {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .expect("the second mutation is buffered");
+    rx.close();
+
+    assert!(
+        server.await.unwrap(),
+        "the connection was still open {TEARDOWN:?} after the receiver was closed"
+    );
+    let buffered = rx.recv().await.expect("the buffered mutation is kept");
+    assert_eq!(buffered.record_ids, vec!["b".to_string()]);
+    assert!(rx.recv().await.is_none());
+}
+
 /// Cancelling during connection setup is dropping the `subscribe_sse` future:
 /// the request in flight is abandoned and its connection closed.
 #[tokio::test]
