@@ -3418,12 +3418,7 @@ impl Client {
                 .await
                 .map_err(|e| map_client_err("SSE subscribe failed", e))?;
 
-            Python::attach(|py| {
-                let wrapper = SubscriptionReceiver {
-                    inner: std::sync::Arc::new(tokio::sync::Mutex::new(rx)),
-                };
-                Ok(Py::new(py, wrapper)?.into())
-            })
+            Python::attach(|py| Ok(Py::new(py, SubscriptionReceiver::new(rx))?.into()))
         })
     }
 
@@ -4495,14 +4490,26 @@ struct WebSocketClient {
     inner: Option<RustWebSocketClient>,
 }
 
+type MutationReceiver =
+    tokio::sync::mpsc::Receiver<ekodb_client::websocket::MutationNotificationPayload>;
+
 /// Python wrapper for subscription receiver
 #[pyclass]
 struct SubscriptionReceiver {
-    inner: std::sync::Arc<
-        tokio::sync::Mutex<
-            tokio::sync::mpsc::Receiver<ekodb_client::websocket::MutationNotificationPayload>,
-        >,
-    >,
+    inner: std::sync::Arc<tokio::sync::Mutex<MutationReceiver>>,
+    /// Set by `close()`. Each pending `recv()` watches it, so closing ends a
+    /// receive that is waiting on an idle stream. Dropping the wrapper drops
+    /// the sender, which ends a pending `recv()` the same way.
+    closed: tokio::sync::watch::Sender<bool>,
+}
+
+impl SubscriptionReceiver {
+    fn new(rx: MutationReceiver) -> Self {
+        Self {
+            inner: std::sync::Arc::new(tokio::sync::Mutex::new(rx)),
+            closed: tokio::sync::watch::Sender::new(false),
+        }
+    }
 }
 
 /// Python wrapper for chat stream receiver
@@ -4515,13 +4522,22 @@ struct ChatStreamReceiver {
 
 #[pymethods]
 impl SubscriptionReceiver {
-    /// Receive the next mutation notification. Returns None when the subscription ends.
+    /// Receive the next mutation notification. Returns None when the
+    /// subscription ends, including when `close()` is called while this
+    /// receive is waiting.
     fn recv<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let rx = self.inner.clone();
+        let mut closed = self.closed.subscribe();
 
         future_into_py::<_, Py<PyAny>>(py, async move {
-            let mut guard = rx.lock().await;
-            match guard.recv().await {
+            // `closed` wins over a waiting receive. Its error (the wrapper was
+            // dropped) ends the receive too.
+            let next = tokio::select! {
+                biased;
+                _ = closed.wait_for(|closed| *closed) => None,
+                next = async { rx.lock().await.recv().await } => next,
+            };
+            match next {
                 Some(notification) => Python::attach(|py| {
                     let dict = PyDict::new(py);
                     dict.set_item("collection", &notification.collection)?;
@@ -4540,6 +4556,56 @@ impl SubscriptionReceiver {
                 None => Python::attach(|py| Ok(py.None())),
             }
         })
+    }
+
+    /// Stop the subscription. Safe to call more than once.
+    ///
+    /// A `recv()` that is waiting returns None at once, and every later
+    /// `recv()` returns None. For an SSE subscription the HTTP stream is
+    /// closed without waiting for the server to send anything. For a
+    /// WebSocket subscription this stops local delivery only; call
+    /// `ws_unsubscribe(collection)` to tell the server too.
+    fn close(&self) {
+        if self.closed.send_replace(true) {
+            return;
+        }
+        // Closing the channel is what ends the SSE transport task. A waiting
+        // `recv()` holds the lock until it sees `closed`, so when the lock is
+        // busy the channel is closed from the runtime as soon as it frees.
+        match self.inner.try_lock() {
+            Ok(mut rx) => rx.close(),
+            Err(_) => {
+                let inner = self.inner.clone();
+                pyo3_async_runtimes::tokio::get_runtime().spawn(async move {
+                    inner.lock().await.close();
+                });
+            }
+        }
+    }
+
+    /// Whether `close()` has been called.
+    #[getter]
+    fn closed(&self) -> bool {
+        *self.closed.borrow()
+    }
+
+    /// `async with` support: the subscription is closed when the block exits.
+    fn __aenter__<'py>(slf: Bound<'py, Self>) -> PyResult<Bound<'py, PyAny>> {
+        let py = slf.py();
+        let this = slf.unbind();
+        future_into_py::<_, Py<PyAny>>(py, async move { Ok(this.into_any()) })
+    }
+
+    #[pyo3(signature = (_exc_type=None, _exc=None, _tb=None))]
+    fn __aexit__<'py>(
+        &self,
+        py: Python<'py>,
+        _exc_type: Option<Py<PyAny>>,
+        _exc: Option<Py<PyAny>>,
+        _tb: Option<Py<PyAny>>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        self.close();
+        future_into_py::<_, Py<PyAny>>(py, async move { Python::attach(|py| Ok(py.None())) })
     }
 }
 
@@ -4666,12 +4732,7 @@ impl WebSocketClient {
                 .await
                 .map_err(|e| map_client_err("Subscribe failed", e))?;
 
-            Python::attach(|py| {
-                let receiver = SubscriptionReceiver {
-                    inner: std::sync::Arc::new(tokio::sync::Mutex::new(rx)),
-                };
-                Ok(Py::new(py, receiver)?.into())
-            })
+            Python::attach(|py| Ok(Py::new(py, SubscriptionReceiver::new(rx))?.into()))
         })
     }
 
