@@ -81,6 +81,8 @@ class Stream:
                 while conn.recv(1024):
                     pass
             except OSError:
+                # A reset from the closing client ends the connection as
+                # surely as an orderly EOF; both count as closed.
                 pass
             self.closed.set()
 
@@ -221,6 +223,7 @@ async def test_cancelling_subscribe_during_setup_closes_the_connection():
                 while conn.recv(1024):
                     pass
             except OSError:
+                # A reset from the abandoning client counts as closed too.
                 pass
             closed.set()
 
