@@ -8,12 +8,26 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Python: `SubscriptionReceiver.close()` stops a subscription. It is safe to
+  call more than once, makes a `recv()` that is waiting (and every later one)
+  return `None`, and for an SSE subscription closes the HTTP stream at once.
+  `SubscriptionReceiver` also supports `async with`, which closes it on exit,
+  and has a `closed` property. Dropping the last reference to a receiver also
+  closes its stream (#506).
+
 ### Fixed
 
 - TypeScript SSE subscriptions accept an `AbortSignal` and expose public,
   idempotent `close()`. Canceling setup or an idle/active stream aborts fetch,
   cancels the reader and releases its lock without duplicate close events
   (#488).
+- Rust: dropping or closing the receiver returned by `subscribe_sse` now ends
+  the subscription's background task and closes its HTTP connection at once.
+  Before, the task noticed only when it next delivered a mutation, so an idle
+  subscription, or one receiving only schema changes and heartbeats, kept its
+  connection open (#505).
 
 - Kotlin blueprint examples: the `unwrapped` helpers now unwrap only a typed
   wrapper carrying both `type` and `value`, and the multi-tenant rate-limit demo
