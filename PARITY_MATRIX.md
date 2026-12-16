@@ -20,7 +20,10 @@ maintained in the separate `ekodb-client-go` repository.
 Stopping an SSE subscription ends its reader and closes the HTTP stream at once,
 including while the stream is idle or carries only events the caller never sees
 (schema changes, heartbeats). Cancelling while the subscription is still being
-opened abandons the request. No server API change is required.
+opened abandons the request. No server API change is required. After Rust's
+`Receiver::close`, events already in the channel are still returned before
+`None`; Python's `close()` discards them, and every `recv()` after it returns
+`None`.
 
 | SDK        | Cancellation path                                                            | Tests / behavior evidence                                                                                                                  |
 | ---------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
