@@ -255,10 +255,14 @@ async def test_close_discards_events_not_yet_received():
 
     with stream([mutation("a") + mutation("b")]) as server:
         sub = await subscribe(server)
-        first = await asyncio.wait_for(sub.recv(), 3)
-        assert first["record_ids"] == ["a"]
+        # Python cannot see into the channel, so let the reader take in both
+        # events, written before `answered` is set, before closing. If they
+        # were not buffered yet, the test could only pass, not fail falsely.
+        assert await asyncio.to_thread(server.answered.wait, TEARDOWN)
+        await asyncio.sleep(0.3)
 
         sub.close()
 
-        assert await sub.recv() is None
+        assert await asyncio.wait_for(sub.recv(), 1) is None
+        assert await asyncio.wait_for(sub.recv(), 1) is None
         assert await server.closed_by_client(), "the stream stayed open"
