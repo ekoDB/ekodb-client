@@ -4561,7 +4561,7 @@ impl SubscriptionReceiver {
     /// Stop the subscription. Safe to call more than once.
     ///
     /// A `recv()` that is waiting returns None at once, and every later
-    /// `recv()` returns None. For an SSE subscription the HTTP stream is
+    /// `recv()` returns None, so events not yet received are discarded. For an SSE subscription the HTTP stream is
     /// closed without waiting for the server to send anything. For a
     /// WebSocket subscription this stops local delivery only; call
     /// `ws_unsubscribe(collection)` to tell the server too.
