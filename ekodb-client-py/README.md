@@ -949,6 +949,30 @@ await ws.ws_unsubscribe("users")
 await ws.cancel_chat("chat-id")
 ```
 
+### SSE Subscriptions
+
+`subscribe_sse` streams mutation notifications over Server-Sent Events, for
+networks where WebSocket upgrades are blocked. It returns a
+`SubscriptionReceiver`; `recv()` returns `None` once the subscription ends.
+
+```python
+async with await client.subscribe_sse("orders") as sub:
+    while (event := await sub.recv()) is not None:
+        print(event["event"], event["collection"], event["record_ids"])
+        if done(event):
+            break
+# Leaving the block closed the subscription and its HTTP stream.
+```
+
+To stop a subscription without `async with`, call `sub.close()`. It is safe to
+call more than once, closes the HTTP stream at once even when no event is
+arriving, and makes a `recv()` that is waiting (and every later one) return
+`None`. `sub.closed` reports whether it has been closed. Dropping the last
+reference to the receiver closes the stream too. To cancel while the
+subscription is still being opened, cancel the task awaiting `subscribe_sse`. On
+a receiver from `ws.subscribe(...)`, `close()` stops local delivery only; call
+`ws.ws_unsubscribe(collection)` to tell the server.
+
 ### WebSocket Chat Streaming
 
 ```python
