@@ -3,7 +3,9 @@
 WebSocket Subscription Example - Real-time mutation notifications
 
 Demonstrates subscribing to collection changes via WebSocket and
-receiving push notifications when records are inserted, updated, or deleted.
+receiving push notifications when records are inserted, updated, or deleted,
+then opening an SSE subscription with the client library and cancelling it
+while it is idle.
 
 Requires: ekoDB server running on localhost:8080
 """
@@ -15,6 +17,7 @@ import os
 import requests
 import websockets
 from dotenv import load_dotenv
+from ekodb_client import Client
 
 load_dotenv()
 
@@ -198,6 +201,20 @@ async def main():
                     f"invalid unsubscribe response: {unsub_response!r}"
                 )
             print(f"✓ Unsubscribed: {unsub_data}")
+
+        # Step 6: SSE subscription through the client library, cancelled while
+        # idle. Leaving the `async with` block (or calling close()) ends the
+        # subscription and closes its HTTP stream at once; nothing has to
+        # arrive first, and a recv() that is waiting returns None.
+        print("\n=== SSE subscription and cancellation ===")
+        client = Client.new(BASE_URL, API_KEY)
+        async with await client.subscribe_sse(collection) as sse:
+            print(f"✓ SSE subscribed to '{collection}'")
+        if not sse.closed:
+            raise AssertionError("leaving the block did not close the subscription")
+        if await asyncio.wait_for(sse.recv(), timeout=5.0) is not None:
+            raise AssertionError("a closed SSE subscription delivered an event")
+        print("✓ SSE subscription closed")
     except Exception as exc:  # noqa: BLE001 - preserve the primary example failure
         print(f"WebSocket subscription error: {exc}")
         operation_error = exc

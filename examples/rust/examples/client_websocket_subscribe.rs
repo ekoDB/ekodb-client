@@ -1,7 +1,9 @@
 //! WebSocket Subscription Example - Real-time mutation notifications
 //!
 //! Demonstrates subscribing to collection changes via WebSocket and
-//! receiving push notifications when records are inserted, updated, or deleted.
+//! receiving push notifications when records are inserted, updated, or deleted,
+//! then opening an SSE subscription with the client library and cancelling it
+//! while it is idle.
 //!
 //! Requires: ekoDB server running on localhost:8080
 
@@ -243,6 +245,25 @@ async fn main() -> Result<(), Box<dyn Error>> {
             return Err(format!("invalid unsubscribe response: {unsub_response}").into());
         }
         println!("✓ Unsubscribed");
+
+        // Step 6: SSE subscription through the client library, cancelled while
+        // idle. Closing (or dropping) the receiver ends the subscription and
+        // closes its HTTP stream at once; nothing has to arrive first.
+        println!("\n=== SSE subscription and cancellation ===");
+        let client = ekodb_client::Client::builder()
+            .base_url(&base_url)
+            .api_key(&api_key)
+            .build()?;
+        let mut sse = client.subscribe_sse(collection, None, None).await?;
+        println!("✓ SSE subscribed to '{collection}'");
+        sse.close();
+        let after_close = tokio::time::timeout(Duration::from_secs(5), sse.recv())
+            .await
+            .map_err(|_| "recv on a closed SSE subscription did not return")?;
+        if after_close.is_some() {
+            return Err("a closed SSE subscription delivered an event".into());
+        }
+        println!("✓ SSE subscription closed");
         Ok(())
     }
     .await;
