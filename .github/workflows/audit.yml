@@ -1,8 +1,6 @@
 name: Cargo Audit
 
 on:
-  push:
-    branches: [main, develop]
   pull_request:
     branches: [main, develop]
     # `ready_for_review` is listed because the job skips while the PR is a draft.

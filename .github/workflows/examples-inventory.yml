@@ -16,18 +16,6 @@ on:
       - 'scripts/check-example-parity.py'
       - 'scripts/run-client-examples.sh'
       - '.github/workflows/examples-inventory.yml'
-  push:
-    branches:
-      - main
-      - master
-    paths:
-      - 'Makefile'
-      - 'examples/**'
-      - 'examples_list.txt'
-      - 'scripts/generate_examples_list.sh'
-      - 'scripts/check-example-parity.py'
-      - 'scripts/run-client-examples.sh'
-      - '.github/workflows/examples-inventory.yml'
   schedule:
     # The Go example compile check (below) can drift out of sync with
     # ekoDB/ekodb-client-go's signatures without any change landing in THIS
