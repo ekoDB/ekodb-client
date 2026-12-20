@@ -383,6 +383,66 @@ impl AdminClient {
                 .await?,
         )
     }
+    /// Registers a key with the bootstrap admin key, the one credential a fresh deployment has.
+    ///
+    /// The bootstrap key is a registration credential, not a registered key: the token endpoint
+    /// refuses it, while `/api/auth/register` authenticates from the body's `api_key` alone and
+    /// ignores any bearer header. This call therefore exchanges no token and sends no
+    /// `Authorization` header, so a caller holding only the bootstrap key can register its first
+    /// key. The POST is not retried, and neither key is echoed in an error.
+    pub async fn register_bootstrap_api_key(
+        base_url: &str,
+        bootstrap_key: &str,
+        request: &CreateApiKeyRequest,
+    ) -> Result<ApiKey> {
+        Self::register_bootstrap_api_key_with_timeout(
+            base_url,
+            bootstrap_key,
+            request,
+            Duration::from_secs(30),
+        )
+        .await
+    }
+    /// [`AdminClient::register_bootstrap_api_key`] with an explicit request timeout.
+    pub async fn register_bootstrap_api_key_with_timeout(
+        base_url: &str,
+        bootstrap_key: &str,
+        request: &CreateApiKeyRequest,
+        timeout: Duration,
+    ) -> Result<ApiKey> {
+        let admin = Self::with_timeout(base_url, bootstrap_key, timeout)?;
+        request
+            .function_permissions
+            .keys()
+            .try_for_each(|pattern| validate_function_pattern(pattern))?;
+        let mut body = serde_json::to_value(request).map_err(|_| safe_error())?;
+        body["api_key"] = json!(bootstrap_key);
+        parse_key(
+            admin
+                .send_unauthenticated(Method::POST, "/api/auth/register", body)
+                .await?,
+        )
+    }
+    /// Sends one request with no token exchange and no bearer header, and no retry.
+    async fn send_unauthenticated(&self, method: Method, path: &str, body: Value) -> Result<Value> {
+        let url = self.base_url.join(path).map_err(|_| safe_error())?;
+        let response = self
+            .http
+            .request(method, url)
+            .header("Accept", "application/json")
+            .json(&body)
+            .send()
+            .await
+            .map_err(|error| match error {
+                refused @ Error::Api { .. } => refused,
+                _ => safe_error(),
+            })?;
+        let status = response.status();
+        if !status.is_success() {
+            return Err(Error::api(status.as_u16(), "Admin request failed"));
+        }
+        response.json().await.map_err(|_| invalid_response())
+    }
     pub async fn list_api_keys(&self) -> Result<Vec<ApiKey>> {
         let value = self.send(Method::GET, "/api/auth/keys", None).await?;
         let values = value.as_array().ok_or_else(invalid_response)?;

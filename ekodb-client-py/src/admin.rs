@@ -69,6 +69,40 @@ impl AdminClient {
             async move { value(client.create_api_key(&request).await?) },
         )
     }
+    /// Registers a key with the bootstrap admin key, with no token exchange. The bootstrap key
+    /// is never returned or echoed in an error.
+    #[staticmethod]
+    #[pyo3(signature=(base_url,bootstrap_key,request=None,timeout_secs=30))]
+    fn register_bootstrap_api_key<'py>(
+        py: Python<'py>,
+        base_url: String,
+        bootstrap_key: String,
+        request: Option<Bound<'py, PyDict>>,
+        timeout_secs: u64,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let input = match request {
+            Some(v) => request_json(py, v)?,
+            None => serde_json::json!({}),
+        };
+        let request: CreateApiKeyRequest = serde_json::from_value(input).map_err(|_| {
+            PyValueError::new_err("Invalid admin key request; registration requires action arrays")
+        })?;
+        let timeout = Duration::from_secs(timeout_secs);
+        // Configuration errors raise ValueError, as the constructor's do.
+        RustAdmin::with_timeout(&base_url, &bootstrap_key, timeout)
+            .map_err(|_| PyValueError::new_err("Invalid admin configuration"))?;
+        finish(py, async move {
+            value(
+                RustAdmin::register_bootstrap_api_key_with_timeout(
+                    &base_url,
+                    &bootstrap_key,
+                    &request,
+                    Duration::from_secs(timeout_secs),
+                )
+                .await?,
+            )
+        })
+    }
     fn list_api_keys<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let client = self.inner.clone();
         finish(py, async move { value(client.list_api_keys().await?) })
