@@ -299,8 +299,10 @@ class EkoDBAdminClient(
             // absolute http(s) URL with a host and no embedded credentials. Ktor would
             // otherwise default an empty URL to localhost and send the key there.
             require(bootstrapKey.isNotBlank()) { "A bootstrap API key is required" }
-            require(validBootstrapBaseUrl(baseUrl)) { "A valid http or https base URL is required" }
-            return EkoDBAdminClient(baseUrl, bootstrapKey, timeoutSeconds, httpClient).use { admin ->
+            // Trim once, then check and send the same value: the transport does not trim whitespace.
+            val url = baseUrl.trim()
+            require(validBootstrapBaseUrl(url)) { "A valid http or https base URL is required" }
+            return EkoDBAdminClient(url, bootstrapKey, timeoutSeconds, httpClient).use { admin ->
                 admin.registerWithBootstrapKey(request)
             }
         }
