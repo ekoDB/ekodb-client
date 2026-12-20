@@ -1,6 +1,8 @@
 package io.ekodb.client.examples
 
-// Read-only by default; EKODB_ADMIN_LIVE=1 creates and revokes one disposable key.
+// Read-only by default; EKODB_ADMIN_LIVE=1 creates and revokes one disposable key. With
+// EKODB_BOOTSTRAP_ADMIN_KEY also set, the live run registers and revokes one more key through
+// the bootstrap registration call.
 import io.ekodb.client.admin.*
 import io.github.cdimascio.dotenv.dotenv
 import java.util.UUID
@@ -10,6 +12,20 @@ fun main() = runBlocking {
     val env = dotenv { ignoreIfMissing = true }
     val base = System.getenv("API_BASE_URL") ?: env["API_BASE_URL"] ?: error("API_BASE_URL is required")
     val owner = System.getenv("API_BASE_KEY") ?: env["API_BASE_KEY"] ?: error("API_BASE_KEY is required")
+    // Bootstrap registration (live run only, with EKODB_BOOTSTRAP_ADMIN_KEY set): registers a
+    // key with the bootstrap key as the registration credential, with no token exchange, then
+    // revokes it with the owner's admin key. Neither key value is printed.
+    val bootstrap = System.getenv("EKODB_BOOTSTRAP_ADMIN_KEY") ?: env["EKODB_BOOTSTRAP_ADMIN_KEY"]
+    if (bootstrap != null && System.getenv("EKODB_ADMIN_LIVE") == "1") {
+        val bootstrapLabel = "sdk-kotlin-bootstrap-example-${UUID.randomUUID()}"
+        val registered = EkoDBAdminClient.registerBootstrapApiKey(base, bootstrap, CreateApiKeyRequest(label = bootstrapLabel))
+        if (registered.isAdmin || registered.key == bootstrap || registered.key == owner) error("Unexpected bootstrap registration")
+        println("Bootstrap registration returned a non-admin key")
+        EkoDBAdminClient(base, owner).use { admin ->
+            admin.revokeApiKey(registered.key)
+        }
+        println("Bootstrap-registered disposable key revoked")
+    }
     EkoDBAdminClient(base, owner).use { admin ->
         val current = admin.getPermissions()
         println("Admin permissions read successfully")

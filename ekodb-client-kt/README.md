@@ -1086,6 +1086,23 @@ See the matching `client_admin` scenario in [examples](../examples). It is
 read-only by default; `EKODB_ADMIN_LIVE=1` enables a uniquely labeled disposable
 key lifecycle with guarded revocation and verified cleanup.
 
+On a fresh server with no admin key yet,
+`EkoDBAdminClient.registerBootstrapApiKey` registers the first key with the
+bootstrap key as the registration credential. It takes the same
+`CreateApiKeyRequest` and returns an `ApiKey`, makes no token exchange, and
+sends the request once. Non-2xx answers throw an `IllegalStateException` that
+names the HTTP status only.
+
+```kotlin
+import io.ekodb.client.admin.CreateApiKeyRequest
+import io.ekodb.client.admin.EkoDBAdminClient
+val key = EkoDBAdminClient.registerBootstrapApiKey(
+    baseUrl,
+    bootstrapKey,
+    CreateApiKeyRequest(label = "first-admin", isAdmin = true),
+)
+```
+
 ## Hybrid TLS
 
 The default engine uses the JDK's TLS, so connections prefer hybrid
