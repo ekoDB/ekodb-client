@@ -25,13 +25,13 @@ opened abandons the request. No server API change is required. After Rust's
 `None`; Python's `close()` discards them, and every `recv()` after it returns
 `None`.
 
-| SDK        | Cancellation path                                                            | Tests / behavior evidence                                                                                                                  |
-| ---------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| TypeScript | `AbortSignal` or public `EventStream.close()` (idempotent)                   | `ekodb-client-ts/src/sse-cancellation.test.ts`: pre-connect, idle and mid-stream abort, real HTTP disconnect, repeated close, EOF/error    |
-| Rust       | Drop the receiver, or `Receiver::close`; during setup, drop the future       | `ekodb_client/tests/sse_cancellation.rs`: synthetic event stream on a local socket verifying immediate server-side connection close        |
-| Python     | `SubscriptionReceiver.close()` (repeatable), `async with`, or drop; setup    | `ekodb-client-py/tests/test_sse_cancellation.py`: synthetic event stream verifying immediate close and undelivered-event discard           |
-| Kotlin     | Cancel the coroutine collecting the cold `Flow`                              | Scoped `prepareGet(...).execute` and suspending channel reads provide cancellation; dedicated idle-cancellation test not yet added         |
-| Go         | Cancel caller `context.Context` (`ekodb-client-go#153` / `#154`)             | Backpressured and idle/partial HTTP reads unblock and close both channels without requiring consumer drain                                 |
+| SDK        | Cancellation path                                                         | Tests / behavior evidence                                                                                                               |
+| ---------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript | `AbortSignal` or public `EventStream.close()` (idempotent)                | `ekodb-client-ts/src/sse-cancellation.test.ts`: pre-connect, idle and mid-stream abort, real HTTP disconnect, repeated close, EOF/error |
+| Rust       | Drop the receiver, or `Receiver::close`; during setup, drop the future    | `ekodb_client/tests/sse_cancellation.rs`: synthetic event stream on a local socket verifying immediate server-side connection close     |
+| Python     | `SubscriptionReceiver.close()` (repeatable), `async with`, or drop; setup | `ekodb-client-py/tests/test_sse_cancellation.py`: synthetic event stream verifying immediate close and undelivered-event discard        |
+| Kotlin     | Cancel the coroutine collecting the cold `Flow`                           | Scoped `prepareGet(...).execute` and suspending channel reads provide cancellation; dedicated idle-cancellation test not yet added      |
+| Go         | Cancel caller `context.Context` (`ekodb-client-go#153` / `#154`)          | Backpressured and idle/partial HTTP reads unblock and close both channels without requiring consumer drain                              |
 
 ### Redirects are not followed (unreleased)
 
@@ -779,6 +779,31 @@ See [ADMIN.md](ekodb-client-ts/ADMIN.md) for the common contract and
 language-specific READMEs for construction and request types. This table
 describes this feature branch; release availability depends on the corresponding
 SDK release.
+
+### Bootstrap registration (unreleased)
+
+A deployment with only its bootstrap admin key can register the first API key
+through the SDK. `POST /api/auth/register` authenticates from the body's
+`api_key` alone and ignores any bearer header, and the bootstrap key is a
+registration credential that the token endpoint refuses. Each SDK's bootstrap
+call therefore exchanges no token, sends no `Authorization` header, sends the
+POST once with no retry, takes the same `CreateApiKeyRequest` as create, and
+returns a redacted error that never carries the key or a response body. Errors
+never echo the bootstrap key.
+
+| SDK        | Entry point                                                               | Contract tests                                                                  | Example                                   |
+| ---------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------- |
+| Rust       | `AdminClient::register_bootstrap_api_key` (and `_with_timeout`)           | `ekodb_client/tests/admin_bootstrap_register.rs`                                | `examples/rust/examples/client_admin.rs`  |
+| Python     | `ekodb_client.admin.AdminClient.register_bootstrap_api_key` (PyO3 static) | `ekodb-client-py/tests/test_admin_bootstrap_register.py`                        | `examples/python/client_admin.py`         |
+| TypeScript | `registerBootstrapApiKey` from `@ekodb/ekodb-client/admin`                | `ekodb-client-ts/src/admin-bootstrap-register.test.ts`                          | `examples/typescript/client_admin.ts`     |
+| Kotlin     | `EkoDBAdminClient.registerBootstrapApiKey` (companion)                    | `ekodb-client-kt/src/test/kotlin/io/ekodb/client/AdminBootstrapRegisterTest.kt` | `examples/kotlin/examples/ClientAdmin.kt` |
+| Go         | `ekodb.RegisterBootstrapAPIKey` in `ekodb-client-go`                      | `admin_bootstrap_register_test.go` in that module                               | `examples/go/client_admin.go`             |
+
+Live use sits behind `EKODB_ADMIN_LIVE=1` with `EKODB_BOOTSTRAP_ADMIN_KEY` set:
+each example registers one disposable non-admin key with the bootstrap key,
+checks it is neither admin nor either supplied key, and revokes it with the
+owner admin key. The Go SDK lives in `ekodb-client-go`, so its example compiles
+only once that SDK change is released.
 
 ### Permission-name validation and legacy health recovery
 
