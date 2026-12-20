@@ -522,6 +522,10 @@ export async function registerBootstrapApiKey(
   config: AdminClientConfig,
   request: CreateApiKeyRequest = {},
 ): Promise<ApiKey> {
+  // Refuse a blank key before any request; `oneCredential` only rejects missing keys.
+  if (typeof config.apiKey !== "string" || config.apiKey.trim() === "") {
+    throw new Error("A bootstrap API key is required");
+  }
   const transport = new AdminTransport({ ...config, shouldRetry: false });
   return parseKey(
     await transport.sendUnauthenticated(

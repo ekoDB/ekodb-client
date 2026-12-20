@@ -218,6 +218,13 @@ describe("registerBootstrapApiKey errors", () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
+  it("refuses a blank bootstrap key before any request", async () => {
+    await expect(
+      registerBootstrapApiKey({ ...config, apiKey: "   " }),
+    ).rejects.toThrow("A bootstrap API key is required");
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it.each([
     [
       "non-boolean is_admin",
