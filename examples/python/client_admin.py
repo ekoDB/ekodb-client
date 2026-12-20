@@ -24,8 +24,10 @@ async def main():
     bootstrap = os.getenv("EKODB_BOOTSTRAP_ADMIN_KEY")
     if bootstrap:
         # The bootstrap key registers with no token exchange; neither key is printed.
+        bootstrap_label = f"sdk-python-bootstrap-example-{uuid4()}"
+        print(f"Bootstrap disposable cleanup label: {bootstrap_label}")
         registered_by_bootstrap = await AdminClient.register_bootstrap_api_key(
-            base, bootstrap, {"label": f"sdk-python-bootstrap-example-{uuid4()}"}
+            base, bootstrap, {"label": bootstrap_label}
         )
         unexpected = registered_by_bootstrap["is_admin"] or registered_by_bootstrap[
             "key"

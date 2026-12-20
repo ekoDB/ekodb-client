@@ -289,22 +289,64 @@ pub struct AdminClient {
     version: Arc<OnceCell<String>>,
     permission_routes: Arc<OnceCell<bool>>,
 }
+/// Validates an admin base URL, key and timeout. Every constructor shares it, so each refuses
+/// the same inputs with the same messages.
+fn validated_base_url(base_url: &str, api_key: &str, timeout: Duration) -> Result<Url> {
+    let base_url =
+        Url::parse(base_url).map_err(|_| Error::InvalidConfig("Invalid admin base URL".into()))?;
+    if !matches!(base_url.scheme(), "http" | "https")
+        || base_url.host_str().is_none()
+        || !base_url.username().is_empty()
+        || base_url.password().is_some()
+        || api_key.trim().is_empty()
+        || timeout.is_zero()
+    {
+        return Err(Error::InvalidConfig("Invalid admin configuration".into()));
+    }
+    Ok(base_url)
+}
+
+/// The unauthenticated registration POST and nothing else: one redirect-refusing client and the
+/// base URL. It builds no `AuthManager`, so no token route is reachable from it.
+struct BootstrapRegistrar {
+    http: redirect::Client,
+    base_url: Url,
+}
+impl BootstrapRegistrar {
+    fn new(base_url: &str, bootstrap_key: &str, timeout: Duration) -> Result<Self> {
+        let base_url = validated_base_url(base_url, bootstrap_key, timeout)?;
+        let http = redirect::Client::new(crate::tls::http_client_builder().timeout(timeout), true)
+            .map_err(|_| safe_error())?;
+        Ok(Self { http, base_url })
+    }
+    /// Sends one request with no token exchange and no bearer header, and no retry.
+    async fn send_unauthenticated(&self, method: Method, path: &str, body: Value) -> Result<Value> {
+        let url = self.base_url.join(path).map_err(|_| safe_error())?;
+        let response = self
+            .http
+            .request(method, url)
+            .header("Accept", "application/json")
+            .json(&body)
+            .send()
+            .await
+            .map_err(|error| match error {
+                refused @ Error::Api { .. } => refused,
+                _ => safe_error(),
+            })?;
+        let status = response.status();
+        if !status.is_success() {
+            return Err(Error::api(status.as_u16(), "Admin request failed"));
+        }
+        response.json().await.map_err(|_| invalid_response())
+    }
+}
+
 impl AdminClient {
     pub fn new(base_url: &str, api_key: &str) -> Result<Self> {
         Self::with_timeout(base_url, api_key, Duration::from_secs(30))
     }
     pub fn with_timeout(base_url: &str, api_key: &str, timeout: Duration) -> Result<Self> {
-        let base_url = Url::parse(base_url)
-            .map_err(|_| Error::InvalidConfig("Invalid admin base URL".into()))?;
-        if !matches!(base_url.scheme(), "http" | "https")
-            || base_url.host_str().is_none()
-            || !base_url.username().is_empty()
-            || base_url.password().is_some()
-            || api_key.trim().is_empty()
-            || timeout.is_zero()
-        {
-            return Err(Error::InvalidConfig("Invalid admin configuration".into()));
-        }
+        let base_url = validated_base_url(base_url, api_key, timeout)?;
         let client = || {
             redirect::Client::new(crate::tls::http_client_builder().timeout(timeout), true)
                 .map_err(|_| safe_error())
@@ -410,7 +452,7 @@ impl AdminClient {
         request: &CreateApiKeyRequest,
         timeout: Duration,
     ) -> Result<ApiKey> {
-        let admin = Self::with_timeout(base_url, bootstrap_key, timeout)?;
+        let registrar = BootstrapRegistrar::new(base_url, bootstrap_key, timeout)?;
         request
             .function_permissions
             .keys()
@@ -418,30 +460,10 @@ impl AdminClient {
         let mut body = serde_json::to_value(request).map_err(|_| safe_error())?;
         body["api_key"] = json!(bootstrap_key);
         parse_key(
-            admin
+            registrar
                 .send_unauthenticated(Method::POST, "/api/auth/register", body)
                 .await?,
         )
-    }
-    /// Sends one request with no token exchange and no bearer header, and no retry.
-    async fn send_unauthenticated(&self, method: Method, path: &str, body: Value) -> Result<Value> {
-        let url = self.base_url.join(path).map_err(|_| safe_error())?;
-        let response = self
-            .http
-            .request(method, url)
-            .header("Accept", "application/json")
-            .json(&body)
-            .send()
-            .await
-            .map_err(|error| match error {
-                refused @ Error::Api { .. } => refused,
-                _ => safe_error(),
-            })?;
-        let status = response.status();
-        if !status.is_success() {
-            return Err(Error::api(status.as_u16(), "Admin request failed"));
-        }
-        response.json().await.map_err(|_| invalid_response())
     }
     pub async fn list_api_keys(&self) -> Result<Vec<ApiKey>> {
         let value = self.send(Method::GET, "/api/auth/keys", None).await?;

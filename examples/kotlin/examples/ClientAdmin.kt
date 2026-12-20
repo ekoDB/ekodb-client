@@ -12,29 +12,27 @@ fun main() = runBlocking {
     val env = dotenv { ignoreIfMissing = true }
     val base = System.getenv("API_BASE_URL") ?: env["API_BASE_URL"] ?: error("API_BASE_URL is required")
     val owner = System.getenv("API_BASE_KEY") ?: env["API_BASE_KEY"] ?: error("API_BASE_KEY is required")
-    // Bootstrap registration (live run only, with EKODB_BOOTSTRAP_ADMIN_KEY set): registers a
-    // key with the bootstrap key as the registration credential, with no token exchange, then
-    // revokes it with the owner's admin key. Neither key value is printed.
-    val bootstrap = System.getenv("EKODB_BOOTSTRAP_ADMIN_KEY") ?: env["EKODB_BOOTSTRAP_ADMIN_KEY"]
-    if (bootstrap != null && System.getenv("EKODB_ADMIN_LIVE") == "1") {
-        val bootstrapLabel = "sdk-kotlin-bootstrap-example-${UUID.randomUUID()}"
-        val registered = EkoDBAdminClient.registerBootstrapApiKey(base, bootstrap, CreateApiKeyRequest(label = bootstrapLabel))
-        val unexpected = registered.isAdmin || registered.key == bootstrap || registered.key == owner
-        // Revoke what was registered before any refusal, but never the owner's or the bootstrap
-        // key itself, so a failed sanity check cannot leave a registered key behind.
-        if (registered.key != bootstrap && registered.key != owner) {
-            EkoDBAdminClient(base, owner).use { admin ->
-                admin.revokeApiKey(registered.key)
-            }
-        }
-        if (unexpected) error("Unexpected bootstrap registration")
-        println("Bootstrap registration returned a non-admin key and revoked it")
-    }
+    // The bootstrap step (live run only, with EKODB_BOOTSTRAP_ADMIN_KEY set) runs below, after the
+    // owner's admin key is checked. An empty value skips it; neither key value is printed.
+    val bootstrap = (System.getenv("EKODB_BOOTSTRAP_ADMIN_KEY") ?: env["EKODB_BOOTSTRAP_ADMIN_KEY"])?.takeIf { it.isNotEmpty() }
     EkoDBAdminClient(base, owner).use { admin ->
         val current = admin.getPermissions()
         println("Admin permissions read successfully")
         if (System.getenv("EKODB_ADMIN_LIVE") != "1") return@use
         check(current.isAdmin) { "An admin key is required" }
+        if (bootstrap != null) {
+            val bootstrapLabel = "sdk-kotlin-bootstrap-example-${UUID.randomUUID()}"
+            println("Bootstrap disposable cleanup label: $bootstrapLabel")
+            val registered = EkoDBAdminClient.registerBootstrapApiKey(base, bootstrap, CreateApiKeyRequest(label = bootstrapLabel))
+            val unexpected = registered.isAdmin || registered.key == bootstrap || registered.key == owner
+            // Revoke what was registered before any refusal, but never the owner's or the bootstrap
+            // key itself, so a failed sanity check cannot leave a registered key behind.
+            if (registered.key != bootstrap && registered.key != owner) {
+                admin.revokeApiKey(registered.key)
+            }
+            if (unexpected) error("Unexpected bootstrap registration")
+            println("Bootstrap registration returned a non-admin key and revoked it")
+        }
         val label = "sdk-kotlin-admin-example-${UUID.randomUUID()}"
         println("Disposable cleanup label: $label")
         try {
