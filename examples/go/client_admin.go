@@ -1,4 +1,6 @@
-// Read-only by default; EKODB_ADMIN_LIVE=1 creates and revokes one disposable key.
+// Read-only by default; EKODB_ADMIN_LIVE=1 creates and revokes one disposable key. With
+// EKODB_BOOTSTRAP_ADMIN_KEY also set, the live run registers and revokes one more key through
+// the bootstrap registration call.
 package main
 
 import (
@@ -16,6 +18,34 @@ func main() {
 		os.Exit(1)
 	}
 }
+
+// bootstrapRegistration registers one disposable non-admin key with the bootstrap key and
+// revokes it with the owner's admin key. Neither key is printed.
+func bootstrapRegistration(base, bootstrap, owner string, admin *ekodb.AdminClient) error {
+	var nonce [16]byte
+	if _, err := rand.Read(nonce[:]); err != nil {
+		return err
+	}
+	label := fmt.Sprintf("sdk-go-bootstrap-example-%x", nonce)
+	fmt.Printf("Bootstrap disposable cleanup label: %s\n", label)
+	created, err := ekodb.RegisterBootstrapAPIKey(
+		ekodb.AdminClientConfig{BaseURL: base, APIKey: bootstrap},
+		ekodb.CreateAPIKeyRequest{Label: label},
+	)
+	if err != nil {
+		return err
+	}
+	if created.IsAdmin || created.Key == bootstrap || created.Key == owner {
+		return fmt.Errorf("unexpected bootstrap registration")
+	}
+	// The owner's admin key revokes it: the bootstrap key cannot exchange for a token.
+	if err := admin.RevokeAPIKey(created.Key); err != nil {
+		return err
+	}
+	fmt.Println("Bootstrap registration returned a non-admin key and revoked it")
+	return nil
+}
+
 func runAdmin() (result error) {
 	_ = godotenv.Load()
 	base, owner := os.Getenv("API_BASE_URL"), os.Getenv("API_BASE_KEY")
@@ -36,6 +66,11 @@ func runAdmin() (result error) {
 	}
 	if !current.IsAdmin {
 		return fmt.Errorf("an admin key is required")
+	}
+	if bootstrap := os.Getenv("EKODB_BOOTSTRAP_ADMIN_KEY"); bootstrap != "" {
+		if err := bootstrapRegistration(base, bootstrap, owner, admin); err != nil {
+			return err
+		}
 	}
 	var nonce [16]byte
 	if _, err = rand.Read(nonce[:]); err != nil {
