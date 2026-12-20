@@ -80,6 +80,28 @@ async fn bootstrap_registration_error_never_echoes_either_key() {
 }
 
 #[tokio::test]
+async fn bootstrap_registration_is_sent_once_when_the_server_is_unavailable() {
+    let mut server = mockito::Server::new_async().await;
+    let register = server
+        .mock("POST", "/api/auth/register")
+        .with_status(503)
+        .with_body(r#"{"error":"unavailable"}"#)
+        .expect(1)
+        .create_async()
+        .await;
+
+    let Err(error) =
+        AdminClient::register_bootstrap_api_key(&server.url(), BOOTSTRAP_KEY, &first_key_request())
+            .await
+    else {
+        panic!("a 503 must not return a key");
+    };
+
+    assert!(!error.to_string().contains(BOOTSTRAP_KEY));
+    register.assert_async().await;
+}
+
+#[tokio::test]
 async fn bootstrap_registration_rejects_blank_key_and_bad_pattern_before_any_request() {
     let mut server = mockito::Server::new_async().await;
     let no_request = server

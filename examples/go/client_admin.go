@@ -35,12 +35,17 @@ func bootstrapRegistration(base, bootstrap, owner string, admin *ekodb.AdminClie
 	if err != nil {
 		return err
 	}
-	if created.IsAdmin || created.Key == bootstrap || created.Key == owner {
-		return fmt.Errorf("unexpected bootstrap registration")
-	}
+	unexpected := created.IsAdmin || created.Key == bootstrap || created.Key == owner
+	// Revoke what was registered before any refusal, but never the owner's or the bootstrap
+	// key itself, so a failed sanity check cannot leave a registered key behind.
 	// The owner's admin key revokes it: the bootstrap key cannot exchange for a token.
-	if err := admin.RevokeAPIKey(created.Key); err != nil {
-		return err
+	if created.Key != bootstrap && created.Key != owner {
+		if err := admin.RevokeAPIKey(created.Key); err != nil {
+			return err
+		}
+	}
+	if unexpected {
+		return fmt.Errorf("unexpected bootstrap registration")
 	}
 	fmt.Println("Bootstrap registration returned a non-admin key and revoked it")
 	return nil

@@ -92,6 +92,21 @@ async def test_bootstrap_registration_error_never_echoes_either_key(server):
 
 
 @pytest.mark.asyncio
+async def test_bootstrap_registration_is_sent_once_when_the_server_is_unavailable(
+    server,
+):
+    base_url, state = server
+    state["status"] = 503
+    state["reply"] = {"error": "unavailable"}
+
+    with pytest.raises(RuntimeError) as failure:
+        await AdminClient.register_bootstrap_api_key(base_url, BOOTSTRAP_KEY)
+
+    assert BOOTSTRAP_KEY not in str(failure.value)
+    assert len(state["requests"]) == 1
+
+
+@pytest.mark.asyncio
 async def test_bootstrap_registration_rejects_blank_key_before_any_request(server):
     base_url, state = server
     with pytest.raises(ValueError):

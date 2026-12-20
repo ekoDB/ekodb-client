@@ -35,11 +35,16 @@ async fn main() -> Result<(), Box<dyn Error>> {
             },
         )
         .await?;
-        if created.is_admin || created.key == owner || created.key == bootstrap {
+        let unexpected = created.is_admin || created.key == owner || created.key == bootstrap;
+        // Revoke what was registered before any refusal, but never the owner's or the bootstrap
+        // key itself, so a failed sanity check cannot leave a registered key behind.
+        // The owner's admin key revokes it: the bootstrap key cannot exchange for a token.
+        if created.key != owner && created.key != bootstrap {
+            admin.revoke_api_key(&created.key).await?;
+        }
+        if unexpected {
             return Err("Unexpected bootstrap registration".into());
         }
-        // The owner's admin key revokes it: the bootstrap key cannot exchange for a token.
-        admin.revoke_api_key(&created.key).await?;
         println!("Bootstrap registration returned a non-admin key and revoked it");
     }
     let label = format!("sdk-rust-admin-example-{}", uuid::Uuid::new_v4());

@@ -27,13 +27,19 @@ async def main():
         registered_by_bootstrap = await AdminClient.register_bootstrap_api_key(
             base, bootstrap, {"label": f"sdk-python-bootstrap-example-{uuid4()}"}
         )
-        if registered_by_bootstrap["is_admin"] or registered_by_bootstrap["key"] in (
+        unexpected = registered_by_bootstrap["is_admin"] or registered_by_bootstrap[
+            "key"
+        ] in (
             owner,
             bootstrap,
-        ):
-            raise RuntimeError("Unexpected bootstrap registration")
+        )
+        # Revoke what was registered before any refusal, but never the owner's or the bootstrap
+        # key itself, so a failed sanity check cannot leave a registered key behind.
         # The owner's admin key revokes it: the bootstrap key cannot exchange for a token.
-        await admin.revoke_api_key(registered_by_bootstrap["key"])
+        if registered_by_bootstrap["key"] not in (owner, bootstrap):
+            await admin.revoke_api_key(registered_by_bootstrap["key"])
+        if unexpected:
+            raise RuntimeError("Unexpected bootstrap registration")
         print("Bootstrap registration returned a non-admin key and revoked it")
     label = f"sdk-python-admin-example-{uuid4()}"
     print(f"Disposable cleanup label: {label}")
