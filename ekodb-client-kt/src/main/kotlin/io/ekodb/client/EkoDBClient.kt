@@ -245,20 +245,27 @@ class EkoDBClient private constructor(
 
     // Shared authentication and HTTP transport for the separate admin facade.
     // Never call the data retry layer: an ambiguous POST must not be replayed.
-    internal suspend fun adminRequest(method: HttpMethod, path: String, body: JsonObject? = null, readDeleteBody: Boolean = false): JsonElement {
+    // With [authenticated] = false the request carries no token and makes no
+    // token exchange; the body carries its own credential (bootstrap registration).
+    internal suspend fun adminRequest(
+        method: HttpMethod,
+        path: String,
+        body: JsonObject? = null,
+        readDeleteBody: Boolean = false,
+        authenticated: Boolean = true,
+    ): JsonElement {
         try {
             for (attempt in 0..1) {
-                val token = getToken(admin = true)
-                check(token.isNotEmpty())
+                val token = if (authenticated) getToken(admin = true).also { check(it.isNotEmpty()) } else null
                 val response = client.request("$baseUrl$path") {
                     this.method = method
                     attributes.put(originOnlyRefusal, Unit)
-                    bearerAuth(token)
+                    if (token != null) bearerAuth(token)
                     contentType(ContentType.Application.Json)
                     accept(ContentType.Application.Json)
                     if (body != null) setBody(TextContent(body.toString(), ContentType.Application.Json))
                 }
-                if (response.status == HttpStatusCode.Unauthorized && attempt == 0) {
+                if (token != null && response.status == HttpStatusCode.Unauthorized && attempt == 0) {
                     clearTokenCache()
                     continue
                 }

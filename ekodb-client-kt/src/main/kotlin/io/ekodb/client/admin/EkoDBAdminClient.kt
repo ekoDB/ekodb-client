@@ -140,28 +140,19 @@ class EkoDBAdminClient(
     private var versionRead = false
     private var version: String? = null
 
-    suspend fun createApiKey(request: CreateApiKeyRequest = CreateApiKeyRequest()): ApiKey {
-        request.functionPermissions.keys.forEach(::validateFunctionPattern)
-        val body = buildJsonObject {
-            put("api_key", apiKey)
-            request.label?.let { put("label", it) }
-            request.description?.let { put("description", it) }
-            put("is_admin", request.isAdmin)
-            put("collection_permissions", buildJsonObject {
-                request.collectionPermissions.forEach { (name, actions) ->
-                    put(name, JsonArray(actions.map { JsonPrimitive(it.name.lowercase()) }))
-                }
-            })
-            if (request.functionPermissions.isNotEmpty()) {
-                put("function_permissions", buildJsonObject {
-                    request.functionPermissions.forEach { (pattern, rights) ->
-                        put(pattern, JsonArray(rights.map { JsonPrimitive(it.name.lowercase()) }))
-                    }
-                })
-            }
-        }
-        return parseKey(transport.adminRequest(HttpMethod.Post, "/api/auth/register", body))
-    }
+    suspend fun createApiKey(request: CreateApiKeyRequest = CreateApiKeyRequest()): ApiKey =
+        parseKey(transport.adminRequest(HttpMethod.Post, "/api/auth/register", registrationBody(apiKey, request)))
+
+    /**
+     * Registers a key with [bootstrapKey] as the registration credential, for a
+     * server with no admin key yet. Unlike [createApiKey] it makes no token
+     * exchange and sends no Authorization header: the server reads the body
+     * `api_key` and ignores any bearer token. The request is sent once and never
+     * replayed. The bootstrap key is never included in a thrown message.
+     */
+    private suspend fun registerWithBootstrapKey(request: CreateApiKeyRequest): ApiKey =
+        parseKey(transport.adminRequest(HttpMethod.Post, "/api/auth/register", registrationBody(apiKey, request), authenticated = false))
+
     suspend fun listApiKeys(): List<ApiKey> {
         val result = transport.adminRequest(HttpMethod.Get, "/api/auth/keys") as? JsonArray ?: invalid()
         return result.map(::parseKey)
@@ -286,6 +277,27 @@ class EkoDBAdminClient(
         return parseKey(transport.adminRequest(HttpMethod.Put, "/api/auth/permissions", body))
     }
     override fun close() { transport.close(); secureClient.close(); if (ownsBaseClient) baseClient.close() }
+
+    companion object {
+        /**
+         * Registers an API key using [bootstrapKey] as the registration credential, for a
+         * server that has no admin key yet. The key is a registration credential, not a
+         * registered key, so no token is exchanged for it. Same [request] and [ApiKey] result
+         * as [createApiKey]. The client is created and closed inside this call.
+         *
+         * The bootstrap key is never included in a thrown message. A non-2xx answer throws
+         * IllegalStateException naming the HTTP status only.
+         */
+        suspend fun registerBootstrapApiKey(
+            baseUrl: String,
+            bootstrapKey: String,
+            request: CreateApiKeyRequest = CreateApiKeyRequest(),
+            timeoutSeconds: Long = 30,
+            httpClient: HttpClient? = null,
+        ): ApiKey = EkoDBAdminClient(baseUrl, bootstrapKey, timeoutSeconds, httpClient).use { admin ->
+            admin.registerWithBootstrapKey(request)
+        }
+    }
 }
 private fun versionParts(version: String?): List<Long>? {
     val match = Regex("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$").matchEntire(version ?: return null) ?: return null
@@ -317,6 +329,33 @@ private fun grants(value: JsonElement?): Map<String, CollectionPermissions> = (v
         CollectionPermissions(boolean(record["read"]), boolean(record["write"]), fields(record["select_fields"]), fields(record["exclude_fields"]), fields(record["writable_fields"]), record)
     }
 }
+
+/**
+ * The `/api/auth/register` body for [request], carrying [credential] as `api_key`. Shared by
+ * the authenticated and bootstrap registration paths, so both validate and encode alike.
+ */
+private fun registrationBody(credential: String, request: CreateApiKeyRequest): JsonObject {
+    request.functionPermissions.keys.forEach(::validateFunctionPattern)
+    return buildJsonObject {
+        put("api_key", credential)
+        request.label?.let { put("label", it) }
+        request.description?.let { put("description", it) }
+        put("is_admin", request.isAdmin)
+        put("collection_permissions", buildJsonObject {
+            request.collectionPermissions.forEach { (name, actions) ->
+                put(name, JsonArray(actions.map { JsonPrimitive(it.name.lowercase()) }))
+            }
+        })
+        if (request.functionPermissions.isNotEmpty()) {
+            put("function_permissions", buildJsonObject {
+                request.functionPermissions.forEach { (pattern, rights) ->
+                    put(pattern, JsonArray(rights.map { JsonPrimitive(it.name.lowercase()) }))
+                }
+            })
+        }
+    }
+}
+
 private fun parseKey(value: JsonElement): ApiKey {
     val record = value as? JsonObject ?: invalid()
     val key = text(record["key"])?.takeIf { it.isNotEmpty() } ?: invalid()
