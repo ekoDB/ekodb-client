@@ -60,7 +60,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-ekodb_client = "0.41.0"
+ekodb_client = "0.42.0"
 tokio = { version = "1", features = ["full"] }
 ```
 
