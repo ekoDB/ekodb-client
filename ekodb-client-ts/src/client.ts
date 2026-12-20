@@ -1259,11 +1259,17 @@ export class EkoDBClient {
     forceJson: boolean = false,
     readDeleteResponse: boolean = false,
     sendOnce: boolean = false,
+    anonymous: boolean = false,
   ): Promise<T> {
+    // An anonymous request carries no credential and takes no token: its
+    // caller puts the key in the body. It is sent once, so no path below
+    // re-sends it, and a 401 is answered without a token exchange.
     // With an API key a cached token is sent as it is. With a token source it
     // is replaced first when it is within 60s of its expiry.
-    if (this.tokenSource) await this.getToken();
-    else if (!this.token) await this.refreshToken();
+    if (!anonymous) {
+      if (this.tokenSource) await this.getToken();
+      else if (!this.token) await this.refreshToken();
+    }
     const token = this.token;
 
     // Determine content type and serialization based on path
@@ -1280,7 +1286,7 @@ export class EkoDBClient {
     const options: RequestInit = {
       method,
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...(anonymous ? {} : { Authorization: `Bearer ${token}` }),
         "Content-Type": contentType,
         Accept: contentType,
       },
@@ -1369,8 +1375,9 @@ export class EkoDBClient {
         throw new RateLimitError(retryAfter);
       }
 
-      // Handle unauthorized (401) - try refreshing token
-      if (response.status === 401 && attempt === 0) {
+      // Handle unauthorized (401) - try refreshing token. An anonymous request
+      // holds no token to refresh, so its 401 is the error below.
+      if (response.status === 401 && attempt === 0 && !anonymous) {
         console.log("Authentication failed, refreshing token...");
         await this.replaceRejectedToken(token);
         // Retry with new token

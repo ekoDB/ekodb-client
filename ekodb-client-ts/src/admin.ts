@@ -446,6 +446,90 @@ class AdminTransport extends EkoDBClient {
     await this.getToken();
     return this.makeRequest<T>(method, path, body, 0, true, readDeleteResponse);
   }
+  /**
+   * Sends with no credential and no token exchange. The caller's key must be
+   * in `body`. The request is sent once: it is never retried or replayed.
+   */
+  async sendUnauthenticated<T>(
+    method: string,
+    path: string,
+    body?: unknown,
+  ): Promise<T> {
+    return this.makeRequest<T>(method, path, body, 0, true, false, true, true);
+  }
+}
+
+/**
+ * The registration body for `apiKey` and `request`, after the checks the
+ * server's registration contract needs. Shared by the admin client and the
+ * bootstrap registration so both send the same body.
+ */
+function registrationBody(
+  apiKey: string,
+  request: CreateApiKeyRequest,
+): { [field: string]: unknown } {
+  if (request.is_admin !== undefined && typeof request.is_admin !== "boolean")
+    throw new Error("Invalid admin key request");
+  const grants = request.collection_permissions ?? {};
+  if (
+    !object(grants) ||
+    !Object.values(grants).every(
+      (actions) =>
+        Array.isArray(actions) &&
+        // Array.from turns a hole into undefined; `every` alone skips holes.
+        Array.from(actions).every(
+          (action) => action === "read" || action === "write",
+        ),
+    )
+  )
+    throw new Error("Registration requires read/write action arrays");
+  const functions = request.function_permissions;
+  if (
+    functions !== undefined &&
+    (!object(functions) ||
+      !Object.values(functions).every(
+        (rights) =>
+          Array.isArray(rights) &&
+          Array.from(rights).every((right) => right === "call"),
+      ))
+  )
+    throw new Error("Registration requires call action arrays");
+  Object.keys(functions ?? {}).forEach(functionPattern);
+  return {
+    api_key: apiKey,
+    label: request.label,
+    description: request.description,
+    is_admin: request.is_admin === true,
+    collection_permissions: grants,
+    ...(functions && Object.keys(functions).length
+      ? { function_permissions: functions }
+      : {}),
+  };
+}
+
+/**
+ * Registers a key with the bootstrap admin key, the one that works before any
+ * admin key is registered. It takes the same request and returns the same
+ * {@link ApiKey} as {@link EkoDBAdminClient.createApiKey}, but sends the
+ * bootstrap key only in the body: there is no token exchange, no
+ * Authorization header and no retry, so the registration is never replayed.
+ * Use it once to create the first registered admin or service key. Any other
+ * admin call needs a registered admin key and {@link EkoDBAdminClient}.
+ *
+ * Errors never include the bootstrap key or the response body.
+ */
+export async function registerBootstrapApiKey(
+  config: AdminClientConfig,
+  request: CreateApiKeyRequest = {},
+): Promise<ApiKey> {
+  const transport = new AdminTransport({ ...config, shouldRetry: false });
+  return parseKey(
+    await transport.sendUnauthenticated(
+      "POST",
+      "/api/auth/register",
+      registrationBody(config.apiKey, request),
+    ),
+  );
 }
 
 export class EkoDBAdminClient {
@@ -517,44 +601,12 @@ export class EkoDBAdminClient {
     }
   }
   async createApiKey(request: CreateApiKeyRequest = {}): Promise<ApiKey> {
-    if (request.is_admin !== undefined && typeof request.is_admin !== "boolean")
-      throw new Error("Invalid admin key request");
-    const grants = request.collection_permissions ?? {};
-    if (
-      !object(grants) ||
-      !Object.values(grants).every(
-        (actions) =>
-          Array.isArray(actions) &&
-          // Array.from turns a hole into undefined; `every` alone skips holes.
-          Array.from(actions).every(
-            (action) => action === "read" || action === "write",
-          ),
-      )
-    )
-      throw new Error("Registration requires read/write action arrays");
-    const functions = request.function_permissions;
-    if (
-      functions !== undefined &&
-      (!object(functions) ||
-        !Object.values(functions).every(
-          (rights) =>
-            Array.isArray(rights) &&
-            Array.from(rights).every((right) => right === "call"),
-        ))
-    )
-      throw new Error("Registration requires call action arrays");
-    Object.keys(functions ?? {}).forEach(functionPattern);
     return parseKey(
-      await this.transport.send("POST", "/api/auth/register", {
-        api_key: this.apiKey,
-        label: request.label,
-        description: request.description,
-        is_admin: request.is_admin === true,
-        collection_permissions: grants,
-        ...(functions && Object.keys(functions).length
-          ? { function_permissions: functions }
-          : {}),
-      }),
+      await this.transport.send(
+        "POST",
+        "/api/auth/register",
+        registrationBody(this.apiKey, request),
+      ),
     );
   }
   async listApiKeys(): Promise<ApiKey[]> {
