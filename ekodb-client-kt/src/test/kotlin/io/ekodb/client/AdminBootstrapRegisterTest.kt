@@ -112,6 +112,17 @@ class AdminBootstrapRegisterTest {
         assertEquals(0, calls)
     }
 
+    @Test fun paddedBaseUrlIsTrimmedBeforeTheKeyIsSent() = runBlocking {
+        val hosts = mutableListOf<String>()
+        val http = HttpClient(MockEngine { sent -> hosts += sent.url.host; respond(issued, headers = headers) })
+        try {
+            EkoDBAdminClient.registerBootstrapApiKey(" https://example.test\n", bootstrapKey, request, httpClient = http)
+        } finally {
+            http.close()
+        }
+        assertEquals(listOf("example.test"), hosts, "The key must go only to the configured host")
+    }
+
     @Test fun nonSuccessThrowsStatusOnlyAndIsNotRetried() = runBlocking {
         for (status in listOf(HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden, HttpStatusCode.ServiceUnavailable)) {
             val paths = mutableListOf<String>()
