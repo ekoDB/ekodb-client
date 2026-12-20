@@ -1,8 +1,49 @@
-/** Read-only by default; EKODB_ADMIN_LIVE=1 creates and revokes one disposable key. */
-import { EkoDBAdminClient } from "@ekodb/ekodb-client/admin";
+/**
+ * Read-only by default; EKODB_ADMIN_LIVE=1 creates and revokes one disposable key.
+ * With EKODB_BOOTSTRAP_ADMIN_KEY also set, the live run adds the bootstrap registration
+ * step below.
+ */
+import {
+  EkoDBAdminClient,
+  registerBootstrapApiKey,
+} from "@ekodb/ekodb-client/admin";
 import { randomUUID } from "node:crypto";
 import * as dotenv from "dotenv";
 dotenv.config();
+
+/**
+ * Bootstrap registration (live run only, with EKODB_BOOTSTRAP_ADMIN_KEY set). That key
+ * is the bootstrap admin key; it is only sent in the registration body, never
+ * printed. The step registers one disposable non-admin key with it, then the
+ * owner client revokes that key and checks it is gone.
+ */
+async function bootstrapRegistration(
+  baseURL: string,
+  owner: EkoDBAdminClient,
+  ownerIsAdmin: boolean,
+) {
+  const bootstrapKey = process.env.EKODB_BOOTSTRAP_ADMIN_KEY!;
+  if (!bootstrapKey) throw new Error("EKODB_BOOTSTRAP_ADMIN_KEY is required");
+  if (!ownerIsAdmin)
+    throw new Error("An owner admin key is required to revoke the key");
+  const label = `sdk-ts-bootstrap-example-${randomUUID()}`;
+  console.log(`Bootstrap disposable cleanup label: ${label}`);
+  const created = await registerBootstrapApiKey(
+    { baseURL, apiKey: bootstrapKey },
+    { label },
+  );
+  try {
+    if (created.is_admin || created.key === bootstrapKey)
+      throw new Error("Unexpected bootstrap registration");
+    console.log("Bootstrap registration returned a non-admin key");
+  } finally {
+    await owner.revokeApiKey(created.key);
+    if ((await owner.listApiKeys()).some((key) => key.label === label))
+      throw new Error(`Bootstrap cleanup failed for label ${label}`);
+  }
+  console.log("Bootstrap registration verified; disposable key revoked");
+}
+
 async function main() {
   const baseURL = process.env.API_BASE_URL!;
   const owner = process.env.API_BASE_KEY!;
@@ -13,6 +54,8 @@ async function main() {
   console.log("Admin permissions read successfully");
   if (process.env.EKODB_ADMIN_LIVE !== "1") return;
   if (!current.is_admin) throw new Error("An admin key is required");
+  if (process.env.EKODB_BOOTSTRAP_ADMIN_KEY)
+    await bootstrapRegistration(baseURL, admin, current.is_admin);
   const label = `sdk-ts-admin-example-${randomUUID()}`;
   console.log(`Disposable cleanup label: ${label}`);
   try {

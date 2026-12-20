@@ -23,6 +23,27 @@ server generates the new key. Registration and listing expose `id` when the
 server supplies one; older responses may omit it. Check `ripple_warning` before
 installing a new key: it indicates incomplete propagation after local success.
 
+## Bootstrap registration
+
+Before any registered admin key exists, register the first key with the
+bootstrap admin key using `registerBootstrapApiKey`. It takes the same request
+as `createApiKey` and returns the same `ApiKey`, but it sends the bootstrap key
+only in the registration body: no token exchange, no `Authorization` header and
+no retry. Use `EkoDBAdminClient` for every other admin call, which needs a
+registered admin key. Errors never include the bootstrap key or the response.
+
+```ts
+import { registerBootstrapApiKey } from "@ekodb/ekodb-client/admin";
+
+const first = await registerBootstrapApiKey(
+  {
+    baseURL: process.env.API_BASE_URL!,
+    apiKey: process.env.EKODB_BOOTSTRAP_ADMIN_KEY!,
+  },
+  { label: "first-admin", is_admin: true },
+);
+```
+
 ## Permission route generations
 
 Version 0.80.0 moves permission routes under `/api/auth/keys/{id}/permissions`.
