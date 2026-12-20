@@ -1,4 +1,8 @@
-"""Read-only by default; EKODB_ADMIN_LIVE=1 registers and revokes one disposable key."""
+"""Read-only by default; EKODB_ADMIN_LIVE=1 registers and revokes one disposable key.
+
+With EKODB_BOOTSTRAP_ADMIN_KEY also set, the live run registers and revokes one more key
+through the bootstrap registration call.
+"""
 
 import asyncio
 import os
@@ -17,6 +21,20 @@ async def main():
         return
     if not current["is_admin"]:
         raise RuntimeError("An admin key is required")
+    bootstrap = os.getenv("EKODB_BOOTSTRAP_ADMIN_KEY")
+    if bootstrap:
+        # The bootstrap key registers with no token exchange; neither key is printed.
+        registered_by_bootstrap = await AdminClient.register_bootstrap_api_key(
+            base, bootstrap, {"label": f"sdk-python-bootstrap-example-{uuid4()}"}
+        )
+        if registered_by_bootstrap["is_admin"] or registered_by_bootstrap["key"] in (
+            owner,
+            bootstrap,
+        ):
+            raise RuntimeError("Unexpected bootstrap registration")
+        # The owner's admin key revokes it: the bootstrap key cannot exchange for a token.
+        await admin.revoke_api_key(registered_by_bootstrap["key"])
+        print("Bootstrap registration returned a non-admin key and revoked it")
     label = f"sdk-python-admin-example-{uuid4()}"
     print(f"Disposable cleanup label: {label}")
     try:

@@ -1,4 +1,6 @@
-//! Read-only by default; EKODB_ADMIN_LIVE=1 creates and revokes one disposable key.
+//! Read-only by default; EKODB_ADMIN_LIVE=1 creates and revokes one disposable key. With
+//! EKODB_BOOTSTRAP_ADMIN_KEY also set, the live run registers and revokes one more key through
+//! the bootstrap registration call.
 use ekodb_client::admin::{
     AdminClient, ApiKey, ApiKeyAction, CreateApiKeyRequest, FunctionAction,
     LegacyUpdateApiKeyCollectionPermissionsRequest, PatchApiKeyKvPermissionsRequest,
@@ -18,6 +20,27 @@ async fn main() -> Result<(), Box<dyn Error>> {
     }
     if !current.is_admin {
         return Err("An admin key is required".into());
+    }
+    if let Ok(bootstrap) = env::var("EKODB_BOOTSTRAP_ADMIN_KEY") {
+        // The bootstrap key registers a key with no token exchange; neither key is printed.
+        let created = AdminClient::register_bootstrap_api_key(
+            &base,
+            &bootstrap,
+            &CreateApiKeyRequest {
+                label: Some(format!(
+                    "sdk-rust-bootstrap-example-{}",
+                    uuid::Uuid::new_v4()
+                )),
+                ..Default::default()
+            },
+        )
+        .await?;
+        if created.is_admin || created.key == owner || created.key == bootstrap {
+            return Err("Unexpected bootstrap registration".into());
+        }
+        // The owner's admin key revokes it: the bootstrap key cannot exchange for a token.
+        admin.revoke_api_key(&created.key).await?;
+        println!("Bootstrap registration returned a non-admin key and revoked it");
     }
     let label = format!("sdk-rust-admin-example-{}", uuid::Uuid::new_v4());
     println!("Disposable cleanup label: {label}");
