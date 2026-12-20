@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Rust: `AdminClient::register_bootstrap_api_key` (and `_with_timeout`)
+  registers the first API key with only the bootstrap admin key. It sends one
+  `POST /api/auth/register` with no token exchange, no bearer header and no
+  retry, and its errors never carry either key or a response body (#522).
+- Python: `AdminClient.register_bootstrap_api_key`, the same call through the
+  PyO3 binding (#522).
+- TypeScript: `registerBootstrapApiKey` from `@ekodb/ekodb-client/admin` (#522).
+- Kotlin: `EkoDBAdminClient.registerBootstrapApiKey` (#522).
+- Go: `ekodb.RegisterBootstrapAPIKey` in `ekodb-client-go` (#522).
+- Examples: each `client_admin` example registers and revokes one disposable key
+  with the bootstrap key when `EKODB_ADMIN_LIVE=1` and
+  `EKODB_BOOTSTRAP_ADMIN_KEY` are set.
+
 ## [0.41.0] - 2026-12-16
 
 ### Added
