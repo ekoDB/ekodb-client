@@ -86,6 +86,32 @@ class AdminBootstrapRegisterTest {
         assertEquals(0, calls)
     }
 
+    @Test fun blankKeyAndUnusableBaseUrlAreRefusedBeforeAnyRequest() = runBlocking {
+        var calls = 0
+        val http = HttpClient(MockEngine { calls++; respond(issued, headers = headers) })
+        val urlMessage = "A valid http or https base URL is required"
+        try {
+            val cases = listOf(
+                Triple("   ", "https://example.test", "A bootstrap API key is required"),
+                Triple(bootstrapKey, "", urlMessage),
+                Triple(bootstrapKey, "   ", urlMessage),
+                Triple(bootstrapKey, "/relative", urlMessage),
+                Triple(bootstrapKey, "ftp://example.test", urlMessage),
+                Triple(bootstrapKey, "https://user:secret@example.test", urlMessage),
+            )
+            for ((key, url, message) in cases) {
+                val error = assertFailsWith<IllegalArgumentException> {
+                    EkoDBAdminClient.registerBootstrapApiKey(url, key, request, httpClient = http)
+                }
+                assertEquals(message, error.message)
+                assertFalse(error.toString().contains("secret"))
+            }
+        } finally {
+            http.close()
+        }
+        assertEquals(0, calls)
+    }
+
     @Test fun nonSuccessThrowsStatusOnlyAndIsNotRetried() = runBlocking {
         for (status in listOf(HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden, HttpStatusCode.ServiceUnavailable)) {
             val paths = mutableListOf<String>()

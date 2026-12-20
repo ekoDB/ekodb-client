@@ -19,6 +19,7 @@ dotenv.config();
  */
 async function bootstrapRegistration(
   baseURL: string,
+  ownerKey: string,
   owner: EkoDBAdminClient,
   ownerIsAdmin: boolean,
 ) {
@@ -33,13 +34,20 @@ async function bootstrapRegistration(
     { label },
   );
   try {
-    if (created.is_admin || created.key === bootstrapKey)
+    if (
+      created.is_admin ||
+      created.key === bootstrapKey ||
+      created.key === ownerKey
+    )
       throw new Error("Unexpected bootstrap registration");
     console.log("Bootstrap registration returned a non-admin key");
   } finally {
-    await owner.revokeApiKey(created.key);
-    if ((await owner.listApiKeys()).some((key) => key.label === label))
-      throw new Error(`Bootstrap cleanup failed for label ${label}`);
+    // Revoke only the key this step registered: never the owner's or the bootstrap key.
+    if (created.key !== bootstrapKey && created.key !== ownerKey) {
+      await owner.revokeApiKey(created.key);
+      if ((await owner.listApiKeys()).some((key) => key.label === label))
+        throw new Error(`Bootstrap cleanup failed for label ${label}`);
+    }
   }
   console.log("Bootstrap registration verified; disposable key revoked");
 }
@@ -55,7 +63,7 @@ async function main() {
   if (process.env.EKODB_ADMIN_LIVE !== "1") return;
   if (!current.is_admin) throw new Error("An admin key is required");
   if (process.env.EKODB_BOOTSTRAP_ADMIN_KEY)
-    await bootstrapRegistration(baseURL, admin, current.is_admin);
+    await bootstrapRegistration(baseURL, owner, admin, current.is_admin);
   const label = `sdk-ts-admin-example-${randomUUID()}`;
   console.log(`Disposable cleanup label: ${label}`);
   try {

@@ -508,6 +508,27 @@ function registrationBody(
 }
 
 /**
+ * Refuses a base URL that is not an absolute http(s) URL with a host and no
+ * embedded credentials. The message never echoes the value.
+ */
+function assertBootstrapBaseUrl(baseURL: unknown): void {
+  let url: URL;
+  try {
+    url = new URL(typeof baseURL === "string" ? baseURL.trim() : "");
+  } catch {
+    throw new Error("A valid http or https base URL is required");
+  }
+  if (
+    (url.protocol !== "http:" && url.protocol !== "https:") ||
+    !url.host ||
+    url.username ||
+    url.password
+  ) {
+    throw new Error("A valid http or https base URL is required");
+  }
+}
+
+/**
  * Registers a key with the bootstrap admin key, the one that works before any
  * admin key is registered. It takes the same request and returns the same
  * {@link ApiKey} as {@link EkoDBAdminClient.createApiKey}, but sends the
@@ -522,9 +543,17 @@ export async function registerBootstrapApiKey(
   config: AdminClientConfig,
   request: CreateApiKeyRequest = {},
 ): Promise<ApiKey> {
-  // Refuse a blank key before any request; `oneCredential` only rejects missing keys.
+  // Refuse bad input before any request: `oneCredential` only rejects missing keys,
+  // and a relative or non-http base URL would reach fetch as written.
   if (typeof config.apiKey !== "string" || config.apiKey.trim() === "") {
     throw new Error("A bootstrap API key is required");
+  }
+  assertBootstrapBaseUrl(config.baseURL);
+  if (
+    config.timeout !== undefined &&
+    !(Number.isFinite(config.timeout) && config.timeout > 0)
+  ) {
+    throw new Error("timeout must be a positive finite number");
   }
   const transport = new AdminTransport({ ...config, shouldRetry: false });
   return parseKey(

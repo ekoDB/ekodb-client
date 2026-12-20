@@ -21,16 +21,19 @@ async fn main() -> Result<(), Box<dyn Error>> {
     if !current.is_admin {
         return Err("An admin key is required".into());
     }
-    if let Ok(bootstrap) = env::var("EKODB_BOOTSTRAP_ADMIN_KEY") {
+    // An empty value skips the step; a whitespace-only value fails fast in the SDK.
+    if let Some(bootstrap) = env::var("EKODB_BOOTSTRAP_ADMIN_KEY")
+        .ok()
+        .filter(|value| !value.is_empty())
+    {
         // The bootstrap key registers a key with no token exchange; neither key is printed.
+        let bootstrap_label = format!("sdk-rust-bootstrap-example-{}", uuid::Uuid::new_v4());
+        println!("Bootstrap disposable cleanup label: {bootstrap_label}");
         let created = AdminClient::register_bootstrap_api_key(
             &base,
             &bootstrap,
             &CreateApiKeyRequest {
-                label: Some(format!(
-                    "sdk-rust-bootstrap-example-{}",
-                    uuid::Uuid::new_v4()
-                )),
+                label: Some(bootstrap_label),
                 ..Default::default()
             },
         )

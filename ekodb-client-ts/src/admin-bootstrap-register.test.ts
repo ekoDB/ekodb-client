@@ -218,6 +218,27 @@ describe("registerBootstrapApiKey errors", () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ["a relative URL", { baseURL: "/relative", apiKey: BOOTSTRAP_KEY }],
+    ["a blank URL", { baseURL: "   ", apiKey: BOOTSTRAP_KEY }],
+    [
+      "a non-http scheme",
+      { baseURL: "ftp://example.test", apiKey: BOOTSTRAP_KEY },
+    ],
+    [
+      "embedded credentials",
+      { baseURL: "https://user:secret@example.test", apiKey: BOOTSTRAP_KEY },
+    ],
+    ["a zero timeout", { ...config, timeout: 0 }],
+    ["a NaN timeout", { ...config, timeout: Number.NaN }],
+    ["an infinite timeout", { ...config, timeout: Number.POSITIVE_INFINITY }],
+  ])("refuses %s before any request", async (_name, bad) => {
+    const failure = await failureOf(registerBootstrapApiKey(bad));
+    expect(failure).toBeInstanceOf(Error);
+    expect(String(failure)).not.toContain("secret");
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it("refuses a blank bootstrap key before any request", async () => {
     await expect(
       registerBootstrapApiKey({ ...config, apiKey: "   " }),

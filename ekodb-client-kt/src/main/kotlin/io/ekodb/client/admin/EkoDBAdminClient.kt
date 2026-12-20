@@ -294,8 +294,24 @@ class EkoDBAdminClient(
             request: CreateApiKeyRequest = CreateApiKeyRequest(),
             timeoutSeconds: Long = 30,
             httpClient: HttpClient? = null,
-        ): ApiKey = EkoDBAdminClient(baseUrl, bootstrapKey, timeoutSeconds, httpClient).use { admin ->
-            admin.registerWithBootstrapKey(request)
+        ): ApiKey {
+            // Refused before the client exists: a blank key, or a base URL that is not an
+            // absolute http(s) URL with a host and no embedded credentials. Ktor would
+            // otherwise default an empty URL to localhost and send the key there.
+            require(bootstrapKey.isNotBlank()) { "A bootstrap API key is required" }
+            require(validBootstrapBaseUrl(baseUrl)) { "A valid http or https base URL is required" }
+            return EkoDBAdminClient(baseUrl, bootstrapKey, timeoutSeconds, httpClient).use { admin ->
+                admin.registerWithBootstrapKey(request)
+            }
+        }
+
+        private fun validBootstrapBaseUrl(baseUrl: String): Boolean {
+            val trimmed = baseUrl.trim()
+            // Ktor resolves a scheme-less or relative URL against localhost, so the scheme must be written out.
+            if (!Regex("^https?://", RegexOption.IGNORE_CASE).containsMatchIn(trimmed)) return false
+            val url = runCatching { io.ktor.http.Url(trimmed) }.getOrNull() ?: return false
+            return (url.protocol == io.ktor.http.URLProtocol.HTTP || url.protocol == io.ktor.http.URLProtocol.HTTPS) &&
+                url.host.isNotBlank() && url.user == null && url.password == null
         }
     }
 }

@@ -102,6 +102,62 @@ async fn bootstrap_registration_is_sent_once_when_the_server_is_unavailable() {
 }
 
 #[tokio::test]
+async fn bootstrap_registration_unauthorized_is_sent_once_and_never_refreshed() {
+    let mut server = mockito::Server::new_async().await;
+    let no_token = server
+        .mock("POST", "/api/auth/token")
+        .expect(0)
+        .create_async()
+        .await;
+    let register = server
+        .mock("POST", "/api/auth/register")
+        .with_status(401)
+        .with_body(r#"{"error":"invalid admin credentials"}"#)
+        .expect(1)
+        .create_async()
+        .await;
+
+    let Err(error) =
+        AdminClient::register_bootstrap_api_key(&server.url(), BOOTSTRAP_KEY, &first_key_request())
+            .await
+    else {
+        panic!("a 401 must not return a key");
+    };
+
+    assert!(!error.to_string().contains(BOOTSTRAP_KEY));
+    register.assert_async().await;
+    no_token.assert_async().await;
+}
+
+#[tokio::test]
+async fn bootstrap_registration_refuses_a_redirect_without_following_it() {
+    let mut server = mockito::Server::new_async().await;
+    let elsewhere = server
+        .mock("POST", "/elsewhere/register")
+        .expect(0)
+        .create_async()
+        .await;
+    let register = server
+        .mock("POST", "/api/auth/register")
+        .with_status(307)
+        .with_header("location", "/elsewhere/register")
+        .expect(1)
+        .create_async()
+        .await;
+
+    let Err(error) =
+        AdminClient::register_bootstrap_api_key(&server.url(), BOOTSTRAP_KEY, &first_key_request())
+            .await
+    else {
+        panic!("a redirect must not return a key");
+    };
+
+    assert!(!error.to_string().contains(BOOTSTRAP_KEY));
+    register.assert_async().await;
+    elsewhere.assert_async().await;
+}
+
+#[tokio::test]
 async fn bootstrap_registration_rejects_blank_key_and_bad_pattern_before_any_request() {
     let mut server = mockito::Server::new_async().await;
     let no_request = server

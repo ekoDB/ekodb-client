@@ -1415,14 +1415,17 @@ export class EkoDBClient {
         );
       }
 
-      // Handle other errors
-      const text = await errorBodyText(response);
-      if (this.redactErrors)
+      // Handle other errors. With redacted errors the body is never returned, so it
+      // is cancelled unread rather than buffered without a bound.
+      if (this.redactErrors) {
+        await response.body?.cancel().catch(() => undefined);
         throw new EkoDBApiError(
           response.status,
           "",
           `Admin request failed (HTTP ${response.status})`,
         );
+      }
+      const text = await errorBodyText(response);
       throw new EkoDBApiError(response.status, text);
     } catch (error) {
       // A refused redirect is the server's answer: it is not sent again.
