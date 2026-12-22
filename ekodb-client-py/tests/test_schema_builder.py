@@ -158,3 +158,4 @@ class TestSchemaBuilder:
         assert schema["fields"]["embedding"]["index"]["type"] == "vector"
         assert schema["fields"]["category"]["enums"] == ["A", "B", "C"]
         assert schema["fields"]["score"]["index"]["type"] == "btree"
+
