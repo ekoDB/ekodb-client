@@ -7,11 +7,11 @@ Example:
 
     schema = (
         SchemaBuilder()
-        .add_field("name", FieldTypeSchemaBuilder("string").required().build())
-        .add_field("email", FieldTypeSchemaBuilder("string").required().unique().build())
-        .add_field("age", FieldTypeSchemaBuilder("number").range(0, 150).build())
-        .add_field("bio", FieldTypeSchemaBuilder("string").text_index().build())
-        .add_field("embedding", FieldTypeSchemaBuilder("vector").vector_index().build())
+        .add_field("name", FieldTypeSchemaBuilder("String").required().build())
+        .add_field("email", FieldTypeSchemaBuilder("String").required().unique().build())
+        .add_field("age", FieldTypeSchemaBuilder("Number").range(0, 150).build())
+        .add_field("bio", FieldTypeSchemaBuilder("String").text_index().build())
+        .add_field("embedding", FieldTypeSchemaBuilder("Vector").vector_index().build())
         .build()
     )
 
@@ -21,6 +21,44 @@ Example:
 
 from typing import Any, Dict, List, Optional, Union
 
+# Field type names the server accepts, in exact case.
+VALID_FIELD_TYPES = (
+    "String",
+    "Integer",
+    "Float",
+    "Boolean",
+    "DateTime",
+    "UUID",
+    "Array",
+    "Object",
+    "Decimal",
+    "Bytes",
+    "Null",
+    "Number",
+    "Set",
+    "Vector",
+    "Binary",
+    "Duration",
+)
+
+_FIELD_TYPES_BY_LOWER = {name.lower(): name for name in VALID_FIELD_TYPES}
+
+
+def _normalize_field_type(field_type: str) -> str:
+    """Return the exact-case server name for ``field_type``.
+
+    Matching is case-insensitive so a documented lowercase name such as
+    ``"string"`` still works; an unknown name raises ``ValueError`` at
+    build time instead of failing later with a server 400.
+    """
+    try:
+        return _FIELD_TYPES_BY_LOWER[field_type.lower()]
+    except (AttributeError, KeyError):
+        raise ValueError(
+            f"Unknown field type {field_type!r}; "
+            f"expected one of: {', '.join(VALID_FIELD_TYPES)}"
+        ) from None
+
 
 class FieldTypeSchemaBuilder:
     """Fluent builder for field type schemas with constraints and indexes."""
@@ -29,11 +67,14 @@ class FieldTypeSchemaBuilder:
         """Create a field type schema builder.
 
         Args:
-            field_type: The field type (e.g., "string", "number", "boolean",
-                        "vector", "datetime", "uuid", "decimal", "array",
-                        "set", "object", "binary", "bytes", "duration")
+            field_type: The field type in the server's exact case (e.g.,
+                        "String", "Number", "Boolean", "Vector",
+                        "DateTime", "UUID", "Decimal", "Array", "Set",
+                        "Object", "Binary", "Bytes", "Duration").
+                        Matching is case-insensitive; the emitted
+                        ``field_type`` always uses the exact-case name.
         """
-        self._field_type = field_type
+        self._field_type = _normalize_field_type(field_type)
         self._required = False
         self._unique = False
         self._default: Optional[Any] = None
