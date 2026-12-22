@@ -1,52 +1,68 @@
 """Tests for SchemaBuilder and FieldTypeSchemaBuilder."""
 
-from ekodb_client.schema_builder import SchemaBuilder, FieldTypeSchemaBuilder
+import pytest
+
+from ekodb_client.schema_builder import (
+    VALID_FIELD_TYPES,
+    FieldTypeSchemaBuilder,
+    SchemaBuilder,
+)
 
 
 class TestFieldTypeSchemaBuilder:
     def test_basic(self):
-        schema = FieldTypeSchemaBuilder("string").build()
-        assert schema["field_type"] == "string"
+        schema = FieldTypeSchemaBuilder("String").build()
+        assert schema["field_type"] == "String"
         assert schema["required"] is False
         assert schema["unique"] is False
 
+    def test_lowercase_name_normalizes_to_exact_case(self):
+        assert FieldTypeSchemaBuilder("string").build()["field_type"] == "String"
+
+    def test_every_valid_type_normalizes_case_insensitively(self):
+        for name in VALID_FIELD_TYPES:
+            for variant in (name, name.lower(), name.upper()):
+                assert FieldTypeSchemaBuilder(variant).build()["field_type"] == name
+
+    def test_unknown_type_raises_at_build_time(self):
+        with pytest.raises(ValueError, match="Unknown field type"):
+            FieldTypeSchemaBuilder("strnig")
+
     def test_required(self):
-        schema = FieldTypeSchemaBuilder("string").required().build()
-        assert schema["required"] is True
+        assert FieldTypeSchemaBuilder("String").required().build()["required"] is True
 
     def test_unique(self):
-        schema = FieldTypeSchemaBuilder("string").unique().build()
-        assert schema["unique"] is True
+        assert FieldTypeSchemaBuilder("String").unique().build()["unique"] is True
 
     def test_default_value(self):
-        schema = FieldTypeSchemaBuilder("string").default_value("hello").build()
+        schema = FieldTypeSchemaBuilder("String").default_value("hello").build()
         assert schema["default"] == "hello"
 
     def test_enums(self):
-        schema = FieldTypeSchemaBuilder("string").enums(["a", "b", "c"]).build()
+        schema = FieldTypeSchemaBuilder("String").enums(["a", "b", "c"]).build()
         assert schema["enums"] == ["a", "b", "c"]
 
     def test_range(self):
-        schema = FieldTypeSchemaBuilder("number").range(0, 100).build()
+        schema = FieldTypeSchemaBuilder("Number").range(0, 100).build()
         assert schema["min"] == 0
         assert schema["max"] == 100
 
     def test_range_partial(self):
-        schema = FieldTypeSchemaBuilder("number").range(min_val=0).build()
+        schema = FieldTypeSchemaBuilder("Number").range(min_val=0).build()
         assert schema["min"] == 0
         assert "max" not in schema
 
     def test_pattern(self):
-        schema = FieldTypeSchemaBuilder("string").pattern("^[a-z]+$").build()
+        schema = FieldTypeSchemaBuilder("String").pattern("^[a-z]+$").build()
         assert schema["regex"] == "^[a-z]+$"
 
     def test_text_index(self):
-        schema = FieldTypeSchemaBuilder("string").text_index().build()
+        schema = FieldTypeSchemaBuilder("String").text_index().build()
         assert schema["index"] == {"type": "text", "language": "english"}
 
     def test_text_index_custom(self):
         schema = (
-            FieldTypeSchemaBuilder("string")
+            FieldTypeSchemaBuilder("String")
             .text_index(language="french", analyzer="standard")
             .build()
         )
@@ -54,7 +70,7 @@ class TestFieldTypeSchemaBuilder:
         assert schema["index"]["analyzer"] == "standard"
 
     def test_vector_index(self):
-        schema = FieldTypeSchemaBuilder("vector").vector_index().build()
+        schema = FieldTypeSchemaBuilder("Vector").vector_index().build()
         assert schema["index"]["type"] == "vector"
         assert schema["index"]["algorithm"] == "flat"
         assert schema["index"]["metric"] == "cosine"
@@ -64,14 +80,8 @@ class TestFieldTypeSchemaBuilder:
 
     def test_vector_index_custom(self):
         schema = (
-            FieldTypeSchemaBuilder("vector")
-            .vector_index(
-                algorithm="hnsw",
-                metric="euclidean",
-                m=32,
-                ef_construction=400,
-                ef_search=128,
-            )
+            FieldTypeSchemaBuilder("Vector")
+            .vector_index(algorithm="hnsw", metric="euclidean", m=32, ef_construction=400, ef_search=128)
             .build()
         )
         assert schema["index"]["algorithm"] == "hnsw"
@@ -81,28 +91,19 @@ class TestFieldTypeSchemaBuilder:
         assert schema["index"]["ef_search"] == 128
 
     def test_vector_index_dimension(self):
-        with_dim = FieldTypeSchemaBuilder("vector").vector_index(dimension=384).build()
+        with_dim = FieldTypeSchemaBuilder("Vector").vector_index(dimension=384).build()
         assert with_dim["index"]["dimension"] == 384
-        without = FieldTypeSchemaBuilder("vector").vector_index().build()
+        without = FieldTypeSchemaBuilder("Vector").vector_index().build()
         assert "dimension" not in without["index"]
 
     def test_btree_index(self):
-        schema = FieldTypeSchemaBuilder("number").btree_index().build()
-        assert schema["index"] == {"type": "btree"}
+        assert FieldTypeSchemaBuilder("Number").btree_index().build()["index"] == {"type": "btree"}
 
     def test_hash_index(self):
-        schema = FieldTypeSchemaBuilder("string").hash_index().build()
-        assert schema["index"] == {"type": "hash"}
+        assert FieldTypeSchemaBuilder("String").hash_index().build()["index"] == {"type": "hash"}
 
     def test_chaining(self):
-        schema = (
-            FieldTypeSchemaBuilder("string")
-            .required()
-            .unique()
-            .pattern("^[a-z]+$")
-            .text_index()
-            .build()
-        )
+        schema = FieldTypeSchemaBuilder("String").required().unique().pattern("^[a-z]+$").text_index().build()
         assert schema["required"] is True
         assert schema["unique"] is True
         assert schema["regex"] == "^[a-z]+$"
@@ -111,12 +112,8 @@ class TestFieldTypeSchemaBuilder:
 
 class TestSchemaBuilder:
     def test_basic(self):
-        schema = (
-            SchemaBuilder()
-            .add_field("name", FieldTypeSchemaBuilder("string").required().build())
-            .build()
-        )
-        assert "name" in schema["fields"]
+        schema = SchemaBuilder().add_field("name", FieldTypeSchemaBuilder("String").required().build()).build()
+        assert schema["fields"]["name"]["field_type"] == "String"
         assert schema["fields"]["name"]["required"] is True
         assert schema["version"] == 1
         assert schema["bypass_ripple"] is True
@@ -124,9 +121,9 @@ class TestSchemaBuilder:
     def test_multiple_fields(self):
         schema = (
             SchemaBuilder()
-            .add_field("name", FieldTypeSchemaBuilder("string").required().build())
-            .add_field("email", FieldTypeSchemaBuilder("string").unique().build())
-            .add_field("age", FieldTypeSchemaBuilder("number").range(0, 150).build())
+            .add_field("name", FieldTypeSchemaBuilder("String").required().build())
+            .add_field("email", FieldTypeSchemaBuilder("String").unique().build())
+            .add_field("age", FieldTypeSchemaBuilder("Number").range(0, 150).build())
             .build()
         )
         assert len(schema["fields"]) == 3
@@ -134,47 +131,26 @@ class TestSchemaBuilder:
         assert schema["fields"]["age"]["min"] == 0
 
     def test_auto_build_field(self):
-        schema = (
-            SchemaBuilder()
-            .add_field("name", FieldTypeSchemaBuilder("string").required())
-            .build()
-        )
+        schema = SchemaBuilder().add_field("name", FieldTypeSchemaBuilder("String").required()).build()
         assert schema["fields"]["name"]["required"] is True
 
     def test_bypass_ripple(self):
-        schema = SchemaBuilder().bypass_ripple(False).build()
-        assert schema["bypass_ripple"] is False
+        assert SchemaBuilder().bypass_ripple(False).build()["bypass_ripple"] is False
 
     def test_version(self):
-        schema = SchemaBuilder().version(2).build()
-        assert schema["version"] == 2
+        assert SchemaBuilder().version(2).build()["version"] == 2
 
     def test_full_schema(self):
         schema = (
             SchemaBuilder()
-            .add_field(
-                "title",
-                FieldTypeSchemaBuilder("string").required().text_index().build(),
-            )
-            .add_field(
-                "embedding",
-                FieldTypeSchemaBuilder("vector")
-                .vector_index(algorithm="hnsw", metric="cosine")
-                .build(),
-            )
-            .add_field(
-                "category",
-                FieldTypeSchemaBuilder("string").enums(["A", "B", "C"]).build(),
-            )
-            .add_field(
-                "score",
-                FieldTypeSchemaBuilder("number").range(0, 100).btree_index().build(),
-            )
+            .add_field("title", FieldTypeSchemaBuilder("String").required().text_index().build())
+            .add_field("embedding", FieldTypeSchemaBuilder("Vector").vector_index(algorithm="hnsw", metric="cosine").build())
+            .add_field("category", FieldTypeSchemaBuilder("String").enums(["A", "B", "C"]).build())
+            .add_field("score", FieldTypeSchemaBuilder("Number").range(0, 100).btree_index().build())
             .version(2)
             .bypass_ripple(False)
             .build()
         )
-
         assert schema["version"] == 2
         assert schema["bypass_ripple"] is False
         assert len(schema["fields"]) == 4
