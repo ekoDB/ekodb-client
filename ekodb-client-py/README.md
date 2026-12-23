@@ -57,7 +57,7 @@ pip install ekodb-client
 Or install from source:
 
 ```bash
-cd ekodb-py
+cd ekodb-client-py
 pip install maturin
 maturin develop
 ```
@@ -131,6 +131,7 @@ asyncio.run(main())
 ### Query Builder
 
 ```python
+import asyncio
 from ekodb_client import Client, QueryBuilder
 
 async def main():
@@ -156,31 +157,27 @@ async def main():
         .build()
 
     results = await client.find("users", query)
+
+asyncio.run(main())
 ```
 
 ### Search Operations
 
 ```python
-# Basic text search
-search_query = {
-    "query": "programming",
-    "min_score": 0.1,
-    "limit": 10
-}
-
-results = await client.search("articles", search_query)
+# Basic text search: the query text, then the options as keyword arguments
+results = await client.search("articles", "programming", min_score=0.1, limit=10)
 for result in results["results"]:
     print(f"Score: {result['score']:.4f} - {result['record']['title']}")
 
-# Search with field weights
-search_query = {
-    "query": "rust database",
-    "fields": ["title", "description"],
-    "weights": {"title": 2.0},
-    "limit": 5
-}
-
-results = await client.search("articles", search_query)
+# Search with field weights: fields are comma-separated, weights are
+# comma-separated "field:weight" pairs
+results = await client.search(
+    "articles",
+    "rust database",
+    fields="title,description",
+    weights="title:2.0",
+    limit=5,
+)
 ```
 
 For directional matching, store two indexed `Vector` fields per record:
@@ -307,6 +304,8 @@ The server that answered with the redirect received the request and may already
 have acted on it, so do not assume a refused write was not applied.
 
 ```python
+from ekodb_client import ApiError
+
 try:
     await client.list_collections()
 except ApiError as error:
@@ -330,11 +329,13 @@ the token, so this application never holds the API key. The source is a callable
 that returns the current token as a `str`. An `async def`, or any callable that
 returns an awaitable, is awaited on the event loop that made the client call.
 
+<!-- doc-snippets: given fetch_token_from_your_service -->
+
 ```python
 async def current_token() -> str:
     return await fetch_token_from_your_service()
 
-client = Client.new("https://your-instance.ekodb.net", token_source=current_token)
+client = Client.new("https://your-instance.example.com", token_source=current_token)
 ```
 
 - A client takes exactly one credential. `Client.new` raises `RuntimeError` when
@@ -456,13 +457,14 @@ Find a document by ID, returning only the projected fields.
 
 - The found document with field projection applied
 
-#### `await client.find(collection: str, limit: Optional[int] = None) -> List[dict]`
+#### `await client.find(collection: str, query: Optional[dict] = None, limit: Optional[int] = None) -> List[dict]`
 
 Find documents in a collection.
 
 **Parameters:**
 
 - `collection`: The collection name
+- `query`: Optional query, as `QueryBuilder().build()` returns it
 - `limit`: Optional limit on number of results
 
 **Returns:**
@@ -511,15 +513,16 @@ Delete a collection.
 
 - `collection`: The collection name to delete
 
-#### `await client.search(collection: str, query: dict) -> dict`
+#### `await client.search(collection: str, query: str, **options) -> dict`
 
 Perform full-text search on a collection.
 
 **Parameters:**
 
 - `collection`: The collection name
-- `query`: Search query dictionary with fields like `query`, `fields`,
-  `weights`, `min_score`, `limit`
+- `query`: The text to search for
+- `options`: Keyword arguments such as `fields` (comma-separated names),
+  `weights` (comma-separated `field:weight` pairs), `min_score` and `limit`
 
 **Returns:**
 
@@ -787,6 +790,9 @@ and error types.
 ```python
 from ekodb_client import ApiError
 
+tx_id = await client.begin_transaction()
+# ... reads and writes that carry transaction_id=tx_id ...
+
 try:
     await client.commit_transaction(tx_id)
 except ApiError as e:
@@ -867,8 +873,8 @@ maturin build --release
 # Run Python tests
 pytest
 
-# Run with coverage
-pytest --cov=ekodb
+# Run with coverage (needs the pytest-cov plugin)
+pytest --cov=ekodb_client
 ```
 
 ### Goals, Tasks, and Agents
@@ -955,6 +961,8 @@ await ws.cancel_chat("chat-id")
 networks where WebSocket upgrades are blocked. It returns a
 `SubscriptionReceiver`; `recv()` returns `None` once the subscription ends.
 
+<!-- doc-snippets: given done -->
+
 ```python
 async with await client.subscribe_sse("orders") as sub:
     while (event := await sub.recv()) is not None:
@@ -975,6 +983,8 @@ stops local delivery only; call `ws.ws_unsubscribe(collection)` to tell the
 server.
 
 ### WebSocket Chat Streaming
+
+<!-- doc-snippets: given ws: WebSocketClient; chat_id: str -->
 
 ```python
 stream = await ws.chat_send(chat_id, "What is the capital of France?")
@@ -1029,6 +1039,8 @@ Stored-function call grants (`function_permissions` at registration and
 `run_as` / `created_by` fields are described in the shared contract's
 [stored-function call grants](../ekodb-client-ts/ADMIN.md#stored-function-call-grants)
 section.
+
+<!-- doc-snippets: given base_url: str; api_key: str -->
 
 ```python
 from ekodb_client.admin import AdminClient

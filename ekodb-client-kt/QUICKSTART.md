@@ -6,7 +6,7 @@ Get started with ekoDB Kotlin client in 5 minutes!
 
 ### Gradle (Kotlin DSL)
 
-```kotlin
+```kts
 dependencies {
     implementation("io.ekodb:ekodb-client-kt:0.42.0")
 }
@@ -39,10 +39,10 @@ import io.ekodb.client.EkoDBClient
 
 suspend fun main() {
     // Create client
-    val client = EkoDBClient(
-        baseUrl = "http://localhost:8080",
-        apiKey = "your-api-key"
-    )
+    val client = EkoDBClient.builder()
+        .baseUrl("http://localhost:8080")
+        .apiKey("your-api-key")
+        .build()
 
     // Use the client
     // ... your code here
@@ -55,12 +55,13 @@ suspend fun main() {
 ### 2. Insert Documents
 
 ```kotlin
+import io.ekodb.client.types.Record
+
 // Insert a single document
-val user = mapOf(
-    "name" to "Alice",
-    "email" to "alice@example.com",
-    "age" to 30
-)
+val user = Record.new()
+    .insert("name", "Alice")
+    .insert("email", "alice@example.com")
+    .insert("age", 30)
 
 val inserted = client.insert("users", user)
 println("Inserted: ${inserted["id"]}")
@@ -76,14 +77,17 @@ Search query vectors still take a plain `List<Double>`.
 ### 3. Query Documents
 
 ```kotlin
+import io.ekodb.client.QueryBuilder
+
 // Find all documents
-val allUsers = client.find("users")
+val allUsers = client.findAll("users")
 
 // Query with filters
-val adults = client.query("users") {
-    gte("age", 18)
-    limit(10)
-}
+val adultsQuery = QueryBuilder.new()
+    .gte("age", 18)
+    .limit(10)
+    .build()
+val adults = client.find("users", adultsQuery)
 
 // Find by ID
 val user = client.findById("users", "user-id-123")
@@ -93,13 +97,13 @@ val user = client.findById("users", "user-id-123")
 
 ```kotlin
 // Update a document
-val updates = mapOf("age" to 31)
+val updates = Record.new().insert("age", 31)
 client.update("users", "user-id-123", updates)
 
-// Batch update
+// Batch update: each entry is a record ID and the fields to change
 val batchUpdates = listOf(
-    mapOf("id" to "user-1", "status" to "active"),
-    mapOf("id" to "user-2", "status" to "active")
+    "user-1" to Record.new().insert("status", "active"),
+    "user-2" to Record.new().insert("status", "active"),
 )
 client.batchUpdate("users", batchUpdates)
 ```
@@ -107,13 +111,14 @@ client.batchUpdate("users", batchUpdates)
 ### 5. Delete Documents
 
 ```kotlin
+import io.ekodb.client.getRecordId
+
 // Delete by ID
 client.delete("users", "user-id-123")
 
-// Delete with query
-client.deleteWhere("users") {
-    eq("status", "inactive")
-}
+// Delete what a query matches: find the records, then delete them by ID
+val inactive = client.find("users", QueryBuilder.new().eq("status", "inactive").build())
+client.batchDelete("users", inactive.mapNotNull { getRecordId(it) })
 ```
 
 ## Advanced Features
@@ -122,28 +127,32 @@ client.deleteWhere("users") {
 
 ```kotlin
 // Complex queries with fluent API
-val results = client.query("users") {
-    eq("status", "active")
-    gte("age", 18)
-    contains("email", "@example.com")
-    sortAsc("name")
-    limit(20)
-    offset(0)
-}
+val query = QueryBuilder.new()
+    .eq("status", "active")
+    .gte("age", 18)
+    .contains("email", "@example.com")
+    .sortAsc("name")
+    .limit(20)
+    .skip(0)
+    .build()
+
+val results = client.find("users", query)
 ```
 
 ### Joins
 
 ```kotlin
 // Join with another collection
-val usersWithOrders = client.query("users") {
-    join {
-        collection = "orders"
-        localField = "id"
-        foreignField = "user_id"
-        `as` = "orders"
-    }
-}
+val joinQuery = QueryBuilder.new()
+    .joinWith(
+        collection = "orders",
+        localField = "id",
+        foreignField = "user_id",
+        alias = "orders",
+    )
+    .build()
+
+val usersWithOrders = client.find("users", joinQuery)
 ```
 
 ### Typed Search
@@ -166,17 +175,23 @@ println("Found ${searchResults.total} results")
 searchResults.results.forEach { println("${it.record}: ${it.score}") }
 ```
 
-### WebSocket Real-Time Queries
+### WebSocket Real-Time Subscriptions
 
 ```kotlin
-// Subscribe to real-time updates
-client.subscribeToQuery("users", query {
-    eq("status", "active")
-}) { event ->
-    when (event.type) {
-        "insert" -> println("New user: ${event.data}")
-        "update" -> println("User updated: ${event.data}")
-        "delete" -> println("User deleted: ${event.id}")
+import io.ekodb.client.SubscribeOptions
+
+// Subscribe to the changes made to a collection
+val ws = client.websocket("ws://localhost:8080")
+
+val changes = ws.subscribe(
+    "users",
+    SubscribeOptions(filterField = "status", filterValue = "active"),
+)
+changes.collect { event ->
+    when (event.event) {
+        "insert" -> println("New users: ${event.records}")
+        "update" -> println("Users updated: ${event.records}")
+        "delete" -> println("Users deleted: ${event.recordIds}")
     }
 }
 ```
@@ -184,19 +199,30 @@ client.subscribeToQuery("users", query {
 ### AI/Chat Integration
 
 ```kotlin
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+
 // Create a chat session
-val sessionId = client.createChatSession(
-    collectionName = "documents",
-    systemPrompt = "You are a helpful assistant."
-)
+val session = client.createChatSession(buildJsonObject {
+    put("llm_provider", "openai")
+    put("system_prompt", "You are a helpful assistant.")
+    putJsonArray("collections") {
+        add(buildJsonObject {
+            put("collection_name", "documents")
+            putJsonArray("fields") {}
+        })
+    }
+})
+val chatId = session["chat_id"]?.jsonPrimitive?.content ?: error("No chat_id")
 
 // Send a message
-val response = client.sendChatMessage(
-    sessionId = sessionId,
-    message = "What documents do we have?"
-)
+val response = client.chatMessage(chatId, buildJsonObject {
+    put("message", "What documents do we have?")
+})
 
-println("AI: ${response.content}")
+println("AI: ${response["responses"]}")
 ```
 
 ### Schema Management
@@ -223,11 +249,10 @@ val currentSchema = client.getSchema("users")
 
 ```kotlin
 // Insert with TTL (expires in 1 hour)
-val tempData = mapOf(
-    "session" to "abc123",
-    "data" to "temporary"
-)
-client.insert("sessions", tempData, ttl = 3600)
+val tempData = Record.new()
+    .insert("session", "abc123")
+    .insert("data", "temporary")
+client.insert("sessions", tempData, ttl = "1h")
 ```
 
 ### Batch Operations
@@ -235,11 +260,12 @@ client.insert("sessions", tempData, ttl = 3600)
 ```kotlin
 // Batch insert
 val users = listOf(
-    mapOf("name" to "Alice", "age" to 30),
-    mapOf("name" to "Bob", "age" to 25),
-    mapOf("name" to "Charlie", "age" to 35)
+    Record.new().insert("name", "Alice").insert("age", 30),
+    Record.new().insert("name", "Bob").insert("age", 25),
+    Record.new().insert("name", "Charlie").insert("age", 35),
 )
 val inserted = client.batchInsert("users", users)
+println("${inserted.successful.size} inserted, ${inserted.failed.size} refused")
 
 // Batch delete
 val ids = listOf("id1", "id2", "id3")
@@ -269,39 +295,42 @@ try {
 
 ```kotlin
 import io.ekodb.client.EkoDBClient
+import io.ekodb.client.QueryBuilder
+import io.ekodb.client.getRecordId
+import io.ekodb.client.types.Record
 import kotlinx.coroutines.runBlocking
 
 fun main() = runBlocking {
     // Create client
-    val client = EkoDBClient(
-        baseUrl = "http://localhost:8080",
-        apiKey = "your-api-key"
-    )
+    val client = EkoDBClient.builder()
+        .baseUrl("http://localhost:8080")
+        .apiKey("your-api-key")
+        .build()
 
     try {
         // Insert a user
-        val user = mapOf(
-            "name" to "Alice Johnson",
-            "email" to "alice@example.com",
-            "age" to 30,
-            "role" to "engineer"
-        )
+        val user = Record.new()
+            .insert("name", "Alice Johnson")
+            .insert("email", "alice@example.com")
+            .insert("age", 30)
+            .insert("role", "engineer")
 
         val inserted = client.insert("users", user)
-        val userId = inserted["id"] as String
+        val userId = getRecordId(inserted) ?: error("No ID returned")
         println("Created user: $userId")
 
         // Query users
-        val engineers = client.query("users") {
-            eq("role", "engineer")
-            gte("age", 25)
-            sortAsc("name")
-        }
+        val query = QueryBuilder.new()
+            .eq("role", "engineer")
+            .gte("age", 25)
+            .sortAsc("name")
+            .build()
+        val engineers = client.find("users", query)
 
         println("Found ${engineers.size} engineers")
 
         // Update user
-        client.update("users", userId, mapOf("age" to 31))
+        client.update("users", userId, Record.new().insert("age", 31))
         println("Updated user age")
 
         // Search

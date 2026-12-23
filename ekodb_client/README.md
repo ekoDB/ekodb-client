@@ -90,7 +90,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     record.insert("age", 30);
     record.insert("email", "john@example.com");
 
-    let result = client.insert("users", record).await?;
+    let result = client.insert("users", record, None).await?;
     println!("Inserted: {:?}", result);
 
     // Query with the builder
@@ -100,7 +100,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .limit(10)
         .build();
 
-    let users = client.find("users", query).await?;
+    let users = client.find("users", query, None).await?;
     println!("Found {} users", users.len());
 
     Ok(())
@@ -117,12 +117,14 @@ You can configure the client using environment variables:
 export API_BASE_URL="http://localhost:8080"
 export API_BASE_KEY="your-api-key"
 
-# Run example
-cargo run -p ekodb_client --example simple_crud
+# Run an example (from the repository root)
+cargo run --manifest-path examples/rust/Cargo.toml --example client_simple_crud
 ```
 
 ```rust
+use ekodb_client::Client;
 use std::env;
+use std::time::Duration;
 
 let client = Client::builder()
     .base_url(env::var("API_BASE_URL")?)
@@ -151,6 +153,8 @@ The server that answered with the redirect received the request and may already
 have acted on it, so do not assume a refused write was not applied.
 
 ```rust
+use ekodb_client::Error;
+
 if let Err(Error::Api { code: 300..=399, message }) = client.list_collections().await {
     eprintln!("redirect refused: {message}");
 }
@@ -185,7 +189,7 @@ async fn current_token() -> Result<String, std::io::Error> {
 }
 
 let client = Client::builder()
-    .base_url("https://your-instance.ekodb.net")
+    .base_url("https://your-instance.example.com")
     .token_source(current_token)
     .build()?;
 ```
@@ -220,7 +224,7 @@ use ekodb_client::{Client, FieldType, Record};
 let mut user = Record::new();
 user.insert("name", "Alice");
 user.insert("age", 25);
-let inserted = client.insert("users", user).await?;
+let inserted = client.insert("users", user, None).await?;
 
 // Extract ID from response
 let user_id = if let Some(FieldType::String(id)) = inserted.get("id") {
@@ -230,15 +234,15 @@ let user_id = if let Some(FieldType::String(id)) = inserted.get("id") {
 };
 
 // Find by ID
-let user = client.find_by_id("users", &user_id).await?;
+let user = client.find_by_id("users", &user_id, None).await?;
 
 // Update
 let mut updates = Record::new();
 updates.insert("age", 26);
-let updated = client.update("users", &user_id, updates).await?;
+let updated = client.update("users", &user_id, updates, None).await?;
 
 // Delete
-client.delete("users", &user_id).await?;
+client.delete("users", &user_id, None).await?;
 ```
 
 ### Query Builder
@@ -254,7 +258,7 @@ let query = QueryBuilder::new()
     .lt("age", 65)
     .build();
 
-let results = client.find("users", query).await?;
+let results = client.find("users", query, None).await?;
 
 // Complex queries with sorting and pagination
 let query = QueryBuilder::new()
@@ -265,7 +269,7 @@ let query = QueryBuilder::new()
     .skip(0)
     .build();
 
-let results = client.find("users", query).await?;
+let results = client.find("users", query, None).await?;
 ```
 
 ### Batch Operations
@@ -332,7 +336,7 @@ ws.update_with_action("counters", "page_views", "increment", "count", Some(json!
 ```rust
 // Enable at client creation — caches primary_key_alias per collection
 let client = Client::builder()
-    .base_url("https://api.ekodb.net")
+    .base_url("https://your-instance.example.com")
     .api_key("key")
     .schema_cache(true)           // enable LRU cache (default: off)
     .schema_cache_ttl(300)        // TTL in seconds (default: 5 min)
@@ -340,6 +344,7 @@ let client = Client::builder()
     .build()?;
 
 // Extract record IDs correctly regardless of primary_key_alias config
+let record = json!({"id": "user-1", "name": "Alice"});
 let id = client.extract_id("users", &record);
 
 // Cache auto-invalidates via WS SchemaChanged events when connected
@@ -372,15 +377,22 @@ rx.close(); // or drop(rx)
 ### TTL (Time-To-Live) Support
 
 ```rust
+use ekodb_client::options::InsertOptions;
+
 // Insert with 1 hour TTL
 let record = Record::new()
-    .with("name", "Session Data")
-    .with("token", "abc123");
+    .field("name", "Session Data")
+    .field("token", "abc123");
 
-client.insert_with_ttl("sessions", record, "1h").await?;
+client
+    .insert("sessions", record, Some(InsertOptions::new().ttl("1h")))
+    .await?;
 
 // Insert with 5 minutes TTL
-client.insert_with_ttl("cache", data, "5m").await?;
+let data = Record::new().field("value", "computed");
+client
+    .insert("cache", data, Some(InsertOptions::new().ttl("5m")))
+    .await?;
 
 // Supported TTL formats: "30s", "5m", "1h", "2d"
 ```
@@ -388,11 +400,11 @@ client.insert_with_ttl("cache", data, "5m").await?;
 ### Key-Value Operations
 
 ```rust
-// Set a key-value pair
+// Set a key-value pair (the last argument is an optional TTL)
 client.kv_set("session:user123", json!({
     "userId": 123,
     "username": "john_doe"
-})).await?;
+}), None).await?;
 
 // Get a value
 let session = client.kv_get("session:user123").await?;
@@ -401,7 +413,8 @@ let session = client.kv_get("session:user123").await?;
 client.kv_delete("session:user123").await?;
 
 // Set with TTL
-client.kv_set_with_ttl("cache:product:1", product_data, "1h").await?;
+let product_data = json!({"name": "Widget", "price": 9.99});
+client.kv_set("cache:product:1", product_data, Some("1h")).await?;
 ```
 
 ### Search Operations
@@ -419,10 +432,11 @@ for result in results.results {
     println!("Score: {:.4} - {:?}", result.score, result.record.get("title"));
 }
 
-// Search with field weights
+// Search with field weights: fields are comma-separated, weights are
+// comma-separated `field:weight` pairs
 let search = SearchQuery::new("rust database")
-    .fields(vec!["title".to_string(), "description".to_string()])
-    .weights(vec![("title".to_string(), 2.0)].into_iter().collect())
+    .fields("title,description")
+    .weights("title:2.0,description:1.0")
     .limit(5);
 
 let results = client.search("articles", search).await?;
@@ -444,20 +458,15 @@ searches.
 use ekodb_client::{ChatMessageRequest, CollectionConfig, CreateChatSessionRequest};
 
 // Create a chat session
-let session_request = CreateChatSessionRequest {
-    collections: vec![CollectionConfig {
+let session_request = CreateChatSessionRequest::new("openai")
+    .model("gpt-4.1")
+    .system_prompt("You are a helpful assistant.")
+    .collection(CollectionConfig {
         collection_name: "documentation".to_string(),
         fields: vec![],
         search_options: None,
-    }],
-    llm_provider: "openai".to_string(),
-    llm_model: Some("gpt-4.1".to_string()),
-    system_prompt: Some("You are a helpful assistant.".to_string()),
-    parent_id: None,
-    branch_point_idx: None,
-    max_context_messages: Some(10),
-    bypass_ripple: Some(false),
-};
+    })
+    .max_context_messages(10);
 
 let session = client.create_chat_session(session_request).await?;
 
@@ -625,7 +634,9 @@ client
 ```rust
 use ekodb_client::Error;
 
-match client.insert("users", record).await {
+let record = Record::new().field("name", "Alice");
+
+match client.insert("users", record, None).await {
     Ok(result) => println!("Success: {:?}", result),
     Err(Error::RateLimit { retry_after_secs }) => {
         println!("Rate limited. Retry after {} seconds", retry_after_secs);
@@ -660,6 +671,9 @@ other call and fail with `Error::RateLimit`, `Error::ServiceUnavailable`,
 `Error::NotFound` or `Error::Api`.
 
 ```rust
+let tx_id = client.begin_transaction(None).await?;
+// ... reads and writes that carry `tx_id` ...
+
 match client.commit_transaction(&tx_id).await {
     Ok(()) => println!("Committed"),
     Err(Error::Transaction { retryable: true, .. }) => {
@@ -709,7 +723,8 @@ ekoDB supports the following data types:
 
 ## Running Examples
 
-The library includes 15 comprehensive examples demonstrating all features:
+The repository includes runnable examples for each feature. They are a separate
+package under `examples/rust`:
 
 ```bash
 # Set environment variables
@@ -717,6 +732,7 @@ export API_BASE_URL="http://localhost:8080"
 export API_BASE_KEY="your-api-key"
 
 # Run individual examples
+cd examples/rust
 cargo run --example client_simple_crud
 cargo run --example client_batch_operations
 cargo run --example client_kv_operations
@@ -726,7 +742,7 @@ cargo run --example client_simple_websocket
 cargo run --example client_websocket_ttl
 cargo run --example client_query_builder
 cargo run --example client_search
-cargo run --example client_schema_management
+cargo run --example client_schema
 cargo run --example client_chat_basic
 cargo run --example client_chat_sessions
 cargo run --example client_chat_advanced
@@ -757,7 +773,7 @@ cargo run --example client_user_functions
 
 #### Schema & Data Modeling
 
-- **client_schema_management** - Define and enforce data schemas
+- **client_schema** - Define and enforce data schemas
 
 #### AI Chat Integration
 
@@ -779,15 +795,17 @@ All examples are located in `examples/rust/examples/` directory.
 
 #### Document Operations
 
-- `insert(collection, record)` - Insert a document
-- `insert_with_ttl(collection, record, ttl)` - Insert with expiration
-- `find_by_id(collection, id)` - Find document by ID
+- `insert(collection, record, options)` - Insert a document; `options` is an
+  `Option<InsertOptions>`
+- `InsertOptions::new().ttl(ttl)` - The insert option that sets an expiration
+- `find_by_id(collection, id, bypass_ripple)` - Find document by ID
 - `find_by_id_with_projection(collection, id, select_fields, exclude_fields)` -
   Find by ID with field projection
-- `find(collection, query)` - Query documents with filters
-- `find_all(collection)` - Get all documents in collection
-- `update(collection, id, updates)` - Update a document
-- `delete(collection, id)` - Delete a document
+- `find(collection, query, bypass_ripple)` - Query documents with filters
+- `find_all(collection, limit)` - Get up to `limit` documents of a collection
+- `update(collection, id, record, options)` - Update a document; `options` is an
+  `Option<UpdateOptions>`
+- `delete(collection, id, bypass_ripple)` - Delete a document
 - `delete_with_options(collection, id, options)` - Delete with options (e.g.
   bypass ripple, transaction id)
 
@@ -819,8 +837,9 @@ All examples are located in `examples/rust/examples/` directory.
 
 - `search(collection, search_query)` - Full-text search
 - `SearchQuery::new(query)` - Create search query
-- `.fields(fields)` - Specify fields to search
-- `.weights(weights)` - Field weights for scoring
+- `.fields(fields)` - Fields to search, comma-separated (`"title,description"`)
+- `.weights(weights)` - Field weights for scoring, comma-separated
+  `field:weight` pairs (`"title:2.0,description:1.0"`)
 - `.min_score(score)` - Minimum relevance score
 - `.limit(n)` - Maximum results
 
@@ -828,7 +847,7 @@ All examples are located in `examples/rust/examples/` directory.
 
 - `create_chat_session(request)` - Create a new chat session
 - `chat_message(chat_id, message)` - Send a chat message
-- `get_chat_messages(chat_id, query)` - Get message history
+- `get_chat_session_messages(chat_id, query)` - Get message history
 - `list_chat_sessions(query)` - List all chat sessions
 - `update_chat_session(chat_id, request)` - Update session configuration
 - `delete_chat_session(chat_id)` - Delete a chat session
@@ -855,7 +874,8 @@ All examples are located in `examples/rust/examples/` directory.
 
 - `create_collection(collection, schema)` - Create collection with schema
 - `get_schema(collection)` - Get collection schema
-- `update_schema(collection, schema)` - Update collection schema
+- `update_schema_constraints(collection, constraints)` - Update the constraints
+  of fields in a collection schema
 - `Schema::new()` - Create a new schema
 - `.add_field(name, field_type)` - Add field to schema
 - `FieldTypeSchema::new(type)` - Create field type
@@ -863,8 +883,8 @@ All examples are located in `examples/rust/examples/` directory.
 
 #### Key-Value Operations
 
-- `kv_set(key, value)` - Set a key-value pair
-- `kv_set_with_ttl(key, value, ttl)` - Set with expiration
+- `kv_set(key, value, ttl)` - Set a key-value pair; `ttl` is `None` or
+  `Some("1h")` for an expiration
 - `kv_get(key)` - Get value by key
 - `kv_delete(key)` - Delete a key
 - `kv_clear()` - Clear the entire KV store
@@ -904,7 +924,7 @@ Pass a `transaction_id` on reads/writes to read and write within the transaction
 #### WebSocket Operations
 
 - `websocket(url)` - Connect to WebSocket endpoint
-- `ws_client.find(collection, query)` - Query via WebSocket
+- `ws_client.query(collection, filter, sort, limit, skip)` - Query via WebSocket
 - `ws_client.find_all(collection)` - Get all via WebSocket
 - `ws_client.unsubscribe(collection)` - Tear down a subscription
 - `ws_client.cancel_chat(chat_id)` - Cancel an in-flight streaming chat
@@ -952,7 +972,7 @@ client.task_succeed("task-id", json!({
     "records": 1500
 })).await?;
 client.task_pause("task-id").await?;
-client.task_resume("task-id", None).await?;
+client.task_resume("task-id", json!({})).await?;
 
 // Agents
 let agent = client.agent_create(json!({
@@ -1000,7 +1020,11 @@ println!("{}", stats.active_schedules);
 
 ### WebSocket Chat Streaming
 
+<!-- doc-snippets: given chat_id: &str -->
+
 ```rust
+use ekodb_client::websocket::ChatStreamEvent;
+
 // Connect to WebSocket
 let ws = client.websocket("ws://localhost:8080/ws").await?;
 
@@ -1009,31 +1033,26 @@ let mut event_stream = ws
     .chat_send(chat_id, "What is the capital of France?")
     .await?;
 
-while let Some(event) = event_stream.next().await {
-    match event.event_type.as_str() {
-        "chunk" => {
-            print!("{}", event.content);
+while let Some(event) = event_stream.recv().await {
+    match event {
+        ChatStreamEvent::Chunk(text) => {
+            print!("{}", text);
         }
-        "end" => {
+        ChatStreamEvent::End { execution_time_ms, context_window, .. } => {
             println!(
-                "\nDone in {}ms (context window: {} tokens)",
-                event.execution_time_ms,
-                event.context_window
+                "\nDone in {}ms (context window: {:?} tokens)",
+                execution_time_ms, context_window
             );
         }
-        "toolCall" => {
-            ws.send_tool_result(
-                chat_id,
-                &event.call_id,
-                true,
-                result,
-                "",
-            ).await?;
+        ChatStreamEvent::ToolCall { call_id, tool_name, arguments } => {
+            // Run the tool the server asked for, then send back what it returned.
+            let result = json!({"tool": tool_name, "arguments": arguments});
+            ws.send_tool_result(chat_id, &call_id, true, Some(result), None)
+                .await?;
         }
-        "error" => {
-            eprintln!("Error: {}", event.error);
+        ChatStreamEvent::Error(error) => {
+            eprintln!("Error: {}", error);
         }
-        _ => {}
     }
 }
 ```
@@ -1041,6 +1060,8 @@ while let Some(event) = event_stream.next().await {
 ## Best Practices
 
 ### Connection Management
+
+<!-- doc-snippets: given base_url: String; api_key: String -->
 
 ```rust
 // Create one client instance and reuse it
@@ -1060,7 +1081,9 @@ let client_clone = client.clone();
 ```rust
 use ekodb_client::Error;
 
-match client.insert("users", record).await {
+let record = Record::new().field("name", "Alice");
+
+match client.insert("users", record, None).await {
     Ok(result) => {
         // Handle success
     }
@@ -1094,6 +1117,8 @@ match client.insert("users", record).await {
 
 All client examples follow a cleanup convention to prevent test pollution:
 
+<!-- doc-snippets: given collection: &str -->
+
 ```rust
 // At the end of your example/test
 println!("\n=== Cleanup ===");
@@ -1125,6 +1150,8 @@ The client automatically retries on rate limits (429), but you can also handle
 them manually:
 
 ```rust
+let result = client.find_by_id("users", "user-1", None).await;
+
 if let Err(Error::RateLimit { retry_after_secs }) = result {
     tokio::time::sleep(Duration::from_secs(retry_after_secs)).await;
     // Retry the operation
@@ -1168,6 +1195,8 @@ list, get, put and delete function-grant methods) and the function `run_as` /
 `created_by` fields are described in the shared contract's
 [stored-function call grants](../ekodb-client-ts/ADMIN.md#stored-function-call-grants)
 section.
+
+<!-- doc-snippets: given base_url: String; api_key: String -->
 
 ```rust
 use ekodb_client::admin::{AdminClient, PermissionEdit, UpdateApiKeyCollectionPermissionsRequest};

@@ -150,7 +150,7 @@ import { SearchQuery } from "@ekodb/ekodb-client";
 // Basic text search
 const searchQuery: SearchQuery = {
   query: "programming",
-  minScore: 0.1,
+  min_score: 0.1,
   limit: 10,
 };
 
@@ -334,9 +334,11 @@ Give `tokenSource` in place of `apiKey` when another service issues and renews
 the token, so this application never holds the API key. The source is a function
 that returns the current token, or a promise of it.
 
+<!-- doc-snippets: given fetchTokenFromYourService: () => Promise<string> -->
+
 ```typescript
 const client = new EkoDBClient({
-  baseURL: "https://your-instance.ekodb.net",
+  baseURL: "https://your-instance.example.com",
   tokenSource: async () => fetchTokenFromYourService(),
 });
 ```
@@ -363,21 +365,21 @@ A client with an API key behaves as before. See
 
 #### CRUD Operations
 
-- `insert(collection: string, record: Record, ttl?: string): Promise<Record>`
-- `find(collection: string, query?: Query): Promise<Record[]>`
-- `findByID(collection: string, id: string): Promise<Record>`
+- `insert(collection: string, record: Record, options?: InsertOptions): Promise<Record>`
+- `find(collection: string, query?: Query | QueryBuilder): Promise<Record[]>`
+- `findById(collection: string, id: string): Promise<Record>`
 - `update(collection: string, id: string, record: Record): Promise<Record>`
 - `delete(collection: string, id: string): Promise<void>`
 
 #### Batch Operations
 
-- `batchInsert(collection: string, records: Record[]): Promise<Record[]>`
-- `batchUpdate(collection: string, updates: Array<{id: string, data: Record}>): Promise<Record[]>`
-- `batchDelete(collection: string, ids: string[]): Promise<number>`
+- `batchInsert(collection: string, records: Record[]): Promise<BatchOperationResult>`
+- `batchUpdate(collection: string, updates: Array<{id: string, data: Record}>): Promise<BatchOperationResult>`
+- `batchDelete(collection: string, ids: string[]): Promise<BatchOperationResult>`
 
 #### Key-Value Operations
 
-- `kvSet(key: string, value: any): Promise<void>`
+- `kvSet(key: string, value: any, ttl?: number): Promise<void>`
 - `kvGet(key: string): Promise<any>`
 - `kvDelete(key: string): Promise<void>`
 - `kvClear(): Promise<void>` - Clear the entire KV store
@@ -403,7 +405,7 @@ A client with an API key behaves as before. See
 
 #### Search Operations
 
-- `search(collection: string, query: SearchQuery): Promise<SearchResults>` -
+- `search(collection: string, query: SearchQuery): Promise<SearchResponse>` -
   Full-text search
 
 #### Schema Management
@@ -491,8 +493,14 @@ A client with an API key behaves as before. See
 
 **Schema Cache:**
 
+<!-- doc-snippets: given ws: WebSocketClient; record: { id?: string } -->
+
 ```typescript
-import { SchemaCache, extractRecordId } from "@ekodb/ekodb-client";
+import {
+  SchemaCache,
+  WebSocketClient,
+  extractRecordId,
+} from "@ekodb/ekodb-client";
 
 const cache = new SchemaCache({ enabled: true, ttlSeconds: 300 });
 ws.setSchemaCache(cache);
@@ -535,6 +543,9 @@ a 429 that outlasts the retries rejects with `RateLimitError`.
 
 ```typescript
 import { EkoDBApiError } from "@ekodb/ekodb-client";
+
+const txId = await client.beginTransaction();
+// ... reads and writes that carry `transactionId: txId` ...
 
 try {
   await client.commitTransaction(txId);
@@ -622,6 +633,8 @@ const { active_schedules } = await client.getScheduleStats();
 
 ### WebSocket Chat Streaming
 
+<!-- doc-snippets: given chatId: string -->
+
 ```typescript
 const ws = client.websocket("ws://localhost:8080");
 
@@ -634,9 +647,12 @@ stream.on("event", (event) => {
     case "end":
       console.log(`\nDone (context: ${event.contextWindow} tokens)`);
       break;
-    case "toolCall":
+    case "toolCall": {
+      // Run the tool the server asked for, then send back what it returned.
+      const result = { tool: event.toolName };
       ws.sendToolResult(chatId, event.callId, true, result);
       break;
+    }
     case "error":
       console.error(event.error);
       break;

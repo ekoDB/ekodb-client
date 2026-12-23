@@ -31,6 +31,11 @@ jobs:
       - name: Check client-example parity
         run: python3 scripts/check-example-parity.py
 
+      # The suites below compile the copies; this fails a document change
+      # that was pushed without them.
+      - name: Check the compiled doc samples match the documents
+        run: python3 scripts/doc-snippets.py --check
+
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
