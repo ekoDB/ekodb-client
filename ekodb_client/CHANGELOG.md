@@ -6,6 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Docs: the code samples in the Rust, TypeScript, Python and Kotlin READMEs, the
+  Kotlin quick start and `COMPRESSION.md` now match the signatures the SDKs
+  ship. Among them: the Rust `insert`, `find`, `find_by_id`, `update`, `delete`
+  and `kv_set` calls carry their options argument, and a TTL is set with
+  `InsertOptions::new().ttl(..)` or the third argument of `kv_set`; the Kotlin
+  quick start builds the client with `EkoDBClient.builder()` and uses `Record`
+  and `QueryBuilder`; the Python `search` sample passes the query text and
+  keyword options; the TypeScript search sample uses `min_score` (#534).
+- Docs: the example address in those documents is
+  `https://your-instance.example.com`, a reserved name that no server answers,
+  in place of `api.ekodb.net` and `your-instance.ekodb.net` (#534).
+
+### Changed
+
+- `make test` and CI compile those samples, so one that no longer matches a
+  signature fails the build. `scripts/doc-snippets.py` copies them into sources
+  that each SDK's unit suite compiles (`cargo test`, `vitest`, `gradle test`);
+  the Python suite reads the documents itself and runs each sample against the
+  built module and a local stub server. After editing a sample, run
+  `make doc-snippets` (#534).
+
 ## [0.42.0] - 2026-12-20
 
 ### Added
