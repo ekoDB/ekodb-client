@@ -846,7 +846,7 @@ All examples are located in `examples/rust/examples/` directory.
 #### AI Chat Operations
 
 - `create_chat_session(request)` - Create a new chat session
-- `chat_message(chat_id, message)` - Send a chat message
+- `chat_message(chat_id, request)` - Send a chat message
 - `get_chat_session_messages(chat_id, query)` - Get message history
 - `list_chat_sessions(query)` - List all chat sessions
 - `update_chat_session(chat_id, request)` - Update session configuration

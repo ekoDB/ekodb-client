@@ -112,14 +112,14 @@ All official clients automatically request and handle compression:
 Simple HTTP clients work without any special configuration:
 
 ```bash
-curl https://your-ekodb.com/api/health
+curl https://your-instance.example.com/api/health
 # Returns plain JSON (no compression)
 ```
 
 ### Force Compression with curl
 
 ```bash
-curl -H "Accept-Encoding: gzip" --compressed https://your-ekodb.com/api/health
+curl -H "Accept-Encoding: gzip" --compressed https://your-instance.example.com/api/health
 # Returns compressed response, curl decompresses it
 ```
 
