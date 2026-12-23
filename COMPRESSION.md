@@ -20,6 +20,8 @@ The server checks the `Accept-Encoding` header in client requests:
 
 Server-side compression logic (handled by ekoDB):
 
+<!-- doc-snippets: not compiled: the server's own code, not SDK code -->
+
 ```rust
 pub fn maybe_compress_response(data: Vec<u8>, headers: &HeaderMap) -> (Vec<u8>, bool) {
     if accepts_gzip(headers) {
@@ -52,9 +54,16 @@ reqwest = { version = "0.13", default-features = false, features = ["json", "rus
 **Status**: Fully supported with Ktor ContentEncoding plugin
 
 ```kotlin
-install(ContentEncoding) {
-    gzip()
-    deflate()
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.java.Java
+import io.ktor.client.plugins.compression.ContentEncoding
+
+// How the client builds its own HTTP client
+val http = HttpClient(Java) {
+    install(ContentEncoding) {
+        gzip()
+        deflate()
+    }
 }
 ```
 
@@ -165,24 +174,28 @@ per-request.
 
 ```rust
 // Rust - No changes needed
-let client = EkoDBClient::new("https://api.ekodb.net", "api_key_xxx").await?;
-let records = client.find("users", None).await?; // Automatically compressed
+use ekodb_client::{Client, Query};
 
+let client = Client::builder()
+    .base_url("https://your-instance.example.com")
+    .api_key("api_key_xxx")
+    .build()?;
+let records = client.find("users", Query::new(), None).await?; // Automatically compressed
 ```
 
 ```kotlin
 // Kotlin - No changes needed
 val client = EkoDBClient.builder()
-    .baseUrl("https://api.ekodb.net")
+    .baseUrl("https://your-instance.example.com")
     .apiKey("api_key_xxx")
     .build()
-val records = client.find("users") // Automatically compressed
+val records = client.findAll("users") // Automatically compressed
 ```
 
 ```typescript
 // TypeScript - No changes needed
 const client = new EkoDBClient({
-  baseURL: "https://api.ekodb.net",
+  baseURL: "https://your-instance.example.com",
   apiKey: "api_key_xxx",
 });
 const records = await client.find("users"); // Automatically compressed
@@ -190,13 +203,15 @@ const records = await client.find("users"); // Automatically compressed
 
 ```python
 # Python - No changes needed
-client = EkoDBClient("https://api.ekodb.net", "api_key_xxx")
-records = client.find("users")  # Automatically compressed
+from ekodb_client import Client
+
+client = Client.new("https://your-instance.example.com", "api_key_xxx")
+records = await client.find("users")  # Automatically compressed
 ```
 
 ```go
 // Go - No changes needed
-client, err := ekodb.NewClient("https://api.ekodb.net", "api_key_xxx")
+client, err := ekodb.NewClient("https://your-instance.example.com", "api_key_xxx")
 if err != nil {
     log.Fatal(err)
 }
@@ -210,10 +225,10 @@ don't send the `Accept-Encoding` header:
 
 ```bash
 # Option 1: Don't request compression (plain JSON)
-curl https://api.ekodb.net/api/health
+curl https://your-instance.example.com/api/health
 
 # Option 2: Request compression and decompress
-curl -H "Accept-Encoding: gzip" --compressed https://api.ekodb.net/api/health
+curl -H "Accept-Encoding: gzip" --compressed https://your-instance.example.com/api/health
 ```
 
 ## Troubleshooting
@@ -237,7 +252,7 @@ the response
 
 ```bash
 # Check response headers
-curl -I -H "Accept-Encoding: gzip" https://api.ekodb.net/api/health
+curl -I -H "Accept-Encoding: gzip" https://your-instance.example.com/api/health
 
 # Should see:
 Content-Encoding: gzip

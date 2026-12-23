@@ -55,7 +55,7 @@ YELLOW := \033[33m
 RED := \033[31m
 RESET := \033[0m
 
-.PHONY: all build build-release build-client build-python-client build-typescript-client build-examples check-client-examples example-parity-check test test-hooks test-example-env test-ls test-ls-check test-ci test-client test-examples test-examples-direct test-examples-client test-examples-rust test-examples-python test-examples-go test-examples-typescript test-examples-javascript test-examples-transactions test-examples-scripts test-examples-scripts-crud test-examples-swr test-examples-ts-swr test-examples-py-swr test-examples-go-swr test-examples-rust-swr test-examples-kt-swr function-stage-contract-check clean check fmt fmt-rust fmt-rust-client fmt-rust-examples fmt-python fmt-go fmt-typescript fmt-md format install install-rust install-python install-typescript install-go venv python-example-deps ensure-jvm ensure-ruff ensure-cargo check-toolchains setup install-hooks deps-check deps-update deps-update-kotlin lock-kotlin deploy-client deploy-client-rust deploy-client-py deploy-client-py-simple deploy-client-go deploy-client-ts bump-version sync-versions bump-client-py docs-client
+.PHONY: all build build-release build-client build-python-client build-typescript-client build-examples check-client-examples example-parity-check test test-hooks test-example-env test-ls test-ls-check test-ci test-client test-examples test-examples-direct test-examples-client test-examples-rust test-examples-python test-examples-go test-examples-typescript test-examples-javascript test-examples-transactions test-examples-scripts test-examples-scripts-crud test-examples-swr test-examples-ts-swr test-examples-py-swr test-examples-go-swr test-examples-rust-swr test-examples-kt-swr function-stage-contract-check doc-snippets doc-snippets-check clean check fmt fmt-rust fmt-rust-client fmt-rust-examples fmt-python fmt-go fmt-typescript fmt-md format install install-rust install-python install-typescript install-go venv python-example-deps ensure-jvm ensure-ruff ensure-cargo check-toolchains setup install-hooks deps-check deps-update deps-update-kotlin lock-kotlin deploy-client deploy-client-rust deploy-client-py deploy-client-py-simple deploy-client-go deploy-client-ts bump-version sync-versions bump-client-py docs-client
 
 # Color codes for Worthington jet
 MAGENTA := \033[35m
@@ -200,6 +200,8 @@ help:
 	@echo "  🔷 $(GREEN)make fmt-go$(RESET)       - Format Go code (client + examples)"
 	@echo "  📘 $(GREEN)make fmt-typescript$(RESET) - Format TypeScript/JavaScript code"
 	@echo "  📝 $(GREEN)make fmt-md$(RESET)       - Format Markdown files only"
+	@echo "  📎 $(GREEN)make doc-snippets$(RESET) - Rewrite the compiled copies of the SDK documents' code samples"
+	@echo "     $(GREEN)make doc-snippets-check$(RESET) - Fail if those copies no longer match the documents"
 	@echo ""
 	@echo "$(CYAN)━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━$(RESET)"
 	@echo "⚙️  $(CYAN)ENVIRONMENT$(RESET)"
@@ -251,6 +253,18 @@ check-client-examples: build-python-client build-typescript-client build-kotlin-
 
 example-parity-check:
 	@python3 scripts/check-example-parity.py
+
+# The code samples of the SDK documents (the SDK READMEs, the Kotlin quick start
+# and COMPRESSION.md) are compiled by each SDK's own unit suite, so a sample that
+# no longer matches a signature fails `make test` and CI. scripts/doc-snippets.py
+# writes the sources the suites compile and describes how a sample is read.
+# `doc-snippets` rewrites those sources after a document changes;
+# `doc-snippets-check` fails while they are out of date.
+doc-snippets:
+	@python3 scripts/doc-snippets.py
+
+doc-snippets-check:
+	@python3 scripts/doc-snippets.py --check
 
 # Client-example runners discover every scenario from the filesystem. Adding a
 # new example therefore adds it to the live runner automatically; the parity
@@ -355,7 +369,7 @@ deploy-client-kt:
 deploy-client-kotlin: deploy-client-kt
 
 # Test targets - runs ALL unit tests across all client libraries
-test: function-stage-contract-check example-parity-check ensure-hooks test-hooks test-example-env test-bump-version examples-ls-check build-python-client ensure-jvm
+test: function-stage-contract-check example-parity-check doc-snippets-check ensure-hooks test-hooks test-example-env test-bump-version examples-ls-check build-python-client ensure-jvm
 	@RUST_COUNT=0; TS_COUNT=0; PY_COUNT=0; KT_COUNT=0; \
 	echo "🦀 $(CYAN)Running Rust client tests...$(RESET)"; \
 	RUST_OUTPUT=$$($(CARGO) test -p ekodb_client 2>&1); RUST_STATUS=$$?; \
@@ -423,22 +437,22 @@ test-ls-check:
 function-stage-contract-check:
 	@python3 scripts/check-function-stage-parity.py
 
-test-rust: function-stage-contract-check
+test-rust: function-stage-contract-check doc-snippets-check
 	@echo "🦀 $(CYAN)Running Rust client tests...$(RESET)"
 	@$(CARGO) test -p ekodb_client
 	@echo "✅ $(GREEN)Rust tests complete!$(RESET)"
 
-test-typescript: function-stage-contract-check
+test-typescript: function-stage-contract-check doc-snippets-check
 	@echo "📘 $(CYAN)Running TypeScript client tests...$(RESET)"
 	@cd $(CLIENT_TS_DIR) && npm test
 	@echo "✅ $(GREEN)TypeScript tests complete!$(RESET)"
 
-test-python: function-stage-contract-check build-python-client
+test-python: function-stage-contract-check doc-snippets-check build-python-client
 	@echo "🐍 $(CYAN)Running Python client tests...$(RESET)"
 	@cd $(CLIENT_PY_DIR) && $(VENV_PY) -m pytest tests/ -v
 	@echo "✅ $(GREEN)Python tests complete!$(RESET)"
 
-test-kotlin: function-stage-contract-check ensure-jvm
+test-kotlin: function-stage-contract-check doc-snippets-check ensure-jvm
 	@echo "🟣 $(CYAN)Running Kotlin client tests...$(RESET)"
 	@cd $(CLIENT_KT_DIR) && ./gradlew test --quiet
 	@echo "✅ $(GREEN)Kotlin tests complete!$(RESET)"
@@ -1138,6 +1152,9 @@ check:
 
 # Format all code (Rust + Python + Go + TypeScript + Markdown) - this is the main formatting target
 fmt: sync-versions examples-ls examples-ls-badge fmt-rust fmt-python fmt-go fmt-typescript fmt-md
+	@# Last, after every formatter: the formatters rewrite the samples in the
+	@# documents and the copies made from them, and the copies must match.
+	@$(MAKE) --no-print-directory doc-snippets
 	@echo "✅ $(GREEN)All formatting complete!$(RESET)"
 
 # Propagate the Rust source-of-truth version to every client manifest and README

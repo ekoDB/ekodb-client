@@ -54,3 +54,9 @@ ktlint_standard_no-wildcard-imports = disabled
 # deliberate adjacent KDoc blocks. Neither is a correctness issue.
 ktlint_standard_value-parameter-comment = disabled
 ktlint_standard_no-consecutive-comments = disabled
+
+# The code samples of the SDK documents, as scripts/doc-snippets.py copies them
+# so the test sources compile them. They keep the documents' own style, and a
+# sample may import a name it only mentions in a comment, so no rule applies.
+[src/test/kotlin/io/ekodb/client/docsnippets/*.kt]
+ktlint_standard = disabled

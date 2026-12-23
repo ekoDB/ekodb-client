@@ -67,7 +67,7 @@ fields inside default payloads are preserved.
 
 ### Gradle (Kotlin DSL)
 
-```kotlin
+```kts
 dependencies {
     implementation("io.ekodb:ekodb-client-kt:0.42.0")
 }
@@ -136,6 +136,7 @@ fun main() = runBlocking {
 
 ```kotlin
 import io.ekodb.client.EkoDBClient
+import io.ekodb.client.types.FieldType
 import io.ekodb.client.types.Record
 import kotlinx.coroutines.runBlocking
 
@@ -228,6 +229,7 @@ val record = Record.new()
 client.insertWithTtl("sessions", record, "1h")
 
 // Insert with 5 minutes TTL
+val data = Record.new().insert("value", "computed")
 client.insertWithTtl("cache", data, "5m")
 
 // Supported TTL formats: "30s", "5m", "1h", "2d"
@@ -236,11 +238,14 @@ client.insertWithTtl("cache", data, "5m")
 ### Key-Value Operations
 
 ```kotlin
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
 // Set a key-value pair
-client.kvSet("session:user123", mapOf(
-    "userId" to 123,
-    "username" to "john_doe"
-))
+client.kvSet("session:user123", buildJsonObject {
+    put("userId", 123)
+    put("username", "john_doe")
+})
 
 // Get a value
 val session = client.kvGet("session:user123")
@@ -249,6 +254,7 @@ val session = client.kvGet("session:user123")
 client.kvDelete("session:user123")
 
 // Set with TTL
+val productData = buildJsonObject { put("name", "Widget") }
 client.kvSetWithTtl("cache:product:1", productData, "1h")
 ```
 
@@ -538,7 +544,7 @@ val query = QueryBuilder.new()
     .eq("status", "active")
     .build()
 
-val response = wsClient.find("users", query)
+val response = wsClient.query("users", filter = query.filter, limit = 10)
 println("WebSocket response: $response")
 
 // Close WebSocket
@@ -549,14 +555,14 @@ wsClient.close()
 
 ```kotlin
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonObject
 import kotlinx.serialization.json.putJsonArray
 
 // Create a chat session
 val sessionRequest = buildJsonObject {
-    put("provider", "openai")
-    put("model", "gpt-4.1")
+    put("llm_provider", "openai")
+    put("llm_model", "gpt-4.1")
     put("system_prompt", "You are a helpful assistant.")
     putJsonArray("collections") {
         add(buildJsonObject {
@@ -576,6 +582,7 @@ val messageRequest = buildJsonObject {
 
 val response = client.chatMessage(chatId, messageRequest)
 println("AI Response: ${response["responses"]}")
+val messageId = response["message_id"]?.jsonPrimitive?.content ?: error("No message_id")
 
 // Get message history
 val history = client.getChatSessionMessages(chatId, buildJsonObject {
@@ -746,7 +753,7 @@ find / findById) to read and write within the transaction (read-your-writes).
 - `updateChatSession(chatId, request)` - Update session configuration
 - `deleteChatSession(chatId)` - Delete chat session
 - `listChatSessions(query)` - List all chat sessions
-- `branchChatSession(chatId, request)` - Create session branch
+- `branchChatSession(request)` - Create session branch
 - `mergeChatSessions(request)` - Merge multiple sessions
 - `regenerateChatMessage(chatId, messageId)` - Regenerate AI response
 - `updateChatMessage(chatId, messageId, request)` - Edit message
@@ -779,6 +786,8 @@ find / findById) to read and write within the transaction (read-your-writes).
 ## Best Practices
 
 ### Connection Management
+
+<!-- doc-snippets: given baseUrl: String; apiKey: String -->
 
 ```kotlin
 // Create one client instance and reuse it
@@ -870,9 +879,11 @@ Give the builder `tokenSource` in place of `apiKey` when another service issues
 and renews the token, so this application never holds the API key. The source is
 a `suspend () -> String` that returns the current token.
 
+<!-- doc-snippets: given fetchTokenFromYourService: suspend () -> String -->
+
 ```kotlin
 val client = EkoDBClient.builder()
-    .baseUrl("https://your-instance.ekodb.net")
+    .baseUrl("https://your-instance.example.com")
     .tokenSource { fetchTokenFromYourService() }
     .build()
 ```
@@ -901,6 +912,8 @@ A client with an API key behaves as before. See
 The unreleased client exposes terminal HTTP errors as `EkoDBHttpException`. Use
 `statusCode` for handling and `responseBody` for server diagnostics. Redact
 credentials and tokens before logging the body or exception message.
+
+<!-- doc-snippets: given record: Record -->
 
 ```kotlin
 import io.ekodb.client.EkoDBHttpException
@@ -937,6 +950,9 @@ above: a begin refused with 429 or 503 started no transaction, and a status read
 changes nothing, so both are retried like any other call.
 
 ```kotlin
+val txId = client.beginTransaction()
+// ... reads and writes that carry `transactionId = txId` ...
+
 try {
     client.commitTransaction(txId)
 } catch (e: EkoDBHttpException) {
@@ -1016,18 +1032,23 @@ println(stats.activeSchedules)
 
 ### WebSocket Chat Streaming
 
-```kotlin
-import io.ekodb.client.types.ChatStreamEvent
-import kotlinx.coroutines.flow.collect
+<!-- doc-snippets: given chatId: String -->
 
-val ws = client.webSocket("ws://localhost:8080")
+```kotlin
+import io.ekodb.client.ChatStreamEvent
+
+val ws = client.websocket("ws://localhost:8080")
 
 val events = ws.chatSend(chatId, "What is the capital of France?")
 events.collect { event ->
     when (event) {
         is ChatStreamEvent.Chunk -> print(event.content)
         is ChatStreamEvent.End -> println("\nDone (context: ${event.contextWindow} tokens)")
-        is ChatStreamEvent.ToolCall -> ws.sendToolResult(chatId, event.callId, true, result)
+        is ChatStreamEvent.ToolCall -> {
+            // Run the tool the server asked for, then send back what it returned.
+            val result = buildJsonObject { put("tool", event.toolName) }
+            ws.sendToolResult(chatId, event.callId, true, result)
+        }
         is ChatStreamEvent.Error -> println("Error: ${event.error}")
     }
 }
@@ -1072,6 +1093,8 @@ Permission-facet names must be well-formed Unicode. Unpaired UTF-16 surrogates
 fail before HTTP; U+FFFD and valid supplementary-character pairs remain
 accepted.
 
+<!-- doc-snippets: given baseUrl: String; apiKey: String -->
+
 ```kotlin
 import io.ekodb.client.admin.EkoDBAdminClient
 import io.ekodb.client.admin.PermissionEdit
@@ -1092,6 +1115,8 @@ bootstrap key as the registration credential. It takes the same
 `CreateApiKeyRequest` and returns an `ApiKey`, makes no token exchange, and
 sends the request once. Non-2xx answers throw an `IllegalStateException` that
 names the HTTP status only.
+
+<!-- doc-snippets: given baseUrl: String; bootstrapKey: String -->
 
 ```kotlin
 import io.ekodb.client.admin.CreateApiKeyRequest
