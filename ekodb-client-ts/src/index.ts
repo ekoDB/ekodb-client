@@ -27,6 +27,8 @@ export { SearchQueryBuilder } from "./search";
 export {
   SchemaBuilder,
   FieldTypeSchemaBuilder,
+  VALID_FIELD_TYPES,
+  normalizeFieldType,
   VectorIndexAlgorithm,
   DistanceMetric,
 } from "./schema";

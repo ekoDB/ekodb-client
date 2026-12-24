@@ -4,6 +4,7 @@ import kotlinx.serialization.json.*
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -140,13 +141,22 @@ class SchemaBuilderTest {
     }
 
     @Test
-    fun `known field type aliases use server casing and unknown types pass through`() {
-        for (canonical in listOf("String", "Integer", "Float", "Boolean", "DateTime", "UUID", "Array", "Object",
-            "Decimal", "Bytes", "Null", "Number", "Set", "Vector", "Binary", "Duration", "FutureType")) {
-            assertEquals(canonical, FieldTypeSchemaBuilder(canonical).build()["field_type"]?.jsonPrimitive?.content)
-            if (canonical != "FutureType") {
-                assertEquals(canonical, FieldTypeSchemaBuilder(canonical.lowercase()).build()["field_type"]?.jsonPrimitive?.content)
+    fun `every valid field type emits the exact case for exact lower and upper case input`() {
+        val serverNames = listOf("String", "Integer", "Float", "Boolean", "DateTime", "UUID", "Array", "Object",
+            "Decimal", "Bytes", "Null", "Number", "Set", "Vector", "Binary", "Duration")
+        assertEquals(serverNames, FieldTypeSchemaBuilder.canonicalFieldTypes)
+        for (canonical in serverNames) {
+            for (input in listOf(canonical, canonical.lowercase(), canonical.uppercase())) {
+                assertEquals(canonical, FieldTypeSchemaBuilder(input).build()["field_type"]?.jsonPrimitive?.content, input)
             }
+        }
+    }
+
+    @Test
+    fun `unknown field type is rejected when the builder is created`() {
+        for (name in listOf("", "str", "Strings", "Text", " String", "string ", "FutureType")) {
+            val error = assertFailsWith<IllegalArgumentException>(name) { FieldTypeSchemaBuilder(name) }
+            assertTrue(error.message!!.contains("Unknown field type"), name)
         }
     }
 
