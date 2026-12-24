@@ -300,7 +300,9 @@ impl Default for Schema {
 /// list, which clears the field's enums.
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 pub struct SchemaConstraintUpdate {
-    /// New field type (e.g. "string", "number", "boolean")
+    /// New field type (e.g. "String", "Number", "Boolean"). Any casing of a
+    /// name in [`VALID_FIELD_TYPES`] is sent in the server's exact case; an
+    /// unknown name makes `update_schema_constraints` fail before any request.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub field_type: Option<String>,
 
@@ -331,6 +333,35 @@ pub struct SchemaConstraintUpdate {
     /// Regex pattern for string validation
     #[serde(skip_serializing_if = "Option::is_none")]
     pub regex: Option<String>,
+}
+
+/// Returns `constraints` with every set `field_type` in the server's exact case.
+///
+/// The server compares a constraint update's `field_type` in exact case, so
+/// `"string"` is sent as `"String"`. An unknown name fails with
+/// [`Error::Validation`] naming the field, before any request is made. Fields
+/// are checked in name order so the reported field is deterministic. The
+/// caller's map is not modified.
+pub(crate) fn canonical_constraint_updates(
+    constraints: &std::collections::HashMap<String, SchemaConstraintUpdate>,
+) -> Result<std::collections::HashMap<String, SchemaConstraintUpdate>, Error> {
+    let mut names: Vec<&String> = constraints.keys().collect();
+    names.sort();
+    let mut checked = std::collections::HashMap::with_capacity(constraints.len());
+    for name in names {
+        let mut update = constraints[name].clone();
+        if let Some(field_type) = update.field_type.take() {
+            let canonical = canonical_field_type(&field_type).ok_or_else(|| {
+                Error::Validation(format!(
+                    "Field {name:?}: Unknown field type {field_type:?}; expected one of: {}",
+                    VALID_FIELD_TYPES.join(", ")
+                ))
+            })?;
+            update.field_type = Some(canonical.to_string());
+        }
+        checked.insert(name.clone(), update);
+    }
+    Ok(checked)
 }
 
 /// Collection metadata with analytics
@@ -374,6 +405,60 @@ mod tests {
                 "{name:?}: {err}"
             );
             assert_eq!(canonical_field_type(name), None, "{name:?}");
+        }
+    }
+
+    fn update_with_type(field_type: &str) -> SchemaConstraintUpdate {
+        SchemaConstraintUpdate {
+            field_type: Some(field_type.to_string()),
+            required: Some(true),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn constraint_updates_send_every_valid_field_type_in_exact_case() {
+        for name in VALID_FIELD_TYPES {
+            for input in [name.to_string(), name.to_lowercase(), name.to_uppercase()] {
+                let constraints =
+                    std::collections::HashMap::from([("f".to_string(), update_with_type(&input))]);
+                let checked = canonical_constraint_updates(&constraints).expect(&input);
+                assert_eq!(checked["f"].field_type.as_deref(), Some(*name), "{input}");
+                // The caller's map is not modified.
+                assert_eq!(constraints["f"].field_type.as_deref(), Some(input.as_str()));
+                assert_eq!(checked["f"].required, Some(true));
+            }
+        }
+    }
+
+    #[test]
+    fn constraint_updates_without_a_field_type_are_unchanged() {
+        let constraints = std::collections::HashMap::from([(
+            "f".to_string(),
+            SchemaConstraintUpdate {
+                min: Some(1.0),
+                ..Default::default()
+            },
+        )]);
+        assert_eq!(
+            canonical_constraint_updates(&constraints).unwrap(),
+            constraints
+        );
+    }
+
+    #[test]
+    fn constraint_updates_reject_an_unknown_field_type_naming_the_field() {
+        for name in ["", "str", "Strings", "Text", " String", "string "] {
+            let constraints = std::collections::HashMap::from([
+                ("b_ok".to_string(), update_with_type("string")),
+                ("a_bad".to_string(), update_with_type(name)),
+            ]);
+            let err = canonical_constraint_updates(&constraints).expect_err(name);
+            assert!(
+                matches!(&err, Error::Validation(m)
+                    if m.contains("\"a_bad\"") && m.contains("Unknown field type")),
+                "{name:?}: {err}"
+            );
         }
     }
 

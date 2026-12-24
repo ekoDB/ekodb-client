@@ -19,6 +19,7 @@ import {
 } from "./client";
 import type { ChatMessageRequest, ChatModels } from "./client";
 import { SearchQueryBuilder } from "./search";
+import { VALID_FIELD_TYPES } from "./schema";
 import type { QueryExpression } from "./query-expression";
 
 // Mock fetch globally
@@ -1600,6 +1601,44 @@ describe("EkoDBClient collection management", () => {
     expect(fieldUpdate).not.toHaveProperty("enums");
     expect(fieldUpdate).not.toHaveProperty("regex");
   });
+
+  // The server compares a constraint update's field_type in exact case, so the
+  // client sends the exact name for any casing and refuses an unknown name.
+  it.each(VALID_FIELD_TYPES.map((name) => [name]))(
+    "sends %s in exact case for exact, lower and upper case input",
+    async (name) => {
+      for (const input of [name, name.toLowerCase(), name.toUpperCase()]) {
+        mockFetch.mockClear();
+        const client = createTestClient();
+        mockTokenResponse();
+        mockJsonResponse({ status: "updated" });
+        const update = { field_type: input, required: true };
+
+        await client.updateSchemaConstraints("users", { f: update });
+
+        const [, init] = mockFetch.mock.calls[1];
+        expect(JSON.parse(init.body as string).constraints.f.field_type).toBe(
+          name,
+        );
+        expect(update.field_type).toBe(input);
+      }
+    },
+  );
+
+  it.each(["", "str", "Strings", "Text", " String"])(
+    "refuses the unknown field type %j before any request",
+    async (name) => {
+      mockFetch.mockClear();
+      const client = createTestClient();
+
+      await expect(
+        client.updateSchemaConstraints("users", {
+          bad: { field_type: name },
+        }),
+      ).rejects.toThrow(/Field "bad": Unknown field type/);
+      expect(mockFetch).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("EkoDBClient KV advanced", () => {

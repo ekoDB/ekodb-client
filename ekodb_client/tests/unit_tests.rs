@@ -4606,6 +4606,82 @@ async fn test_update_schema_constraints_omits_unset_fields() {
     );
 }
 
+// The server compares a constraint update's `field_type` in exact case, so the
+// client must put `"String"` on the wire even when the caller wrote `"string"`.
+#[tokio::test]
+async fn test_update_schema_constraints_sends_field_type_in_exact_case() {
+    let mut server = Server::new_async().await;
+
+    let _token_mock = mock_token_endpoint(&mut server);
+
+    let _mock = server
+        .mock("PUT", "/api/schemas/users")
+        .match_body(Matcher::Json(json!({
+            "constraints": { "name": { "field_type": "String", "required": true } }
+        })))
+        .with_status(200)
+        .with_header("content-type", "application/json")
+        .with_body(json!({}).to_string())
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+
+    let constraints = std::collections::HashMap::from([(
+        "name".to_string(),
+        SchemaConstraintUpdate {
+            field_type: Some("string".to_string()),
+            required: Some(true),
+            ..Default::default()
+        },
+    )]);
+
+    let result = client.update_schema_constraints("users", constraints).await;
+
+    _mock.assert_async().await;
+    assert!(
+        result.is_ok(),
+        "update_schema_constraints failed: {result:?}"
+    );
+}
+
+// An unknown field type is refused before any PUT is sent.
+#[tokio::test]
+async fn test_update_schema_constraints_rejects_unknown_field_type_before_request() {
+    let mut server = Server::new_async().await;
+
+    let _token_mock = mock_token_endpoint(&mut server);
+
+    let put = server
+        .mock("PUT", "/api/schemas/users")
+        .with_status(200)
+        .expect(0)
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+
+    let constraints = std::collections::HashMap::from([(
+        "name".to_string(),
+        SchemaConstraintUpdate {
+            field_type: Some("Text".to_string()),
+            ..Default::default()
+        },
+    )]);
+
+    let err = client
+        .update_schema_constraints("users", constraints)
+        .await
+        .expect_err("an unknown field type must be refused");
+
+    put.assert_async().await;
+    let message = err.to_string();
+    assert!(
+        message.contains("\"name\"") && message.contains("Unknown field type"),
+        "{message}"
+    );
+}
+
 /// A WebSocket server for one request: it reads the client's Hello (if any) and its request,
 /// answers the request with `reply(&request)`, and returns the request for the test to inspect.
 async fn ws_answer_one(
