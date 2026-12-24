@@ -91,3 +91,54 @@ async def test_update_schema_constraints_omits_unset_attributes(server):
     age_constraint = captured["body"]["constraints"]["age"]
     for omitted in ("field_type", "default", "unique", "required", "enums", "regex"):
         assert omitted not in age_constraint
+
+
+# The server compares a constraint update's field_type in exact case, so the
+# client sends the exact name for any casing of a valid type.
+VALID_FIELD_TYPES = [
+    "String",
+    "Integer",
+    "Float",
+    "Boolean",
+    "DateTime",
+    "UUID",
+    "Array",
+    "Object",
+    "Decimal",
+    "Bytes",
+    "Null",
+    "Number",
+    "Set",
+    "Vector",
+    "Binary",
+    "Duration",
+]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("name", VALID_FIELD_TYPES)
+async def test_update_schema_constraints_sends_field_type_in_exact_case(server, name):
+    client = Client.new(server, "test-api-key", should_retry=False, timeout_secs=10)
+    for given in (name, name.lower(), name.upper()):
+        captured.clear()
+        update = {"field_type": given, "required": True}
+        await client.update_schema_constraints("users", {"f": update})
+
+        assert captured["body"]["constraints"]["f"]["field_type"] == name
+        # The caller's dict is not modified.
+        assert update["field_type"] == given
+
+
+@pytest.mark.asyncio
+async def test_update_schema_constraints_rejects_unknown_field_type_before_request(
+    server,
+):
+    client = Client.new(server, "test-api-key", should_retry=False, timeout_secs=10)
+    captured.clear()
+
+    with pytest.raises(RuntimeError, match="Unknown field type"):
+        await client.update_schema_constraints(
+            "users", {"bad": {"field_type": "Text", "required": True}}
+        )
+
+    assert "path" not in captured

@@ -19,10 +19,7 @@ import kotlinx.serialization.json.*
  * ```
  */
 class FieldTypeSchemaBuilder(fieldType: String) {
-    private val fieldType: String = canonicalFieldTypes.firstOrNull { it.equals(fieldType, ignoreCase = true) }
-        ?: throw IllegalArgumentException(
-            "Unknown field type '$fieldType'; expected one of: ${canonicalFieldTypes.joinToString(", ")}"
-        )
+    private val fieldType: String = exactFieldType(fieldType)
     private var required = false
     private var unique = false
     private var default: JsonElement? = null
@@ -131,6 +128,16 @@ class FieldTypeSchemaBuilder(fieldType: String) {
     }
 
     companion object {
+        /**
+         * Returns the server's exact-case name for [name], matching without regard to
+         * case. Throws [IllegalArgumentException] for a name the server does not know.
+         */
+        fun exactFieldType(name: String): String =
+            canonicalFieldTypes.firstOrNull { it.equals(name, ignoreCase = true) }
+                ?: throw IllegalArgumentException(
+                    "Unknown field type '$name'; expected one of: ${canonicalFieldTypes.joinToString(", ")}"
+                )
+
         /** Field type names the server accepts for a schema's `field_type`, in exact case. */
         val canonicalFieldTypes: List<String> = listOf(
             "String", "Integer", "Float", "Boolean", "DateTime", "UUID", "Array", "Object",
@@ -166,9 +173,13 @@ data class SchemaConstraintUpdate(
     val min: Double? = null,
     val regex: String? = null,
 ) {
-    /** Build this update as a JsonObject, omitting attributes left unset. */
+    /**
+     * Build this update as a JsonObject, omitting attributes left unset. A set
+     * [fieldType] is sent in the server's exact case, which is what the server
+     * compares; an unknown name throws [IllegalArgumentException].
+     */
     fun toJsonObject(): JsonObject = buildJsonObject {
-        fieldType?.let { put("field_type", it) }
+        fieldType?.let { put("field_type", FieldTypeSchemaBuilder.exactFieldType(it)) }
         default?.let { put("default", it) }
         unique?.let { put("unique", it) }
         required?.let { put("required", it) }

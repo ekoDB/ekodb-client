@@ -1280,7 +1280,15 @@ class EkoDBClient private constructor(
     suspend fun updateSchemaConstraints(collection: String, constraints: Map<String, SchemaConstraintUpdate>) {
         val body = buildJsonObject {
             put("constraints", buildJsonObject {
-                constraints.forEach { (name, update) -> put(name, update.toJsonObject()) }
+                constraints.forEach { (name, update) ->
+                    // An unknown field type throws here, before any request.
+                    val field = try {
+                        update.toJsonObject()
+                    } catch (e: IllegalArgumentException) {
+                        throw IllegalArgumentException("Field '$name': ${e.message}", e)
+                    }
+                    put(name, field)
+                }
             })
         }
         executeWithRetry { token ->

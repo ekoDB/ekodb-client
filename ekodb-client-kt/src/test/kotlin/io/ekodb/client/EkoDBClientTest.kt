@@ -2804,6 +2804,39 @@ class EkoDBClientTest {
         assertEquals(JsonPrimitive(150.0), age["max"])
     }
 
+    // The server compares a constraint update's field_type in exact case, so the
+    // client sends the exact name for any casing and refuses an unknown name.
+    @Test
+    fun `updateSchemaConstraints sends every valid field type in exact case for exact lower and upper input`() = runBlocking {
+        for (canonical in FieldTypeSchemaBuilder.canonicalFieldTypes) {
+            for (input in listOf(canonical, canonical.lowercase(), canonical.uppercase())) {
+                val recorded = mutableListOf<HttpRequestData>()
+                val client = createTestClient(capturingMockEngine(recorded, """{"status": "ok"}"""))
+
+                client.updateSchemaConstraints("users", mapOf("f" to SchemaConstraintUpdate(fieldType = input)))
+
+                val body = Json.parseToJsonElement((recorded.last().body as TextContent).text).jsonObject
+                val sent = body.getValue("constraints").jsonObject.getValue("f").jsonObject
+                assertEquals(JsonPrimitive(canonical), sent["field_type"], input)
+            }
+        }
+    }
+
+    @Test
+    fun `updateSchemaConstraints refuses an unknown field type before any request`() = runBlocking {
+        for (name in listOf("", "str", "Strings", "Text", " String", "FutureType")) {
+            val recorded = mutableListOf<HttpRequestData>()
+            val client = createTestClient(capturingMockEngine(recorded, """{"status": "ok"}"""))
+
+            val error = assertFailsWith<IllegalArgumentException>(name) {
+                client.updateSchemaConstraints("users", mapOf("bad" to SchemaConstraintUpdate(fieldType = name)))
+            }
+
+            assertTrue(error.message!!.contains("Field 'bad'") && error.message!!.contains("Unknown field type"), name)
+            assertTrue(recorded.none { it.method == HttpMethod.Put }, "a PUT was sent for $name")
+        }
+    }
+
     // ========================================================================
     // Schedule Management Tests
     // ========================================================================

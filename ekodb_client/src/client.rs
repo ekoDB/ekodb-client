@@ -2103,6 +2103,8 @@ impl Client {
         collection: &str,
         constraints: std::collections::HashMap<String, SchemaConstraintUpdate>,
     ) -> Result<()> {
+        // Exact-case field types, or a validation error before any request.
+        let constraints = crate::schema::canonical_constraint_updates(&constraints)?;
         let collection = collection.to_string();
         let http = self.http.clone();
         self.execute_with_token_refresh(move |token| {

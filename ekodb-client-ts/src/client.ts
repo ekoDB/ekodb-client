@@ -13,6 +13,7 @@ import {
   SchemaConstraintUpdate,
   QueryIndex,
   QueryIndexRequest,
+  normalizeFieldType,
 } from "./schema";
 import { UserFunction, FunctionResult } from "./functions";
 import { fetchUnredirected, isRedirect, redirectRefusal } from "./redirect";
@@ -2600,10 +2601,30 @@ export class EkoDBClient {
     collection: string,
     constraints: { [field: string]: SchemaConstraintUpdate },
   ): Promise<void> {
+    // The server compares a constraint update's field_type in exact case, so a
+    // set field_type is sent in that case, and an unknown name throws before any
+    // request. The caller's object is not modified.
+    const checked: { [field: string]: SchemaConstraintUpdate } = {};
+    for (const [field, update] of Object.entries(constraints)) {
+      if (update.field_type === undefined) {
+        checked[field] = update;
+        continue;
+      }
+      try {
+        checked[field] = {
+          ...update,
+          field_type: normalizeFieldType(update.field_type),
+        };
+      } catch (error) {
+        throw new Error(
+          `Field ${JSON.stringify(field)}: ${(error as Error).message}`,
+        );
+      }
+    }
     await this.makeRequest<void>(
       "PUT",
       `/api/schemas/${encodeURIComponent(collection)}`,
-      { constraints },
+      { constraints: checked },
       0,
       true, // Force JSON for metadata operations
     );
