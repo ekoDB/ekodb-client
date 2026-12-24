@@ -180,11 +180,59 @@ export interface CollectionMetadata {
 }
 
 /**
+ * Field type names the server accepts for a schema's `field_type`, in exact
+ * case.
+ */
+export const VALID_FIELD_TYPES = [
+  "String",
+  "Integer",
+  "Float",
+  "Boolean",
+  "DateTime",
+  "UUID",
+  "Array",
+  "Object",
+  "Decimal",
+  "Bytes",
+  "Null",
+  "Number",
+  "Set",
+  "Vector",
+  "Binary",
+  "Duration",
+] as const;
+
+const FIELD_TYPES_BY_LOWER: ReadonlyMap<string, string> = new Map(
+  VALID_FIELD_TYPES.map((name) => [name.toLowerCase(), name]),
+);
+
+/**
+ * Return the exact-case server name for `fieldType`. Matching ignores case, so
+ * `"string"` becomes `"String"`. Throws for a name the server does not know,
+ * instead of failing later with a 400 from the server.
+ */
+export function normalizeFieldType(fieldType: string): string {
+  const exact =
+    typeof fieldType === "string"
+      ? FIELD_TYPES_BY_LOWER.get(fieldType.toLowerCase())
+      : undefined;
+  if (exact === undefined) {
+    throw new Error(
+      `Unknown field type ${JSON.stringify(fieldType)}; expected one of: ${VALID_FIELD_TYPES.join(", ")}`,
+    );
+  }
+  return exact;
+}
+
+/**
  * Builder for constructing field type schemas
+ *
+ * The field type is matched without regard to case and always emitted in the
+ * server's exact case; an unknown name throws when the builder is created.
  *
  * @example
  * ```typescript
- * const field = new FieldTypeSchemaBuilder("string")
+ * const field = new FieldTypeSchemaBuilder("String")
  *   .required()
  *   .unique()
  *   .pattern("^[a-z]+$")
@@ -195,7 +243,7 @@ export class FieldTypeSchemaBuilder {
   private schema: FieldTypeSchema;
 
   constructor(fieldType: string) {
-    this.schema = { field_type: fieldType };
+    this.schema = { field_type: normalizeFieldType(fieldType) };
   }
 
   /**
@@ -312,9 +360,9 @@ export class FieldTypeSchemaBuilder {
  * @example
  * ```typescript
  * const schema = new SchemaBuilder()
- *   .addField("name", new FieldTypeSchemaBuilder("string").required())
- *   .addField("email", new FieldTypeSchemaBuilder("string").unique())
- *   .addField("age", new FieldTypeSchemaBuilder("number").range(0, 150))
+ *   .addField("name", new FieldTypeSchemaBuilder("String").required())
+ *   .addField("email", new FieldTypeSchemaBuilder("String").unique())
+ *   .addField("age", new FieldTypeSchemaBuilder("Number").range(0, 150))
  *   .build();
  *
  * await client.createCollection("users", schema);

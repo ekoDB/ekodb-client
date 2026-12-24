@@ -88,7 +88,7 @@ pub use join::JoinConfig;
 pub use query_builder::{QueryBuilder, SortOrder};
 pub use schema::{
     CollectionMetadata, DistanceMetric, FieldTypeSchema, IndexConfig, Schema,
-    SchemaConstraintUpdate, VectorIndexAlgorithm,
+    SchemaConstraintUpdate, VALID_FIELD_TYPES, VectorIndexAlgorithm,
 };
 pub use schema_cache::{CachedSchema, SchemaCache, SchemaCacheConfig};
 pub use search::{

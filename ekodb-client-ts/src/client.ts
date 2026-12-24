@@ -2529,9 +2529,9 @@ export class EkoDBClient {
    * @example
    * ```typescript
    * const schema = new SchemaBuilder()
-   *   .addField("name", new FieldTypeSchemaBuilder("string").required())
-   *   .addField("email", new FieldTypeSchemaBuilder("string").unique())
-   *   .addField("age", new FieldTypeSchemaBuilder("number").range(0, 150));
+   *   .addField("name", new FieldTypeSchemaBuilder("String").required())
+   *   .addField("email", new FieldTypeSchemaBuilder("String").unique())
+   *   .addField("age", new FieldTypeSchemaBuilder("Number").range(0, 150));
    *
    * await client.createCollection("users", schema);
    * ```

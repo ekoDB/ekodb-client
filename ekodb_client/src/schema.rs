@@ -3,6 +3,7 @@
 //! This module provides types and utilities for defining and managing
 //! collection schemas with field types, constraints, and indexes.
 
+use crate::error::Error;
 use crate::types::FieldType;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -85,10 +86,28 @@ pub enum DistanceMetric {
     DotProduct,
 }
 
+/// Field type names the server accepts for a schema's `field_type`, in exact
+/// case.
+pub const VALID_FIELD_TYPES: &[&str] = &[
+    "String", "Integer", "Float", "Boolean", "DateTime", "UUID", "Array", "Object", "Decimal",
+    "Bytes", "Null", "Number", "Set", "Vector", "Binary", "Duration",
+];
+
+/// Return the server's exact-case spelling of `field_type`, ignoring case, or
+/// `None` when the server does not know the name (for example `"string"` gives
+/// `Some("String")` and `"text"` gives `None`).
+pub fn canonical_field_type(field_type: &str) -> Option<&'static str> {
+    VALID_FIELD_TYPES
+        .iter()
+        .copied()
+        .find(|name| name.eq_ignore_ascii_case(field_type))
+}
+
 /// Field type schema with constraints
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct FieldTypeSchema {
-    /// Field type (e.g., "string", "number", "boolean")
+    /// Field type in the server's exact case (e.g., "String", "Number",
+    /// "Boolean"); see [`VALID_FIELD_TYPES`]
     pub field_type: String,
 
     /// Default value for the field
@@ -125,10 +144,42 @@ pub struct FieldTypeSchema {
 }
 
 impl FieldTypeSchema {
-    /// Create a new field schema with just the type
+    /// Create a new field schema with just the type.
+    ///
+    /// A known type name is matched without regard to case and stored in the
+    /// server's exact case, so `FieldTypeSchema::new("String")` sends
+    /// `"String"`. A name the server does not know is stored as given and the
+    /// server rejects it; use [`FieldTypeSchema::try_new`] to catch that before
+    /// any request is made.
     pub fn new(field_type: impl Into<String>) -> Self {
+        let field_type = field_type.into();
+        let field_type = canonical_field_type(&field_type)
+            .map(str::to_string)
+            .unwrap_or(field_type);
+        Self::with_exact_type(field_type)
+    }
+
+    /// Create a new field schema, rejecting a type name the server does not
+    /// know.
+    ///
+    /// The name is matched without regard to case and stored in the server's
+    /// exact case. An unknown name returns [`Error::Validation`] before any
+    /// request is made, instead of a 400 from the server.
+    pub fn try_new(field_type: impl AsRef<str>) -> Result<Self, Error> {
+        let field_type = field_type.as_ref();
+        canonical_field_type(field_type)
+            .map(|name| Self::with_exact_type(name.to_string()))
+            .ok_or_else(|| {
+                Error::Validation(format!(
+                    "Unknown field type {field_type:?}; expected one of: {}",
+                    VALID_FIELD_TYPES.join(", ")
+                ))
+            })
+    }
+
+    fn with_exact_type(field_type: String) -> Self {
         Self {
-            field_type: field_type.into(),
+            field_type,
             default: None,
             unique: false,
             required: false,
@@ -297,14 +348,48 @@ pub struct CollectionMetadata {
 mod tests {
     use super::*;
 
+    // The server validates a schema's field_type in exact case, so every
+    // constructor must emit the exact name for any casing of a valid type.
+    #[test]
+    fn every_valid_field_type_is_emitted_in_exact_case() {
+        assert_eq!(VALID_FIELD_TYPES.len(), 16);
+        for name in VALID_FIELD_TYPES {
+            for input in [name.to_string(), name.to_lowercase(), name.to_uppercase()] {
+                assert_eq!(canonical_field_type(&input), Some(*name), "{input}");
+                assert_eq!(FieldTypeSchema::new(input.clone()).field_type, *name);
+                assert_eq!(
+                    FieldTypeSchema::try_new(&input).expect(&input).field_type,
+                    *name
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn try_new_rejects_an_unknown_field_type_before_any_request() {
+        for name in ["", "str", "Strings", "Text", " String", "string "] {
+            let err = FieldTypeSchema::try_new(name).expect_err(name);
+            assert!(
+                matches!(&err, Error::Validation(m) if m.contains("Unknown field type")),
+                "{name:?}: {err}"
+            );
+            assert_eq!(canonical_field_type(name), None, "{name:?}");
+        }
+    }
+
+    #[test]
+    fn new_keeps_an_unknown_field_type_as_given_for_the_server_to_refuse() {
+        assert_eq!(FieldTypeSchema::new("Text").field_type, "Text");
+    }
+
     #[test]
     fn test_field_type_schema_builder() {
-        let field = FieldTypeSchema::new("string")
+        let field = FieldTypeSchema::new("String")
             .required()
             .unique()
             .pattern("^[a-z]+$");
 
-        assert_eq!(field.field_type, "string");
+        assert_eq!(field.field_type, "String");
         assert!(field.required);
         assert!(field.unique);
         assert_eq!(field.regex, Some("^[a-z]+$".to_string()));
@@ -312,14 +397,14 @@ mod tests {
 
     #[test]
     fn test_field_with_default_value() {
-        let field = FieldTypeSchema::new("number").default_value(FieldType::Integer(0));
+        let field = FieldTypeSchema::new("Number").default_value(FieldType::Integer(0));
 
         assert_eq!(field.default, Some(FieldType::Integer(0)));
     }
 
     #[test]
     fn test_field_with_enums() {
-        let field = FieldTypeSchema::new("string").enums(vec![
+        let field = FieldTypeSchema::new("String").enums(vec![
             FieldType::String("active".to_string()),
             FieldType::String("inactive".to_string()),
         ]);
@@ -329,7 +414,7 @@ mod tests {
 
     #[test]
     fn test_field_with_range() {
-        let field = FieldTypeSchema::new("number")
+        let field = FieldTypeSchema::new("Number")
             .range(Some(FieldType::Integer(0)), Some(FieldType::Integer(100)));
 
         assert_eq!(field.min, Some(FieldType::Integer(0)));
@@ -338,7 +423,7 @@ mod tests {
 
     #[test]
     fn test_field_with_text_index() {
-        let field = FieldTypeSchema::new("string").with_index(IndexConfig::Text {
+        let field = FieldTypeSchema::new("String").with_index(IndexConfig::Text {
             language: "english".to_string(),
             analyzer: None,
         });
@@ -354,7 +439,7 @@ mod tests {
 
     #[test]
     fn test_field_with_vector_index() {
-        let field = FieldTypeSchema::new("vector").with_index(IndexConfig::Vector {
+        let field = FieldTypeSchema::new("Vector").with_index(IndexConfig::Vector {
             algorithm: VectorIndexAlgorithm::HNSW,
             metric: DistanceMetric::Cosine,
             m: 16,
@@ -433,9 +518,9 @@ mod tests {
     #[test]
     fn test_schema_builder() {
         let schema = Schema::new()
-            .add_field("name", FieldTypeSchema::new("string").required())
-            .add_field("email", FieldTypeSchema::new("string").unique())
-            .add_field("age", FieldTypeSchema::new("number"))
+            .add_field("name", FieldTypeSchema::new("String").required())
+            .add_field("email", FieldTypeSchema::new("String").unique())
+            .add_field("age", FieldTypeSchema::new("Number"))
             .bypass_ripple(false);
 
         assert_eq!(schema.fields.len(), 3);
@@ -455,11 +540,11 @@ mod tests {
 
     #[test]
     fn test_schema_serialization() {
-        let schema = Schema::new().add_field("name", FieldTypeSchema::new("string").required());
+        let schema = Schema::new().add_field("name", FieldTypeSchema::new("String").required());
 
         let json = serde_json::to_value(&schema).unwrap();
         assert!(json["fields"]["name"]["required"].as_bool().unwrap());
-        assert_eq!(json["fields"]["name"]["field_type"], "string");
+        assert_eq!(json["fields"]["name"]["field_type"], "String");
     }
 
     #[test]

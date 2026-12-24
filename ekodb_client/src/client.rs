@@ -2004,9 +2004,9 @@ impl Client {
     /// # use ekodb_client::{Client, Schema, FieldTypeSchema};
     /// # async fn example(client: &Client) -> Result<(), ekodb_client::Error> {
     /// let schema = Schema::new()
-    ///     .add_field("name", FieldTypeSchema::new("string").required())
-    ///     .add_field("email", FieldTypeSchema::new("string").unique())
-    ///     .add_field("age", FieldTypeSchema::new("number"));
+    ///     .add_field("name", FieldTypeSchema::new("String").required())
+    ///     .add_field("email", FieldTypeSchema::new("String").unique())
+    ///     .add_field("age", FieldTypeSchema::new("Number"));
     ///
     /// client.create_collection("users", schema).await?;
     /// # Ok(())
