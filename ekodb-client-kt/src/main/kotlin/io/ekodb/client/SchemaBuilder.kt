@@ -4,19 +4,25 @@ import kotlinx.serialization.json.*
 
 /**
  * Fluent builder for field type schemas with constraints and indexes.
- * Known type names are emitted in server casing (for example, "string" becomes
- * "String"). Unknown names are preserved for forward compatibility.
+ * The type name is matched without regard to case and always emitted in the
+ * server's exact case (for example, "string" becomes "String"). A name the
+ * server does not know throws [IllegalArgumentException] when the builder is
+ * created, instead of failing later with a 400 from the server.
  *
  * Example:
  * ```kotlin
- * val field = FieldTypeSchemaBuilder("string")
+ * val field = FieldTypeSchemaBuilder("String")
  *     .required()
  *     .unique()
  *     .textIndex()
  *     .build()
  * ```
  */
-class FieldTypeSchemaBuilder(private val fieldType: String) {
+class FieldTypeSchemaBuilder(fieldType: String) {
+    private val fieldType: String = canonicalFieldTypes.firstOrNull { it.equals(fieldType, ignoreCase = true) }
+        ?: throw IllegalArgumentException(
+            "Unknown field type '$fieldType'; expected one of: ${canonicalFieldTypes.joinToString(", ")}"
+        )
     private var required = false
     private var unique = false
     private var default: JsonElement? = null
@@ -113,7 +119,7 @@ class FieldTypeSchemaBuilder(private val fieldType: String) {
 
     /** Build the field type schema as a JsonObject. */
     fun build(): JsonObject = buildJsonObject {
-        put("field_type", canonicalFieldTypes.firstOrNull { it.equals(fieldType, ignoreCase = true) } ?: fieldType)
+        put("field_type", fieldType)
         put("required", required)
         put("unique", unique)
         default?.let { put("default", it) }
@@ -124,8 +130,9 @@ class FieldTypeSchemaBuilder(private val fieldType: String) {
         index?.let { put("index", it) }
     }
 
-    private companion object {
-        val canonicalFieldTypes = listOf(
+    companion object {
+        /** Field type names the server accepts for a schema's `field_type`, in exact case. */
+        val canonicalFieldTypes: List<String> = listOf(
             "String", "Integer", "Float", "Boolean", "DateTime", "UUID", "Array", "Object",
             "Decimal", "Bytes", "Null", "Number", "Set", "Vector", "Binary", "Duration"
         )
@@ -178,8 +185,8 @@ data class SchemaConstraintUpdate(
  * Example:
  * ```kotlin
  * val schema = SchemaBuilder()
- *     .addField("name", FieldTypeSchemaBuilder("string").required().build())
- *     .addField("email", FieldTypeSchemaBuilder("string").unique().build())
+ *     .addField("name", FieldTypeSchemaBuilder("String").required().build())
+ *     .addField("email", FieldTypeSchemaBuilder("String").unique().build())
  *     .build()
  *
  * client.createCollection("users", schema)

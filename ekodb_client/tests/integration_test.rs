@@ -62,7 +62,7 @@ async fn test_update_schema_constraints_round_trip() -> Result<(), Box<dyn std::
         .build()?;
 
     // Create a collection with a plain, non-required "email" field.
-    let schema = Schema::new().add_field("email", ekodb_client::FieldTypeSchema::new("string"));
+    let schema = Schema::new().add_field("email", ekodb_client::FieldTypeSchema::new("String"));
     client
         .create_collection("test_schema_constraints", schema)
         .await?;
