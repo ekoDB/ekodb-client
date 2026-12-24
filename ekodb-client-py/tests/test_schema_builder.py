@@ -81,7 +81,13 @@ class TestFieldTypeSchemaBuilder:
     def test_vector_index_custom(self):
         schema = (
             FieldTypeSchemaBuilder("Vector")
-            .vector_index(algorithm="hnsw", metric="euclidean", m=32, ef_construction=400, ef_search=128)
+            .vector_index(
+                algorithm="hnsw",
+                metric="euclidean",
+                m=32,
+                ef_construction=400,
+                ef_search=128,
+            )
             .build()
         )
         assert schema["index"]["algorithm"] == "hnsw"
@@ -97,13 +103,24 @@ class TestFieldTypeSchemaBuilder:
         assert "dimension" not in without["index"]
 
     def test_btree_index(self):
-        assert FieldTypeSchemaBuilder("Number").btree_index().build()["index"] == {"type": "btree"}
+        assert FieldTypeSchemaBuilder("Number").btree_index().build()["index"] == {
+            "type": "btree"
+        }
 
     def test_hash_index(self):
-        assert FieldTypeSchemaBuilder("String").hash_index().build()["index"] == {"type": "hash"}
+        assert FieldTypeSchemaBuilder("String").hash_index().build()["index"] == {
+            "type": "hash"
+        }
 
     def test_chaining(self):
-        schema = FieldTypeSchemaBuilder("String").required().unique().pattern("^[a-z]+$").text_index().build()
+        schema = (
+            FieldTypeSchemaBuilder("String")
+            .required()
+            .unique()
+            .pattern("^[a-z]+$")
+            .text_index()
+            .build()
+        )
         assert schema["required"] is True
         assert schema["unique"] is True
         assert schema["regex"] == "^[a-z]+$"
@@ -112,7 +129,11 @@ class TestFieldTypeSchemaBuilder:
 
 class TestSchemaBuilder:
     def test_basic(self):
-        schema = SchemaBuilder().add_field("name", FieldTypeSchemaBuilder("String").required().build()).build()
+        schema = (
+            SchemaBuilder()
+            .add_field("name", FieldTypeSchemaBuilder("String").required().build())
+            .build()
+        )
         assert schema["fields"]["name"]["field_type"] == "String"
         assert schema["fields"]["name"]["required"] is True
         assert schema["version"] == 1
@@ -131,7 +152,11 @@ class TestSchemaBuilder:
         assert schema["fields"]["age"]["min"] == 0
 
     def test_auto_build_field(self):
-        schema = SchemaBuilder().add_field("name", FieldTypeSchemaBuilder("String").required()).build()
+        schema = (
+            SchemaBuilder()
+            .add_field("name", FieldTypeSchemaBuilder("String").required())
+            .build()
+        )
         assert schema["fields"]["name"]["required"] is True
 
     def test_bypass_ripple(self):
@@ -143,10 +168,24 @@ class TestSchemaBuilder:
     def test_full_schema(self):
         schema = (
             SchemaBuilder()
-            .add_field("title", FieldTypeSchemaBuilder("String").required().text_index().build())
-            .add_field("embedding", FieldTypeSchemaBuilder("Vector").vector_index(algorithm="hnsw", metric="cosine").build())
-            .add_field("category", FieldTypeSchemaBuilder("String").enums(["A", "B", "C"]).build())
-            .add_field("score", FieldTypeSchemaBuilder("Number").range(0, 100).btree_index().build())
+            .add_field(
+                "title",
+                FieldTypeSchemaBuilder("String").required().text_index().build(),
+            )
+            .add_field(
+                "embedding",
+                FieldTypeSchemaBuilder("Vector")
+                .vector_index(algorithm="hnsw", metric="cosine")
+                .build(),
+            )
+            .add_field(
+                "category",
+                FieldTypeSchemaBuilder("String").enums(["A", "B", "C"]).build(),
+            )
+            .add_field(
+                "score",
+                FieldTypeSchemaBuilder("Number").range(0, 100).btree_index().build(),
+            )
             .version(2)
             .bypass_ripple(False)
             .build()
@@ -158,4 +197,3 @@ class TestSchemaBuilder:
         assert schema["fields"]["embedding"]["index"]["type"] == "vector"
         assert schema["fields"]["category"]["enums"] == ["A", "B", "C"]
         assert schema["fields"]["score"]["index"]["type"] == "btree"
-
