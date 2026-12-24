@@ -10,6 +10,19 @@ and this project adheres to
 
 ### Fixed
 
+- Schema field types: every SDK now sends `field_type` in the exact case the
+  server compares (`String`, `Integer`, `Float`, `Boolean`, `DateTime`, `UUID`,
+  `Array`, `Object`, `Decimal`, `Bytes`, `Null`, `Number`, `Set`, `Vector`,
+  `Binary`, `Duration`), for any casing the caller writes, and refuses an
+  unknown name with an error before any request. This covers the schema builders
+  (`FieldTypeSchemaBuilder`, and Rust `FieldTypeSchema::new`, which keeps an
+  unknown name for the server to refuse, next to a new fallible
+  `FieldTypeSchema::try_new`) and `update_schema_constraints`, whose
+  `field_type` the server also compares in exact case and answers, for a
+  lowercase name, with a misleading "Incompatible type conversion" error. The
+  TypeScript and Rust crates export `VALID_FIELD_TYPES`; TypeScript also exports
+  `normalizeFieldType`. Python's schema builder (#533) and the Go client
+  (`ekodb-client-go`, released at the same version) follow the same rule.
 - Docs: the code samples in the Rust, TypeScript, Python and Kotlin READMEs, the
   Kotlin quick start and `COMPRESSION.md` now match the signatures the SDKs
   ship. Among them: the Rust `insert`, `find`, `find_by_id`, `update`, `delete`
