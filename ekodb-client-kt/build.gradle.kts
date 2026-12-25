@@ -38,11 +38,11 @@ dependencies {
     implementation("org.msgpack:msgpack-core:0.9.12")
 
     // HTTP client
-    implementation("io.ktor:ktor-client-core:3.6.2")
+    implementation("io.ktor:ktor-client-core:3.6.3")
     // The default engine: the JDK's HttpClient, so TLS is the running JDK's (JSSE).
     implementation("io.ktor:ktor-client-java:3.6.3")
-    implementation("io.ktor:ktor-client-content-negotiation:3.6.2")
-    implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.2")
+    implementation("io.ktor:ktor-client-content-negotiation:3.6.3")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.3")
     implementation("io.ktor:ktor-client-websockets:3.6.3")
     implementation("io.ktor:ktor-client-logging:3.6.3")
     implementation("io.ktor:ktor-client-encoding:3.6.3")
@@ -50,7 +50,7 @@ dependencies {
     // Testing
     testImplementation(kotlin("test"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
-    testImplementation("io.ktor:ktor-client-mock:3.6.2")
+    testImplementation("io.ktor:ktor-client-mock:3.6.3")
     // A second real engine, for the tests that supply their own client.
     testImplementation("io.ktor:ktor-client-cio:3.6.3")
 }
