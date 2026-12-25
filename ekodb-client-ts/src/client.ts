@@ -873,6 +873,44 @@ function functionRequestBody(userFunction: UserFunction): UserFunction {
 }
 
 /**
+ * Return `schema` with every field's `field_type` in the server's exact case,
+ * which is what the server compares, so a schema written by hand with
+ * `"string"` is sent as `"String"`. An unknown name throws, naming the field,
+ * before any request. A schema without `fields`, a field that is not an
+ * object and a field without a `field_type` are passed through unchanged. The
+ * caller's object is not modified.
+ */
+function withExactFieldTypes<T extends { fields?: unknown }>(schema: T): T {
+  const fields = schema?.fields;
+  if (fields === undefined || fields === null || typeof fields !== "object") {
+    return schema;
+  }
+  const exact: { [field: string]: unknown } = {};
+  for (const [field, definition] of Object.entries(fields)) {
+    if (
+      definition === null ||
+      typeof definition !== "object" ||
+      !("field_type" in definition) ||
+      definition.field_type === undefined
+    ) {
+      exact[field] = definition;
+      continue;
+    }
+    try {
+      exact[field] = {
+        ...definition,
+        field_type: normalizeFieldType(definition.field_type as string),
+      };
+    } catch (error) {
+      throw new Error(
+        `Field ${JSON.stringify(field)}: ${(error as Error).message}`,
+      );
+    }
+  }
+  return { ...schema, fields: exact };
+}
+
+/**
  * ekoDB client.
  *
  * No request follows a redirect. A 3xx answer is an {@link EkoDBApiError} with
@@ -2541,27 +2579,10 @@ export class EkoDBClient {
     collection: string,
     schema: Schema | SchemaBuilder,
   ): Promise<void> {
-    // The server compares a schema's field_type in exact case, so a schema
-    // written by hand is sent in that case too, and an unknown name throws
-    // before any request. The caller's object is not modified.
+    // A schema written by hand is sent in exact case too, and an unknown name
+    // throws before any request.
     const built = schema instanceof SchemaBuilder ? schema.build() : schema;
-    let schemaObj: Schema = built;
-    if (built.fields !== undefined && built.fields !== null) {
-      const fields: Schema["fields"] = {};
-      for (const [field, definition] of Object.entries(built.fields)) {
-        try {
-          fields[field] = {
-            ...definition,
-            field_type: normalizeFieldType(definition.field_type),
-          };
-        } catch (error) {
-          throw new Error(
-            `Field ${JSON.stringify(field)}: ${(error as Error).message}`,
-          );
-        }
-      }
-      schemaObj = { ...built, fields };
-    }
+    const schemaObj: Schema = withExactFieldTypes(built);
     await this.makeRequest<void>(
       "POST",
       `/api/collections/${encodeURIComponent(collection)}`,
@@ -5923,9 +5944,11 @@ export class WebSocketClient {
   /** Create a collection with optional schema via WebSocket. */
   async createCollection(name: string, schema?: any): Promise<void> {
     // With no schema, an empty one: a schema always has a `fields` object (#415).
+    // Field types go in the server's exact case; an unknown one throws here,
+    // before anything is sent.
     await this.sendCRUD("CreateCollection", {
       name,
-      schema: schema ?? { fields: {} },
+      schema: schema == null ? { fields: {} } : withExactFieldTypes(schema),
     });
   }
 

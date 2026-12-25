@@ -5,6 +5,7 @@ import io.ktor.client.engine.mock.*
 import kotlinx.serialization.json.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -391,5 +392,40 @@ class WebSocketFramePayloadTest {
         )
         val schema = buildJsonObject { put("fields", buildJsonObject { put("a", buildJsonObject { put("field_type", "String") }) }) }
         assertEquals(schema, createCollectionPayload("things", schema)["schema"], "control: a given schema is sent as given")
+    }
+
+    // The server compares a schema's field_type in exact case, so a WebSocket create sends the
+    // exact name for any casing and refuses an unknown name, so nothing is sent.
+    @Test
+    fun `create collection sends every valid field type in exact case for exact lower and upper input`() {
+        for (canonical in FieldTypeSchemaBuilder.canonicalFieldTypes) {
+            for (input in listOf(canonical, canonical.lowercase(), canonical.uppercase())) {
+                val schema = buildJsonObject {
+                    put("fields", buildJsonObject {
+                        put("f", buildJsonObject {
+                            put("field_type", input)
+                            put("required", true)
+                        })
+                    })
+                }
+                val sent = createCollectionPayload("things", schema)["schema"]!!.jsonObject
+                    .getValue("fields").jsonObject.getValue("f").jsonObject
+                assertEquals(JsonPrimitive(canonical), sent["field_type"], input)
+                assertEquals(JsonPrimitive(true), sent["required"], input)
+            }
+        }
+    }
+
+    @Test
+    fun `create collection refuses an unknown field type`() {
+        for (name in listOf("", "str", "Strings", "Text", " String", "FutureType")) {
+            val schema = buildJsonObject {
+                put("fields", buildJsonObject { put("bad", buildJsonObject { put("field_type", name) }) })
+            }
+            val error = assertFailsWith<IllegalArgumentException>(name) {
+                createCollectionPayload("things", schema)
+            }
+            assertTrue(error.message!!.contains("Field 'bad'") && error.message!!.contains("Unknown field type"), name)
+        }
     }
 }

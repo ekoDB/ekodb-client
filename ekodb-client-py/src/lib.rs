@@ -5248,11 +5248,10 @@ impl WebSocketClient {
             })?),
             None => None,
         };
-        self.send_crud(
-            py,
-            "CreateCollection",
-            ws_create_collection_payload(&name, schema_json),
-        )
+        // An unknown field type raises here, before anything is sent.
+        let payload = ws_create_collection_payload(&name, schema_json)
+            .map_err(|e| map_client_err("WS CreateCollection failed", e))?;
+        self.send_crud(py, "CreateCollection", payload)
     }
 
     /// List all collections via WebSocket.
@@ -5462,15 +5461,20 @@ fn ws_text_search_payload(
 }
 
 /// The payload of a WebSocket `CreateCollection`. With no schema, an empty one: a schema always
-/// has a `fields` object (#415).
+/// has a `fields` object (#415). Each field's `field_type` is put in the server's exact case; an
+/// unknown name is an error, so nothing is sent.
 fn ws_create_collection_payload(
     name: &str,
     schema: Option<serde_json::Value>,
-) -> serde_json::Value {
-    serde_json::json!({
+) -> Result<serde_json::Value, ekodb_client::Error> {
+    let schema = match schema {
+        Some(schema) => ekodb_client::canonical_schema_value(&schema)?,
+        None => serde_json::json!({"fields": {}}),
+    };
+    Ok(serde_json::json!({
         "name": name,
-        "schema": schema.unwrap_or_else(|| serde_json::json!({"fields": {}})),
-    })
+        "schema": schema,
+    }))
 }
 
 /// The `sort` of a WebSocket `Query`, which the server takes as a list of
@@ -6126,12 +6130,12 @@ mod tests {
     #[test]
     fn ws_create_collection_without_a_schema_sends_empty_fields() {
         assert_eq!(
-            ws_create_collection_payload("c", None),
+            ws_create_collection_payload("c", None).unwrap(),
             serde_json::json!({"name": "c", "schema": {"fields": {}}})
         );
         let schema = serde_json::json!({"fields": {"a": {"field_type": "String"}}});
         assert_eq!(
-            ws_create_collection_payload("c", Some(schema.clone())),
+            ws_create_collection_payload("c", Some(schema.clone())).unwrap(),
             serde_json::json!({"name": "c", "schema": schema})
         );
     }

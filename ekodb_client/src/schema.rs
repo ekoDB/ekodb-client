@@ -391,6 +391,58 @@ pub(crate) fn canonical_schema(schema: &Schema) -> Result<Schema, Error> {
     Ok(checked)
 }
 
+/// Returns a schema sent as JSON (`{"fields": {"name": {"field_type": ..}}}`)
+/// with every field's `field_type` in the server's exact case.
+///
+/// The JSON counterpart of what `Client::create_collection` does for a
+/// [`Schema`], for a schema that is never one: the WebSocket
+/// `create_collection` and the Python binding's. `"string"` is sent as
+/// `"String"`; an unknown or non-string name fails with [`Error::Validation`]
+/// naming the field, before any request. A schema without a `fields` object,
+/// and a field without a `field_type`, are returned as given. Fields are
+/// checked in name order so the reported field is deterministic. The caller's
+/// value is not modified.
+pub fn canonical_schema_value(schema: &serde_json::Value) -> Result<serde_json::Value, Error> {
+    let mut checked = schema.clone();
+    let Some(fields) = checked
+        .get_mut("fields")
+        .and_then(serde_json::Value::as_object_mut)
+    else {
+        return Ok(checked);
+    };
+    let mut names: Vec<String> = fields.keys().cloned().collect();
+    names.sort();
+    for name in &names {
+        let Some(field) = fields
+            .get_mut(name)
+            .and_then(serde_json::Value::as_object_mut)
+        else {
+            continue;
+        };
+        let Some(field_type) = field.get("field_type") else {
+            continue;
+        };
+        let canonical = field_type
+            .as_str()
+            .and_then(canonical_field_type)
+            .ok_or_else(|| {
+                let given = match field_type.as_str() {
+                    Some(text) => format!("{text:?}"),
+                    None => field_type.to_string(),
+                };
+                Error::Validation(format!(
+                    "Field {name:?}: Unknown field type {given}; expected one of: {}",
+                    VALID_FIELD_TYPES.join(", ")
+                ))
+            })?;
+        field.insert(
+            "field_type".to_string(),
+            serde_json::Value::String(canonical.to_string()),
+        );
+    }
+    Ok(checked)
+}
+
 /// Collection metadata with analytics
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CollectionMetadata {
