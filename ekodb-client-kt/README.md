@@ -69,7 +69,7 @@ fields inside default payloads are preserved.
 
 ```kts
 dependencies {
-    implementation("io.ekodb:ekodb-client-kt:0.42.0")
+    implementation("io.ekodb:ekodb-client-kt:0.43.0")
 }
 ```
 
@@ -77,7 +77,7 @@ dependencies {
 
 ```groovy
 dependencies {
-    implementation 'io.ekodb:ekodb-client-kt:0.42.0'
+    implementation 'io.ekodb:ekodb-client-kt:0.43.0'
 }
 ```
 
@@ -87,7 +87,7 @@ dependencies {
 <dependency>
     <groupId>io.ekodb</groupId>
     <artifactId>ekodb-client-kt</artifactId>
-    <version>0.42.0</version>
+    <version>0.43.0</version>
 </dependency>
 ```
 
