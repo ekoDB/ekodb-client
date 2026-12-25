@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Dependencies: move the remaining Kotlin client Ktor modules
+  (`ktor-client-core`, `ktor-client-content-negotiation`,
+  `ktor-serialization-kotlinx-json`, `ktor-client-mock`) and the matching
+  `examples/kotlin` pins to 3.6.3, and refresh `gradle.lockfile` and
+  `gradle/verification-metadata.xml` for both projects.
+
 ## [0.43.0] - 2026-12-25
 
 ### Fixed
