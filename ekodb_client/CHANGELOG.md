@@ -18,13 +18,15 @@ and this project adheres to
   (`FieldTypeSchemaBuilder`, and Rust `FieldTypeSchema::new`, which keeps an
   unknown name until the request, next to a new fallible
   `FieldTypeSchema::try_new`), a schema passed to `create_collection` without a
-  builder (a Rust `Schema` literal or deserialized `Schema`, a Python dict, a
-  TypeScript `Schema` object, a Kotlin `JsonObject`), and
-  `update_schema_constraints`, whose `field_type` the server also compares in
-  exact case and answers, for a lowercase name, with a misleading "Incompatible
-  type conversion" error. The TypeScript and Rust crates export
-  `VALID_FIELD_TYPES`; TypeScript also exports `normalizeFieldType`, and Kotlin
-  exposes `FieldTypeSchemaBuilder.canonicalFieldTypes` and
+  builder, over HTTP and over the WebSocket client (a Rust `Schema` literal,
+  deserialized `Schema` or JSON value, a Python dict, a TypeScript `Schema`
+  object, a Kotlin `JsonObject`), and `update_schema_constraints`, whose
+  `field_type` the server also compares in exact case and answers, for a
+  lowercase name, with a misleading "Incompatible type conversion" error. The
+  TypeScript and Rust crates export `VALID_FIELD_TYPES`; Rust also exports
+  `canonical_schema_value` for a schema held as JSON, TypeScript exports
+  `normalizeFieldType`, and Kotlin exposes
+  `FieldTypeSchemaBuilder.canonicalFieldTypes` and
   `FieldTypeSchemaBuilder.exactFieldType`. Python's schema builder (#533) and
   the Go client (`ekodb-client-go`, released at the same version) follow the
   same rule. Migration: a type name the server does not know, which the server
