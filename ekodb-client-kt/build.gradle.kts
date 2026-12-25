@@ -40,7 +40,7 @@ dependencies {
     // HTTP client
     implementation("io.ktor:ktor-client-core:3.6.2")
     // The default engine: the JDK's HttpClient, so TLS is the running JDK's (JSSE).
-    implementation("io.ktor:ktor-client-java:3.6.2")
+    implementation("io.ktor:ktor-client-java:3.6.3")
     implementation("io.ktor:ktor-client-content-negotiation:3.6.2")
     implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.2")
     implementation("io.ktor:ktor-client-websockets:3.6.3")
