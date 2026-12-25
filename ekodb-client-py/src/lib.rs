@@ -1228,7 +1228,9 @@ impl Client {
     ///
     /// Args:
     ///     collection: Collection name
-    ///     schema: Optional schema dict with field definitions
+    ///     schema: Optional schema dict with field definitions. Each field's
+    ///         field_type is sent in the server's exact case whatever case
+    ///         the dict uses; an unknown name raises before any request.
     #[pyo3(signature = (collection, schema=None))]
     fn create_collection<'py>(
         &self,

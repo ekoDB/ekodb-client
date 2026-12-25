@@ -2013,6 +2013,8 @@ impl Client {
     /// # }
     /// ```
     pub async fn create_collection(&self, collection: &str, schema: Schema) -> Result<()> {
+        // Exact-case field types, or a validation error before any request.
+        let schema = crate::schema::canonical_schema(&schema)?;
         let collection = collection.to_string();
         let http = self.http.clone();
         self.execute_with_token_refresh(move |token| {

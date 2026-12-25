@@ -1233,15 +1233,20 @@ class EkoDBClient private constructor(
     }
 
     /**
-     * Create a collection with schema
+     * Create a collection with schema.
+     *
+     * Each field's `field_type` is sent in the server's exact case, whatever case
+     * [schema] uses, and an unknown name throws [IllegalArgumentException] naming
+     * the field, before any request.
      */
     suspend fun createCollection(collection: String, schema: JsonObject) {
+        val body = withExactFieldTypes(schema)
         executeWithRetry { token ->
             client.post("$baseUrl/api/collections/${collection.encodeURLPathPart()}") {
                 header("Authorization", "Bearer $token")
                 contentType(getContentTypeForRequest())
                 header("Accept", getContentTypeForRequest().toString())
-                setBody(schema)
+                setBody(body)
             }
         }
     }

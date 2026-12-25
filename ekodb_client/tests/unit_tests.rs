@@ -7,7 +7,7 @@
 
 use ekodb_client::{
     Client, Error, FieldType, Query, QueryBuilder, QueryIndexRequest, QueryIndexType, Record,
-    SchemaConstraintUpdate, SearchQuery,
+    Schema, SchemaConstraintUpdate, SearchQuery,
 };
 use mockito::{Matcher, Server};
 use serde_json::json;
@@ -4675,6 +4675,80 @@ async fn test_update_schema_constraints_rejects_unknown_field_type_before_reques
         .expect_err("an unknown field type must be refused");
 
     put.assert_async().await;
+    let message = err.to_string();
+    assert!(
+        message.contains("\"name\"") && message.contains("Unknown field type"),
+        "{message}"
+    );
+}
+
+// A schema that bypasses the builders (deserialized from JSON, as the Python
+// binding does with a dict) still reaches the wire in exact case.
+#[tokio::test]
+async fn test_create_collection_sends_raw_schema_field_types_in_exact_case() {
+    let mut server = Server::new_async().await;
+
+    let _token_mock = mock_token_endpoint(&mut server);
+
+    let _mock = server
+        .mock("POST", "/api/collections/users")
+        .match_body(Matcher::PartialJson(json!({
+            "fields": {
+                "name": { "field_type": "String" },
+                "id": { "field_type": "UUID" },
+                "at": { "field_type": "DateTime" }
+            }
+        })))
+        .with_status(200)
+        .with_header("content-type", "application/json")
+        .with_body(json!({}).to_string())
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+
+    let schema: Schema = serde_json::from_value(json!({
+        "fields": {
+            "name": { "field_type": "string" },
+            "id": { "field_type": "uuid" },
+            "at": { "field_type": "DATETIME" }
+        }
+    }))
+    .expect("schema JSON");
+
+    let result = client.create_collection("users", schema).await;
+
+    _mock.assert_async().await;
+    assert!(result.is_ok(), "create_collection failed: {result:?}");
+}
+
+// An unknown field type in a schema is refused before any POST is sent.
+#[tokio::test]
+async fn test_create_collection_rejects_unknown_field_type_before_request() {
+    let mut server = Server::new_async().await;
+
+    let _token_mock = mock_token_endpoint(&mut server);
+
+    let post = server
+        .mock("POST", "/api/collections/users")
+        .with_status(200)
+        .expect(0)
+        .create_async()
+        .await;
+
+    let client = create_test_client(&server).await;
+
+    let schema: Schema = serde_json::from_value(json!({
+        "fields": { "name": { "field_type": "Text" } }
+    }))
+    .expect("schema JSON");
+
+    let err = client
+        .create_collection("users", schema)
+        .await
+        .expect_err("an unknown field type must be refused");
+
+    post.assert_async().await;
     let message = err.to_string();
     assert!(
         message.contains("\"name\"") && message.contains("Unknown field type"),
