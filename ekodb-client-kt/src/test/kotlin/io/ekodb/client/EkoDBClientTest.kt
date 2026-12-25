@@ -2837,6 +2837,54 @@ class EkoDBClientTest {
         }
     }
 
+    // A schema written by hand, without the builder, still reaches the server in
+    // exact case, and an unknown name is refused before any request.
+    @Test
+    fun `createCollection sends a raw schema's field types in exact case for exact lower and upper input`() = runBlocking {
+        for (canonical in FieldTypeSchemaBuilder.canonicalFieldTypes) {
+            for (input in listOf(canonical, canonical.lowercase(), canonical.uppercase())) {
+                val recorded = mutableListOf<HttpRequestData>()
+                val client = createTestClient(capturingMockEngine(recorded, """{"status": "created"}"""))
+                val schema = buildJsonObject {
+                    put("fields", buildJsonObject {
+                        put("f", buildJsonObject {
+                            put("field_type", input)
+                            put("required", true)
+                        })
+                    })
+                }
+
+                client.createCollection("users", schema)
+
+                val body = Json.parseToJsonElement((recorded.last().body as TextContent).text).jsonObject
+                val sent = body.getValue("fields").jsonObject.getValue("f").jsonObject
+                assertEquals(JsonPrimitive(canonical), sent["field_type"], input)
+                assertEquals(JsonPrimitive(true), sent["required"], input)
+            }
+        }
+    }
+
+    @Test
+    fun `createCollection refuses a raw schema field of unknown type before any request`() = runBlocking {
+        for (name in listOf("", "str", "Strings", "Text", " String", "FutureType")) {
+            val recorded = mutableListOf<HttpRequestData>()
+            val client = createTestClient(capturingMockEngine(recorded, """{"status": "created"}"""))
+            val schema = buildJsonObject {
+                put("fields", buildJsonObject { put("bad", buildJsonObject { put("field_type", name) }) })
+            }
+
+            val error = assertFailsWith<IllegalArgumentException>(name) {
+                client.createCollection("users", schema)
+            }
+
+            assertTrue(error.message!!.contains("Field 'bad'") && error.message!!.contains("Unknown field type"), name)
+            assertTrue(
+                recorded.none { it.url.encodedPath.startsWith("/api/collections") },
+                "a create request was sent for $name"
+            )
+        }
+    }
+
     // ========================================================================
     // Schedule Management Tests
     // ========================================================================

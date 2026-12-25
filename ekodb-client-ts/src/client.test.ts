@@ -1543,6 +1543,43 @@ describe("EkoDBClient collection management", () => {
     ).resolves.not.toThrow();
   });
 
+  // A schema written by hand, without the builder, still reaches the server
+  // in exact case, and an unknown name is refused before any request.
+  it.each(VALID_FIELD_TYPES.map((name) => [name]))(
+    "creates a raw-schema %s field in exact case for exact, lower and upper case input",
+    async (name) => {
+      for (const input of [name, name.toLowerCase(), name.toUpperCase()]) {
+        mockFetch.mockClear();
+        const client = createTestClient();
+        mockTokenResponse();
+        mockJsonResponse({ status: "created" });
+        const schema = { fields: { f: { field_type: input, required: true } } };
+
+        await client.createCollection("users", schema);
+
+        const [, init] = mockFetch.mock.calls[1];
+        const sent = JSON.parse(init.body as string);
+        expect(sent.fields.f).toEqual({ field_type: name, required: true });
+        expect(schema.fields.f.field_type).toBe(input);
+      }
+    },
+  );
+
+  it.each(["", "str", "Strings", "Text", " String"])(
+    "refuses a raw-schema field of unknown type %j before any request",
+    async (name) => {
+      mockFetch.mockClear();
+      const client = createTestClient();
+
+      await expect(
+        client.createCollection("users", {
+          fields: { bad: { field_type: name } },
+        }),
+      ).rejects.toThrow(/Field "bad": Unknown field type/);
+      expect(mockFetch).not.toHaveBeenCalled();
+    },
+  );
+
   it("gets collection metadata", async () => {
     const client = createTestClient();
 

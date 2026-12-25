@@ -2541,7 +2541,27 @@ export class EkoDBClient {
     collection: string,
     schema: Schema | SchemaBuilder,
   ): Promise<void> {
-    const schemaObj = schema instanceof SchemaBuilder ? schema.build() : schema;
+    // The server compares a schema's field_type in exact case, so a schema
+    // written by hand is sent in that case too, and an unknown name throws
+    // before any request. The caller's object is not modified.
+    const built = schema instanceof SchemaBuilder ? schema.build() : schema;
+    let schemaObj: Schema = built;
+    if (built.fields !== undefined && built.fields !== null) {
+      const fields: Schema["fields"] = {};
+      for (const [field, definition] of Object.entries(built.fields)) {
+        try {
+          fields[field] = {
+            ...definition,
+            field_type: normalizeFieldType(definition.field_type),
+          };
+        } catch (error) {
+          throw new Error(
+            `Field ${JSON.stringify(field)}: ${(error as Error).message}`,
+          );
+        }
+      }
+      schemaObj = { ...built, fields };
+    }
     await this.makeRequest<void>(
       "POST",
       `/api/collections/${encodeURIComponent(collection)}`,

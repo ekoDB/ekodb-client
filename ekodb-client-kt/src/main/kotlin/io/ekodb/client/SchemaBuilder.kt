@@ -191,6 +191,30 @@ data class SchemaConstraintUpdate(
 }
 
 /**
+ * Returns [schema] with every field's `field_type` in the server's exact case,
+ * which is what the server compares, so a schema written by hand with "string"
+ * is sent as "String". An unknown or non-string name throws
+ * [IllegalArgumentException] naming the field. A field without a `field_type`,
+ * or a schema without `fields`, is passed through unchanged. [schema] itself is
+ * not modified.
+ */
+internal fun withExactFieldTypes(schema: JsonObject): JsonObject {
+    val fields = schema["fields"] as? JsonObject ?: return schema
+    val exactFields = fields.mapValues { (name, field) ->
+        val definition = field as? JsonObject ?: return@mapValues field
+        val type = definition["field_type"] ?: return@mapValues field
+        val exact = try {
+            val text = (type as? JsonPrimitive)?.takeIf { it.isString }?.content ?: type.toString()
+            FieldTypeSchemaBuilder.exactFieldType(text)
+        } catch (e: IllegalArgumentException) {
+            throw IllegalArgumentException("Field '$name': ${e.message}", e)
+        }
+        JsonObject(definition + ("field_type" to JsonPrimitive(exact)))
+    }
+    return JsonObject(schema + ("fields" to JsonObject(exactFields)))
+}
+
+/**
  * Fluent builder for collection schemas.
  *
  * Example:

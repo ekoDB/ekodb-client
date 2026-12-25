@@ -148,9 +148,10 @@ impl FieldTypeSchema {
     ///
     /// A known type name is matched without regard to case and stored in the
     /// server's exact case, so `FieldTypeSchema::new("String")` sends
-    /// `"String"`. A name the server does not know is stored as given and the
-    /// server rejects it; use [`FieldTypeSchema::try_new`] to catch that before
-    /// any request is made.
+    /// `"String"`. A name the server does not know is stored as given, and
+    /// `Client::create_collection` refuses it with [`Error::Validation`] before
+    /// any request; use [`FieldTypeSchema::try_new`] to catch it when the
+    /// schema is built.
     pub fn new(field_type: impl Into<String>) -> Self {
         let field_type = field_type.into();
         let field_type = canonical_field_type(&field_type)
@@ -360,6 +361,32 @@ pub(crate) fn canonical_constraint_updates(
             update.field_type = Some(canonical.to_string());
         }
         checked.insert(name.clone(), update);
+    }
+    Ok(checked)
+}
+
+/// Returns `schema` with every field's `field_type` in the server's exact case.
+///
+/// The server compares a schema's `field_type` in exact case, so a schema built
+/// as a struct literal or deserialized from JSON with `"string"` is sent as
+/// `"String"`. An unknown name fails with [`Error::Validation`] naming the
+/// field, before any request is made. Fields are checked in name order so the
+/// reported field is deterministic. The caller's schema is not modified.
+pub(crate) fn canonical_schema(schema: &Schema) -> Result<Schema, Error> {
+    let mut checked = schema.clone();
+    let mut names: Vec<String> = checked.fields.keys().cloned().collect();
+    names.sort();
+    for name in &names {
+        if let Some(field) = checked.fields.get_mut(name) {
+            let canonical = canonical_field_type(&field.field_type).ok_or_else(|| {
+                Error::Validation(format!(
+                    "Field {name:?}: Unknown field type {:?}; expected one of: {}",
+                    field.field_type,
+                    VALID_FIELD_TYPES.join(", ")
+                ))
+            })?;
+            field.field_type = canonical.to_string();
+        }
     }
     Ok(checked)
 }
