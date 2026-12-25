@@ -43,7 +43,7 @@ dependencies {
     implementation("io.ktor:ktor-client-java:3.6.2")
     implementation("io.ktor:ktor-client-content-negotiation:3.6.2")
     implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.2")
-    implementation("io.ktor:ktor-client-websockets:3.6.2")
+    implementation("io.ktor:ktor-client-websockets:3.6.3")
     implementation("io.ktor:ktor-client-logging:3.6.3")
     implementation("io.ktor:ktor-client-encoding:3.6.2")
 
