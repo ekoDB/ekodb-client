@@ -1580,6 +1580,20 @@ describe("EkoDBClient collection management", () => {
     },
   );
 
+  it("passes an array fields property through unchanged", async () => {
+    mockFetch.mockClear();
+    const client = createTestClient();
+    mockTokenResponse();
+    mockJsonResponse({ status: "created" });
+
+    await client.createCollection("users", {
+      fields: [] as unknown as Record<string, never>,
+    });
+
+    const [, init] = mockFetch.mock.calls[1];
+    expect(JSON.parse(init.body as string).fields).toEqual([]);
+  });
+
   it("gets collection metadata", async () => {
     const client = createTestClient();
 

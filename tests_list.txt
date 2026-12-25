@@ -2,7 +2,7 @@
 # Exact per-framework pass counts (Rust includes doc tests). 'make test-ls-check'
 # checks presence, format and Total==sum only (run 'make test' to refresh). Help + CI read from this.
 Rust: 660
-TypeScript: 1073
+TypeScript: 1074
 Python: 939
-Kotlin: 628
-Total: 3300
+Kotlin: 630
+Total: 3303

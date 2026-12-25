@@ -2885,6 +2885,37 @@ class EkoDBClientTest {
         }
     }
 
+    @Test
+    fun `createCollection refuses a non-string field_type such as null or number before any request`() = runBlocking {
+        val nonStringTypes = listOf<JsonElement>(
+            JsonNull,
+            JsonPrimitive(7),
+            JsonPrimitive(true),
+            buildJsonObject {},
+            buildJsonArray {}
+        )
+        for (badType in nonStringTypes) {
+            val recorded = mutableListOf<HttpRequestData>()
+            val client = createTestClient(capturingMockEngine(recorded, """{"status": "created"}"""))
+            val schema = buildJsonObject {
+                put("fields", buildJsonObject { put("bad", buildJsonObject { put("field_type", badType) }) })
+            }
+
+            val error = assertFailsWith<IllegalArgumentException>(badType.toString()) {
+                client.createCollection("users", schema)
+            }
+
+            assertTrue(
+                error.message!!.contains("Field 'bad'") && error.message!!.contains("Unknown field type"),
+                badType.toString()
+            )
+            assertTrue(
+                recorded.none { it.url.encodedPath.startsWith("/api/collections") },
+                "a create request was sent for $badType"
+            )
+        }
+    }
+
     // ========================================================================
     // Schedule Management Tests
     // ========================================================================

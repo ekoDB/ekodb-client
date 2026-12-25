@@ -203,8 +203,11 @@ internal fun withExactFieldTypes(schema: JsonObject): JsonObject {
     val exactFields = fields.mapValues { (name, field) ->
         val definition = field as? JsonObject ?: return@mapValues field
         val type = definition["field_type"] ?: return@mapValues field
+        val text = (type as? JsonPrimitive)?.takeIf { it.isString }?.content
+            ?: throw IllegalArgumentException(
+                "Field '$name': Unknown field type $type; expected one of: ${FieldTypeSchemaBuilder.canonicalFieldTypes.joinToString(", ")}"
+            )
         val exact = try {
-            val text = (type as? JsonPrimitive)?.takeIf { it.isString }?.content ?: type.toString()
             FieldTypeSchemaBuilder.exactFieldType(text)
         } catch (e: IllegalArgumentException) {
             throw IllegalArgumentException("Field '$name': ${e.message}", e)

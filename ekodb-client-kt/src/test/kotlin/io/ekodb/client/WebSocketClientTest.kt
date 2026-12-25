@@ -428,4 +428,27 @@ class WebSocketFramePayloadTest {
             assertTrue(error.message!!.contains("Field 'bad'") && error.message!!.contains("Unknown field type"), name)
         }
     }
+
+    @Test
+    fun `create collection refuses a non-string field_type such as null or number`() {
+        val nonStringTypes = listOf<JsonElement>(
+            JsonNull,
+            JsonPrimitive(7),
+            JsonPrimitive(true),
+            buildJsonObject {},
+            buildJsonArray {}
+        )
+        for (badType in nonStringTypes) {
+            val schema = buildJsonObject {
+                put("fields", buildJsonObject { put("bad", buildJsonObject { put("field_type", badType) }) })
+            }
+            val error = assertFailsWith<IllegalArgumentException>(badType.toString()) {
+                createCollectionPayload("things", schema)
+            }
+            assertTrue(
+                error.message!!.contains("Field 'bad'") && error.message!!.contains("Unknown field type"),
+                badType.toString()
+            )
+        }
+    }
 }
