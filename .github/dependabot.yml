@@ -25,3 +25,10 @@ updates:
     directory: "/ekodb-client-kt" # Location of build.gradle / build.gradle.kts
     schedule:
       interval: "weekly"
+    ignore:
+      # CodeQL 2.27.7 requires Kotlin < 2.4.30 (2.5.0 fails :compileKotlin in
+      # both java-kotlin CodeQL jobs). Remove once CodeQL supports Kotlin 2.5.x.
+      - dependency-name: "jvm"
+        versions: [">= 2.4.30"]
+      - dependency-name: "plugin.serialization"
+        versions: [">= 2.4.30"]
