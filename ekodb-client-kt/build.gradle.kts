@@ -52,7 +52,7 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("io.ktor:ktor-client-mock:3.6.2")
     // A second real engine, for the tests that supply their own client.
-    testImplementation("io.ktor:ktor-client-cio:3.6.2")
+    testImplementation("io.ktor:ktor-client-cio:3.6.3")
 }
 
 tasks.test {
