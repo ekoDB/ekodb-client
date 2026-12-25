@@ -4878,6 +4878,67 @@ async fn test_ws_create_collection_without_a_schema_sends_empty_fields() {
     );
 }
 
+/// A WebSocket create sends a JSON schema's field types in the server's exact case.
+#[tokio::test]
+async fn test_ws_create_collection_sends_field_types_in_exact_case() {
+    let (port, server) = ws_answer_one(|request| {
+        json!({"type": "Success", "messageId": request["messageId"], "payload": {"data": null}})
+    })
+    .await;
+    let schema = json!({"fields": {
+        "name": {"field_type": "string", "required": true},
+        "id": {"field_type": "UUID"},
+        "at": {"field_type": "DATETIME"}
+    }});
+    ws_client(port)
+        .create_collection("things", Some(schema.clone()))
+        .await
+        .expect("a create");
+    let sent = server.await.unwrap();
+    assert_eq!(sent["type"], "CreateCollection");
+    assert_eq!(
+        sent["payload"],
+        json!({"name": "things", "schema": {"fields": {
+            "name": {"field_type": "String", "required": true},
+            "id": {"field_type": "UUID"},
+            "at": {"field_type": "DateTime"}
+        }}})
+    );
+    assert_eq!(
+        schema["fields"]["name"]["field_type"], "string",
+        "the caller's schema is not modified"
+    );
+}
+
+/// A WebSocket create with an unknown field type is refused before anything is sent.
+#[tokio::test]
+async fn test_ws_create_collection_rejects_unknown_field_type_before_request() {
+    let (port, server) = ws_answer_one(|request| {
+        json!({"type": "Success", "messageId": request["messageId"], "payload": {"data": null}})
+    })
+    .await;
+    for bad in [json!("Text"), json!(""), json!(7)] {
+        let err = ws_client(port)
+            .create_collection(
+                "things",
+                Some(json!({"fields": {"bad": {"field_type": bad}}})),
+            )
+            .await
+            .expect_err("an unknown field type must be refused");
+        let message = err.to_string();
+        assert!(
+            message.contains("\"bad\"") && message.contains("Unknown field type"),
+            "{message}"
+        );
+    }
+    assert!(
+        tokio::time::timeout(std::time::Duration::from_millis(300), server)
+            .await
+            .is_err(),
+        "no CreateCollection request may reach the server"
+    );
+}
+
 fn composite_unique_request() -> QueryIndexRequest {
     QueryIndexRequest {
         label: "one_membership_per_person".into(),

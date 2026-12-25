@@ -968,7 +968,11 @@ class WebSocketClient private constructor(
         value?.let { put("value", it) }
     })
 
-    /** Create a collection with optional schema via WebSocket. */
+    /**
+     * Create a collection with optional schema via WebSocket. Each field's `field_type` is sent in
+     * the server's exact case; an unknown name throws [IllegalArgumentException] before anything
+     * is sent.
+     */
     suspend fun createCollection(name: String, schema: JsonObject? = null): JsonObject =
         sendCRUD("CreateCollection", createCollectionPayload(name, schema))
 
@@ -1125,10 +1129,13 @@ internal fun textSearchPayload(collection: String, query: String, fields: List<S
 
 /**
  * The payload of a WebSocket `CreateCollection`. With no schema, an empty one: a schema always has
- * a `fields` object (#415).
+ * a `fields` object (#415). Each field's `field_type` is put in the server's exact case; an unknown
+ * name throws [IllegalArgumentException] naming the field, so nothing is sent.
  */
-internal fun createCollectionPayload(name: String, schema: JsonObject?): JsonObject =
-    buildJsonObject {
+internal fun createCollectionPayload(name: String, schema: JsonObject?): JsonObject {
+    val exactSchema = schema?.let { withExactFieldTypes(it) }
+    return buildJsonObject {
         put("name", name)
-        put("schema", schema ?: buildJsonObject { put("fields", buildJsonObject {}) })
+        put("schema", exactSchema ?: buildJsonObject { put("fields", buildJsonObject {}) })
     }
+}

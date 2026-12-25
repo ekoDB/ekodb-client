@@ -1527,11 +1527,19 @@ impl WebSocketClient {
     }
 
     /// Create a new collection with optional schema via WebSocket.
+    ///
+    /// Each field's `field_type` is sent in the server's exact case whatever
+    /// case `schema` uses; an unknown name fails with
+    /// [`crate::Error::Validation`] before anything is sent.
     pub async fn create_collection(&self, name: &str, schema: Option<Value>) -> Result<()> {
         // With no schema, an empty one: a schema always has a `fields` object (#415).
+        let schema = match schema {
+            Some(schema) => crate::schema::canonical_schema_value(&schema)?,
+            None => serde_json::json!({ "fields": {} }),
+        };
         let payload = serde_json::json!({
             "name": name,
-            "schema": schema.unwrap_or(serde_json::json!({ "fields": {} })),
+            "schema": schema,
         });
         self.send_crud("CreateCollection", payload).await?;
         Ok(())

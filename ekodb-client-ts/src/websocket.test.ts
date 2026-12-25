@@ -951,6 +951,70 @@ describe("WebSocketClient", () => {
 
       client.close();
     });
+
+    it("sends a schema's field types in the server's exact case", async () => {
+      const client = new WebSocketClient(
+        `ws://localhost:${port}/api/ws`,
+        "test-token",
+      );
+      const schema = {
+        fields: {
+          name: { field_type: "string", required: true },
+          id: { field_type: "UUID" },
+          at: { field_type: "DATETIME" },
+        },
+      };
+
+      const resultPromise = client.createCollection("things", schema);
+
+      await new Promise((r) => wss.once("connection", r));
+      const ws = getLastConnection();
+      const msg = await waitForMessage(ws);
+
+      expect(msg.type).toBe("CreateCollection");
+      expect(msg.payload).toEqual({
+        name: "things",
+        schema: {
+          fields: {
+            name: { field_type: "String", required: true },
+            id: { field_type: "UUID" },
+            at: { field_type: "DateTime" },
+          },
+        },
+      });
+      expect(schema.fields.name.field_type).toBe("string");
+
+      ws.send(
+        JSON.stringify({
+          type: "Success",
+          messageId: msg.messageId,
+          payload: { data: null },
+        }),
+      );
+      await resultPromise;
+
+      client.close();
+    });
+
+    it.each(["Text", "", " String"])(
+      "refuses the unknown field type %j before connecting",
+      async (name) => {
+        const client = new WebSocketClient(
+          `ws://localhost:${port}/api/ws`,
+          "test-token",
+        );
+
+        await expect(
+          client.createCollection("things", {
+            fields: { bad: { field_type: name } },
+          }),
+        ).rejects.toThrow(/Field "bad": Unknown field type/);
+
+        await new Promise((r) => setTimeout(r, 50));
+        expect(serverConnections.length).toBe(0);
+        client.close();
+      },
+    );
   });
 
   // --------------------------------------------------------------------------
