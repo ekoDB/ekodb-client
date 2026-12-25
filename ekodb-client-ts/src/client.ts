@@ -882,7 +882,12 @@ function functionRequestBody(userFunction: UserFunction): UserFunction {
  */
 function withExactFieldTypes<T extends { fields?: unknown }>(schema: T): T {
   const fields = schema?.fields;
-  if (fields === undefined || fields === null || typeof fields !== "object") {
+  if (
+    fields === undefined ||
+    fields === null ||
+    typeof fields !== "object" ||
+    Array.isArray(fields)
+  ) {
     return schema;
   }
   const exact: { [field: string]: unknown } = {};

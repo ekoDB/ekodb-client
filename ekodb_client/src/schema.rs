@@ -147,7 +147,7 @@ impl FieldTypeSchema {
     /// Create a new field schema with just the type.
     ///
     /// A known type name is matched without regard to case and stored in the
-    /// server's exact case, so `FieldTypeSchema::new("String")` sends
+    /// server's exact case, so `FieldTypeSchema::new("string")` sends
     /// `"String"`. A name the server does not know is stored as given, and
     /// `Client::create_collection` refuses it with [`Error::Validation`] before
     /// any request; use [`FieldTypeSchema::try_new`] to catch it when the
