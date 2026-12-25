@@ -16,13 +16,21 @@ and this project adheres to
   `Binary`, `Duration`), for any casing the caller writes, and refuses an
   unknown name with an error before any request. This covers the schema builders
   (`FieldTypeSchemaBuilder`, and Rust `FieldTypeSchema::new`, which keeps an
-  unknown name for the server to refuse, next to a new fallible
-  `FieldTypeSchema::try_new`) and `update_schema_constraints`, whose
-  `field_type` the server also compares in exact case and answers, for a
-  lowercase name, with a misleading "Incompatible type conversion" error. The
-  TypeScript and Rust crates export `VALID_FIELD_TYPES`; TypeScript also exports
-  `normalizeFieldType`. Python's schema builder (#533) and the Go client
-  (`ekodb-client-go`, released at the same version) follow the same rule.
+  unknown name until the request, next to a new fallible
+  `FieldTypeSchema::try_new`), a schema passed to `create_collection` without a
+  builder (a Rust `Schema` literal or deserialized `Schema`, a Python dict, a
+  TypeScript `Schema` object, a Kotlin `JsonObject`), and
+  `update_schema_constraints`, whose `field_type` the server also compares in
+  exact case and answers, for a lowercase name, with a misleading "Incompatible
+  type conversion" error. The TypeScript and Rust crates export
+  `VALID_FIELD_TYPES`; TypeScript also exports `normalizeFieldType`, and Kotlin
+  exposes `FieldTypeSchemaBuilder.canonicalFieldTypes` and
+  `FieldTypeSchemaBuilder.exactFieldType`. Python's schema builder (#533) and
+  the Go client (`ekodb-client-go`, released at the same version) follow the
+  same rule. Migration: a type name the server does not know, which the server
+  always refused, now fails in the client instead: the TypeScript, Python and
+  Kotlin `FieldTypeSchemaBuilder` throw when constructed, and
+  `create_collection` and `update_schema_constraints` fail before sending.
 - Docs: the code samples in the Rust, TypeScript, Python and Kotlin READMEs, the
   Kotlin quick start and `COMPRESSION.md` now match the signatures the SDKs
   ship. Among them: the Rust `insert`, `find`, `find_by_id`, `update`, `delete`
