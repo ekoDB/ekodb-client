@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Pre-commit docs-only fast path:** `scripts/pre-commit` now detects staged
+  changes consisting strictly of Markdown, `docs/**`, or `CHANGELOG.md` files
+  (using `git diff --cached --no-renames --name-only -z`) and runs fast
+  inventory, doc-snippet, Markdown formatting, changelog, and secret/hygiene
+  guards without running the full multi-SDK build and unit test suite (#558).
+- **Rust redirect test file-descriptor leak:** `Mock` in
+  `ekodb_client/tests/redirects.rs` now owns its accept task `JoinHandle` and
+  aborts it on `Drop` so `TcpListener` sockets close immediately between test
+  cases, preventing `EMFILE` failures under the default macOS `ulimit -n 256`
+  (#479).
+- **Kotlin verification metadata POM completeness:** `make lock-kotlin` now runs
+  `scripts/kotlin-verification-poms.py` for both `ekodb-client-kt` and
+  `examples/kotlin` to append SHA-256 `.pom` entries (fetched from Maven Central
+  and the Gradle Plugin Portal) for module-only components without modifying
+  existing lines, backfills missing `.pom` entries in `examples/kotlin`, and
+  enforces completeness offline via `make kotlin-verification-check` (#546).
+
 ## [0.43.1] - 2026-12-26
 
 ### Changed
