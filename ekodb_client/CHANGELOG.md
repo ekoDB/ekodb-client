@@ -10,11 +10,14 @@ and this project adheres to
 
 ### Changed
 
-- Dependencies: move the remaining Kotlin client Ktor modules
-  (`ktor-client-core`, `ktor-client-content-negotiation`,
-  `ktor-serialization-kotlinx-json`, `ktor-client-mock`) and the matching
-  `examples/kotlin` pins to 3.6.3, and refresh `gradle.lockfile` and
-  `gradle/verification-metadata.xml` for both projects.
+- Dependencies: bump `tokio` from `1.54.2` to `1.55.0` in `Cargo.lock`
+  (#550), `ws` from `8.23.2` to `8.23.4` (#547) and `typescript` from `7.0.2`
+  to `7.1.2` (#549) in `ekodb-client-ts/package-lock.json`, and `ruff` from
+  `0.17.7` to `0.17.8` in `ekodb-client-py/pyproject.toml` (#548).
+- Dependencies: move every Kotlin client Ktor module (`3.6.2` to `3.6.3`,
+  #551–#555 and #556) and the matching `examples/kotlin` pins to `3.6.3`, and
+  refresh `gradle.lockfile` and `gradle/verification-metadata.xml` for both
+  projects.
 
 ## [0.43.0] - 2026-12-25
 
