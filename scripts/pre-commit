@@ -1,14 +1,346 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Pre-commit hook for ekoDB Client Libraries
-# Runs full checks via make targets
+# Runs a fast docs-only guard path when every staged file is a Markdown,
+# docs/**, or CHANGELOG.md file; otherwise runs the full build/lint/test suite.
 
-set -e
+set -euo pipefail
 
 CYAN='\033[36m'
 GREEN='\033[32m'
 RED='\033[31m'
 RESET='\033[0m'
+
+is_doc_path() {
+    local path="$1"
+    # Covers *.md (including CHANGELOG.md and **/CHANGELOG.md) and docs/**.
+    case "$path" in
+        *.md|docs/*)
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+staged_list=$(mktemp "${TMPDIR:-/tmp}/ekodb-pre-commit-staged.XXXXXX")
+trap 'rm -f "$staged_list"' EXIT
+
+git diff --cached --no-renames --name-only -z > "$staged_list"
+
+staged_count=0
+docs_only=1
+while IFS= read -r -d '' path; do
+    staged_count=$((staged_count + 1))
+    if ! is_doc_path "$path"; then
+        docs_only=0
+        break
+    fi
+done < "$staged_list"
+
+if [ "$staged_count" -eq 0 ]; then
+    docs_only=0
+fi
+
+run_docs_guards() {
+    python3 - <<'PY'
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+RELEASED_H2_RE = re.compile(
+    r"^## \[[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$"
+)
+VALID_H2_RE = re.compile(
+    r"^## (?:\[Unreleased\]|\[[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?\] - [0-9]{4}-[0-9]{2}-[0-9]{2})$"
+)
+FENCE_RE = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})")
+BROKEN_HEADING_RE = re.compile(r"^(?:#{2,6}[^#\s]|#[^#\s0-9])")
+CONFLICT_RE = re.compile(r"^(?:<{7}(?: |$)|={7}$|>{7}(?: |$))")
+SECRET_PATTERNS = (
+    ("private key header", re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")),
+    ("AWS access key ID", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
+    (
+        "GitHub token",
+        re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9_]{36,}|github_pat_[A-Za-z0-9_]{22,})\b"),
+    ),
+    ("API key", re.compile(r"\bsk-(?:proj|ant|live)-[A-Za-z0-9_-]{20,}\b")),
+    ("Google API key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
+    ("Slack token", re.compile(r"\bxox[baprs]-[0-9A-Za-z-]{10,}\b")),
+    ("PyPI token", re.compile(r"\bpypi-AgEI[A-Za-z0-9_-]{20,}\b")),
+    ("npm token", re.compile(r"\bnpm_[A-Za-z0-9]{36}\b")),
+    ("GitLab token", re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}\b")),
+    (
+        "SendGrid API key",
+        re.compile(r"\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b"),
+    ),
+)
+
+
+def git_bytes(*args: str) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run(["git", *args], capture_output=True, check=False)
+
+
+def check_staged_diff_hygiene(errors: list[str]) -> None:
+    diff = git_bytes("diff", "--cached", "--no-color", "-U0", "--no-renames")
+    if diff.returncode != 0:
+        errors.append("failed to read staged diff for secret/hygiene checks")
+        return
+
+    current_file = "<staged>"
+    line_no = 0
+    for raw_line in diff.stdout.splitlines():
+        line = raw_line.decode("utf-8", errors="replace")
+        if line.startswith("+++ b/"):
+            current_file = line[6:]
+            continue
+        if line.startswith("@@ "):
+            match = re.search(r"\+(\d+)", line)
+            line_no = int(match.group(1)) if match else 0
+            continue
+        if not line.startswith("+") or line.startswith("+++"):
+            continue
+        added = line[1:]
+        if CONFLICT_RE.match(added):
+            errors.append(f"{current_file}:{line_no}: merge conflict marker detected")
+        for label, pattern in SECRET_PATTERNS:
+            if pattern.search(added):
+                errors.append(
+                    f"{current_file}:{line_no}: potential secret detected ({label})"
+                )
+        line_no += 1
+
+
+def iter_non_fenced_lines(lines: list[str]) -> tuple[list[tuple[int, str]], tuple[int, str] | None]:
+    outside: list[tuple[int, str]] = []
+    fence_char = ""
+    fence_len = 0
+    fence_start = 0
+
+    for idx, line in enumerate(lines, start=1):
+        match = FENCE_RE.match(line)
+        if not fence_char:
+            if match:
+                token = match.group(1)
+                fence_char = token[0]
+                fence_len = len(token)
+                fence_start = idx
+                continue
+            outside.append((idx, line))
+        else:
+            if match:
+                token = match.group(1)
+                rest = line[match.end() :].strip()
+                if token[0] == fence_char and len(token) >= fence_len and not rest:
+                    fence_char = ""
+                    fence_len = 0
+                    fence_start = 0
+
+    unclosed = (fence_start, fence_char) if fence_char else None
+    return outside, unclosed
+
+
+def check_changelog(path: str, text: str, errors: list[str]) -> None:
+    lines = text.splitlines()
+    outside, _ = iter_non_fenced_lines(lines)
+
+    if not any(line.startswith("# ") for _, line in outside):
+        errors.append(f"{path}: missing top-level '# ' heading")
+
+    unreleased_lines: list[int] = []
+    first_released_idx: int | None = None
+    h2_positions: list[tuple[int, str]] = []
+
+    for idx, line in outside:
+        if line.startswith("## "):
+            h2_positions.append((idx, line))
+            if not VALID_H2_RE.match(line):
+                errors.append(
+                    f"{path}:{idx}: malformed changelog heading (expected '## [Unreleased]' or '## [X.Y.Z] - YYYY-MM-DD')"
+                )
+            elif line == "## [Unreleased]":
+                unreleased_lines.append(idx)
+            elif first_released_idx is None:
+                first_released_idx = idx
+
+    if len(unreleased_lines) > 1:
+        errors.append(f"{path}: multiple '## [Unreleased]' headings found")
+
+    if unreleased_lines:
+        unreleased_line = unreleased_lines[0]
+        if first_released_idx is not None and unreleased_line > first_released_idx:
+            errors.append(
+                f"{path}:{unreleased_line}: '## [Unreleased]' must appear before released versions"
+            )
+        next_h2 = len(lines) + 1
+        for pos, _ in h2_positions:
+            if pos > unreleased_line:
+                next_h2 = pos
+                break
+        section_lines = lines[unreleased_line : next_h2 - 1]
+        if not any(re.match(r"^\s*[-*]\s+\S", item) for item in section_lines):
+            errors.append(
+                f"{path}:{unreleased_line}: '## [Unreleased]' section has no bullet entries"
+            )
+
+    # Released blocks present at HEAD are frozen and must stay byte-identical.
+    head_ok = git_bytes("rev-parse", "--verify", "-q", "HEAD").returncode == 0
+    if head_ok:
+        head_blob = git_bytes("show", f"HEAD:{path}")
+        if head_blob.returncode == 0:
+            head_text = head_blob.stdout.decode("utf-8", errors="replace")
+            head_lines = head_text.splitlines(keepends=True)
+            head_rel_idx = next(
+                (i for i, item in enumerate(head_lines) if RELEASED_H2_RE.match(item.rstrip("\r\n"))),
+                None,
+            )
+            if head_rel_idx is not None:
+                anchor = head_lines[head_rel_idx].rstrip("\r\n")
+                staged_lines = text.splitlines(keepends=True)
+                staged_rel_idx = next(
+                    (i for i, item in enumerate(staged_lines) if item.rstrip("\r\n") == anchor),
+                    None,
+                )
+                if staged_rel_idx is None or staged_lines[staged_rel_idx:] != head_lines[head_rel_idx:]:
+                    errors.append(
+                        f"{path}: released changelog block(s) from '{anchor}' down were modified"
+                    )
+
+
+def prettier_ignored(prettier_bin: str, path: str) -> bool:
+    info = subprocess.run(
+        [prettier_bin, "--file-info", path],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if info.returncode != 0:
+        return False
+    try:
+        return bool(json.loads(info.stdout).get("ignored", False))
+    except json.JSONDecodeError:
+        return False
+
+
+def run_prettier(prettier_bin: str, content: str, extra_args: list[str]) -> tuple[int, str, str]:
+    res = subprocess.run(
+        [prettier_bin, "--prose-wrap", "always", "--print-width", "80", *extra_args],
+        input=content,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return res.returncode, res.stdout, res.stderr
+
+
+def check_markdown(path: str, text: str, prettier_bin: str | None, errors: list[str]) -> None:
+    if text and not text.endswith("\n"):
+        errors.append(f"{path}: missing trailing newline")
+
+    lines = text.splitlines()
+    outside, unclosed = iter_non_fenced_lines(lines)
+    if unclosed is not None:
+        start_line, _ = unclosed
+        errors.append(f"{path}:{start_line}: unclosed fenced code block")
+
+    for idx, line in outside:
+        if BROKEN_HEADING_RE.match(line):
+            errors.append(f"{path}:{idx}: malformed Markdown heading (missing space after '#')")
+
+    if prettier_bin is None or prettier_ignored(prettier_bin, path):
+        return
+
+    if os.path.basename(path) == "CHANGELOG.md":
+        keep_lines = text.splitlines(keepends=True)
+        rel_idx = next(
+            (i for i, item in enumerate(keep_lines) if RELEASED_H2_RE.match(item.rstrip("\r\n"))),
+            None,
+        )
+        if rel_idx is not None:
+            preamble = "".join(keep_lines[:rel_idx])
+            if preamble and (not preamble.endswith("\n\n") or preamble.endswith("\n\n\n")):
+                errors.append(
+                    f"{path}: expected exactly one blank line before '{keep_lines[rel_idx].strip()}'"
+                )
+                return
+            check_text = preamble.rstrip("\n") + "\n" if preamble else ""
+            if check_text:
+                rc, formatted, stderr = run_prettier(
+                    prettier_bin, check_text, ["--parser", "markdown"]
+                )
+                if rc != 0:
+                    errors.append(f"{path}: prettier failed on changelog preamble: {stderr.strip()}")
+                elif formatted != check_text:
+                    errors.append(
+                        f"{path}: [Unreleased] section is not formatted (run prettier --prose-wrap always --print-width 80 without changing released blocks)"
+                    )
+            return
+
+    rc, formatted, stderr = run_prettier(prettier_bin, text, ["--stdin-filepath", path])
+    if rc != 0:
+        errors.append(f"{path}: prettier failed: {stderr.strip()}")
+    elif formatted != text:
+        errors.append(f"{path}: Markdown formatting does not match 'make fmt-md'")
+
+
+def main() -> int:
+    errors: list[str] = []
+    check_staged_diff_hygiene(errors)
+
+    present = git_bytes(
+        "diff", "--cached", "--diff-filter=ACMR", "--no-renames", "--name-only", "-z"
+    )
+    if present.returncode != 0:
+        print("docs-guards: failed to list staged files", file=sys.stderr)
+        return 1
+
+    paths = [os.fsdecode(item) for item in present.stdout.split(b"\0") if item]
+    prettier_bin = shutil.which("prettier")
+
+    for path in paths:
+        blob = git_bytes("show", f":{path}")
+        if blob.returncode != 0:
+            errors.append(f"{path}: failed to read staged content")
+            continue
+        try:
+            text = blob.stdout.decode("utf-8")
+        except UnicodeDecodeError:
+            if path.endswith(".md") or os.path.basename(path) == "CHANGELOG.md":
+                errors.append(f"{path}: staged Markdown file is not valid UTF-8")
+            continue
+
+        if os.path.basename(path) == "CHANGELOG.md":
+            check_changelog(path, text, errors)
+        if path.endswith(".md"):
+            check_markdown(path, text, prettier_bin, errors)
+
+    if errors:
+        for err in errors:
+            print(f"❌ {err}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+PY
+}
+
+if [ "$docs_only" -eq 1 ]; then
+    echo -e "${CYAN}📝 Docs-only staged changes detected — running fast pre-commit guards...${RESET}"
+
+    make examples-ls-check || { echo -e "${RED}❌ examples-ls-check failed (run 'make examples-ls' to update)${RESET}"; exit 1; }
+    make test-ls-check || { echo -e "${RED}❌ test-ls-check failed (run 'make test' to regenerate)${RESET}"; exit 1; }
+    make doc-snippets-check || { echo -e "${RED}❌ doc-snippets-check failed (run 'make doc-snippets' to update)${RESET}"; exit 1; }
+    run_docs_guards || { echo -e "${RED}❌ docs/markdown/changelog/secret guard failed${RESET}"; exit 1; }
+
+    echo -e "${GREEN}✅ Docs-only pre-commit checks passed!${RESET}"
+    exit 0
+fi
 
 echo -e "${CYAN}🔍 Running pre-commit checks...${RESET}"
 
