@@ -55,7 +55,7 @@ YELLOW := \033[33m
 RED := \033[31m
 RESET := \033[0m
 
-.PHONY: all build build-release build-client build-python-client build-typescript-client build-examples check-client-examples example-parity-check test test-hooks test-example-env test-ls test-ls-check test-ci test-client test-examples test-examples-direct test-examples-client test-examples-rust test-examples-python test-examples-go test-examples-typescript test-examples-javascript test-examples-transactions test-examples-scripts test-examples-scripts-crud test-examples-swr test-examples-ts-swr test-examples-py-swr test-examples-go-swr test-examples-rust-swr test-examples-kt-swr function-stage-contract-check doc-snippets doc-snippets-check clean check fmt fmt-rust fmt-rust-client fmt-rust-examples fmt-python fmt-go fmt-typescript fmt-md format install install-rust install-python install-typescript install-go venv python-example-deps ensure-jvm ensure-ruff ensure-cargo check-toolchains setup install-hooks deps-check deps-update deps-update-kotlin lock-kotlin deploy-client deploy-client-rust deploy-client-py deploy-client-py-simple deploy-client-go deploy-client-ts bump-version sync-versions bump-client-py docs-client
+.PHONY: all build build-release build-client build-python-client build-typescript-client build-examples check-client-examples example-parity-check test test-hooks test-example-env test-ls test-ls-check test-ci test-client test-examples test-examples-direct test-examples-client test-examples-rust test-examples-python test-examples-go test-examples-typescript test-examples-javascript test-examples-transactions test-examples-scripts test-examples-scripts-crud test-examples-swr test-examples-ts-swr test-examples-py-swr test-examples-go-swr test-examples-rust-swr test-examples-kt-swr function-stage-contract-check doc-snippets doc-snippets-check kotlin-verification-check clean check fmt fmt-rust fmt-rust-client fmt-rust-examples fmt-python fmt-go fmt-typescript fmt-md format install install-rust install-python install-typescript install-go venv python-example-deps ensure-jvm ensure-ruff ensure-cargo check-toolchains setup install-hooks deps-check deps-update deps-update-kotlin lock-kotlin deploy-client deploy-client-rust deploy-client-py deploy-client-py-simple deploy-client-go deploy-client-ts bump-version sync-versions bump-client-py docs-client
 
 # Color codes for Worthington jet
 MAGENTA := \033[35m
@@ -369,7 +369,7 @@ deploy-client-kt:
 deploy-client-kotlin: deploy-client-kt
 
 # Test targets - runs ALL unit tests across all client libraries
-test: function-stage-contract-check example-parity-check doc-snippets-check ensure-hooks test-hooks test-example-env test-bump-version examples-ls-check build-python-client ensure-jvm
+test: function-stage-contract-check example-parity-check doc-snippets-check kotlin-verification-check ensure-hooks test-hooks test-example-env test-bump-version examples-ls-check build-python-client ensure-jvm
 	@RUST_COUNT=0; TS_COUNT=0; PY_COUNT=0; KT_COUNT=0; \
 	echo "🦀 $(CYAN)Running Rust client tests...$(RESET)"; \
 	RUST_OUTPUT=$$($(CARGO) test -p ekodb_client 2>&1); RUST_STATUS=$$?; \
@@ -420,7 +420,7 @@ test-ls: test
 # Sanity-check the committed inventory: present, all count lines, and the total
 # equals the sum. (A full count check happens whenever `make test` regenerates
 # it.) Cheap enough to run in CI without the toolchains.
-test-ls-check:
+test-ls-check: kotlin-verification-check
 	@test -f $(TESTS_INVENTORY) || { echo "$(RED)$(TESTS_INVENTORY) missing — run 'make test'.$(RESET)"; exit 1; }
 	@R=$$(awk -F': ' '/^Rust:/{print $$2}' $(TESTS_INVENTORY)); \
 	 T=$$(awk -F': ' '/^TypeScript:/{print $$2}' $(TESTS_INVENTORY)); \
@@ -452,7 +452,7 @@ test-python: function-stage-contract-check doc-snippets-check build-python-clien
 	@cd $(CLIENT_PY_DIR) && $(VENV_PY) -m pytest tests/ -v
 	@echo "✅ $(GREEN)Python tests complete!$(RESET)"
 
-test-kotlin: function-stage-contract-check doc-snippets-check ensure-jvm
+test-kotlin: function-stage-contract-check doc-snippets-check kotlin-verification-check ensure-jvm
 	@echo "🟣 $(CYAN)Running Kotlin client tests...$(RESET)"
 	@cd $(CLIENT_KT_DIR) && ./gradlew test --quiet
 	@echo "✅ $(GREEN)Kotlin tests complete!$(RESET)"
@@ -1288,7 +1288,7 @@ lint-python: ensure-ruff
 
 # Kotlin: ktlint (relaxed ruleset in ekodb-client-kt/.editorconfig; engine
 # version pinned in build.gradle.kts). `ktlintFormat` autofixes.
-lint-kotlin: ensure-jvm
+lint-kotlin: kotlin-verification-check ensure-jvm
 	@echo "🟣 $(CYAN)Running ktlint on Kotlin client...$(RESET)"
 	@cd $(CLIENT_KT_DIR) && ./gradlew ktlintCheck --console=plain
 	@echo "✅ $(GREEN)Kotlin lint complete!$(RESET)"
@@ -1571,14 +1571,21 @@ deps-update-kotlin: ensure-jvm
 # Kotlin builds after a dependency change (#386). Each run uses a new, empty Gradle home under the
 # client's build directory, removed again when both builds finish, whether they pass or fail:
 # Gradle records only what it downloads, so a warm cache would leave artifacts out of the metadata
-# and a fresh machine would then fail verification. The client is built first: the examples consume
-# its jar. Network access is needed; the checked-in files then let a build run offline.
+# and a fresh machine would then fail verification. Because online Gradle resolves .module metadata
+# without downloading the matching .pom, scripts/kotlin-verification-poms.py appends any missing
+# .pom checksums from Maven Central / Gradle Plugin Portal so offline builds resolve cleanly (#546).
+# The client is built first: the examples consume its jar. Network access is needed; the checked-in
+# files then let a build run offline.
 lock-kotlin: ensure-jvm ## Refresh the Kotlin lockfiles and verification metadata after a dependency change
 	@mkdir -p $(CLIENT_KT_DIR)/build
 	@home=$$(mktemp -d "$(CURDIR)/$(CLIENT_KT_DIR)/build/lock-kotlin-home.XXXXXX") || exit 1; \
 	(cd $(CLIENT_KT_DIR) && GRADLE_USER_HOME="$$home" ./gradlew --no-daemon --write-locks --write-verification-metadata sha256 resolveAndLockAll build) && \
-	(cd examples/kotlin && GRADLE_USER_HOME="$$home" ./gradlew --no-daemon --write-locks --write-verification-metadata sha256 resolveAndLockAll build -x test); \
+	(cd examples/kotlin && GRADLE_USER_HOME="$$home" ./gradlew --no-daemon --write-locks --write-verification-metadata sha256 resolveAndLockAll build -x test) && \
+	python3 scripts/kotlin-verification-poms.py $(CLIENT_KT_DIR)/gradle/verification-metadata.xml examples/kotlin/gradle/verification-metadata.xml; \
 	status=$$?; rm -rf "$$home"; exit $$status
+
+kotlin-verification-check:
+	@python3 scripts/kotlin-verification-poms.py --check $(CLIENT_KT_DIR)/gradle/verification-metadata.xml examples/kotlin/gradle/verification-metadata.xml
 
 # ============================================================================
 # Examples Inventory
@@ -1602,6 +1609,7 @@ ensure-hooks:
 
 test-hooks:
 	@scripts/test-ensure-hooks.sh
+	@scripts/test-pre-commit.sh
 
 test-example-env:
 	@bash scripts/test-load-root-env.sh
@@ -1610,6 +1618,7 @@ test-example-env:
 	@bash scripts/test-publish-preflight.sh
 	@bash scripts/test-script-modes.sh --self-test
 	@bash scripts/test-script-modes.sh
+	@python3 scripts/test-kotlin-verification-poms.py
 
 examples-ls:
 	@echo "📋 $(CYAN)Generating examples inventory...$(RESET)"

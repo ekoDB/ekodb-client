@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""Regression tests for scripts/kotlin-verification-poms.py."""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "kotlin-verification-poms.py"
+
+SAMPLE_POM_PRIMARY = b"""<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.example.alpha</groupId>
+  <artifactId>alpha-core</artifactId>
+  <version>1.2.3</version>
+</project>
+"""
+
+SAMPLE_POM_FALLBACK = b"""<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.example.plugin</groupId>
+  <artifactId>sample-plugin</artifactId>
+  <version>2.0.0</version>
+</project>
+"""
+
+SAMPLE_POM_EXISTING_DIFF = b"""<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.example.kept</groupId>
+  <artifactId>already-has-pom</artifactId>
+  <version>0.9.0</version>
+</project>
+"""
+
+
+class FakeRepoHandler(BaseHTTPRequestHandler):
+    routes: dict[str, tuple[int, bytes]]
+
+    def do_GET(self) -> None:
+        status, body = self.routes.get(self.path, (404, b"Not Found"))
+        self.send_response(status)
+        self.send_header("Content-Type", "application/xml" if status == 200 else "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format: str, *args: object) -> None:
+        return
+
+
+def start_repo(routes: dict[str, tuple[int, bytes]]) -> tuple[ThreadingHTTPServer, str]:
+    handler = type("BoundRepoHandler", (FakeRepoHandler,), {"routes": routes})
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    host, port = server.server_address
+    return server, f"http://{host}:{port}"
+
+
+def run_tool(*args: str) -> subprocess.CompletedProcess[str]:
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if key.lower() not in ("http_proxy", "https_proxy", "all_proxy")
+    }
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+    )
+
+
+def make_verification_xml(components_xml: str) -> str:
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<verification-metadata xmlns="https://schema.gradle.org/dependency-verification"'
+        ' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'
+        ' xsi:schemaLocation="https://schema.gradle.org/dependency-verification'
+        ' https://schema.gradle.org/dependency-verification/dependency-verification-1.4.xsd">\n'
+        "   <configuration>\n"
+        "      <verify-metadata>true</verify-metadata>\n"
+        "      <verify-signatures>false</verify-signatures>\n"
+        "   </configuration>\n"
+        "   <components>\n"
+        f"{components_xml}"
+        "   </components>\n"
+        "</verification-metadata>\n"
+    )
+
+
+def main() -> int:
+    primary_server, primary_url = start_repo(
+        {
+            "/com/example/alpha/alpha-core/1.2.3/alpha-core-1.2.3.pom": (
+                200,
+                SAMPLE_POM_PRIMARY,
+            ),
+            # Deliberately serve a different POM for an already-recorded component
+            # to prove existing entries are never overwritten.
+            "/com/example/kept/already-has-pom/0.9.0/already-has-pom-0.9.0.pom": (
+                200,
+                SAMPLE_POM_EXISTING_DIFF,
+            ),
+            # Invalid non-XML 200 payload must be rejected rather than hashed.
+            "/com/example/broken/not-xml/1.0.0/not-xml-1.0.0.pom": (
+                200,
+                b"<html><body>not a pom</body></html>",
+            ),
+        }
+    )
+    fallback_server, fallback_url = start_repo(
+        {
+            "/org/example/plugin/sample-plugin/2.0.0/sample-plugin-2.0.0.pom": (
+                200,
+                SAMPLE_POM_FALLBACK,
+            ),
+        }
+    )
+
+    try:
+        with tempfile.TemporaryDirectory(prefix="ekodb-kotlin-poms-test.") as tmp:
+            tmp_dir = Path(tmp)
+
+            # 1. Module-only components get their .pom (primary + fallback repo),
+            #    while existing entries remain byte-identical.
+            existing_component = (
+                '      <component group="com.example.kept" name="already-has-pom" version="0.9.0">\n'
+                '         <artifact name="already-has-pom-0.9.0.module">\n'
+                '            <sha256 value="1111111111111111111111111111111111111111111111111111111111111111" origin="Generated by Gradle"/>\n'
+                "         </artifact>\n"
+                '         <artifact name="already-has-pom-0.9.0.pom">\n'
+                '            <sha256 value="2222222222222222222222222222222222222222222222222222222222222222" origin="Generated by Gradle"/>\n'
+                "         </artifact>\n"
+                "      </component>\n"
+            )
+            alpha_component = (
+                '      <component group="com.example.alpha" name="alpha-core" version="1.2.3">\n'
+                '         <artifact name="alpha-core-1.2.3.jar">\n'
+                '            <sha256 value="3333333333333333333333333333333333333333333333333333333333333333" origin="Generated by Gradle"/>\n'
+                "         </artifact>\n"
+                '         <artifact name="alpha-core-1.2.3.module">\n'
+                '            <sha256 value="4444444444444444444444444444444444444444444444444444444444444444" origin="Generated by Gradle"/>\n'
+                "         </artifact>\n"
+                '         <artifact name="alpha-core-z-sources.jar">\n'
+                '            <sha256 value="5555555555555555555555555555555555555555555555555555555555555555" origin="Generated by Gradle"/>\n'
+                "         </artifact>\n"
+                "      </component>\n"
+            )
+            plugin_component = (
+                '      <component group="org.example.plugin" name="sample-plugin" version="2.0.0">\n'
+                '         <artifact name="sample-plugin-2.0.0.module">\n'
+                '            <sha256 value="6666666666666666666666666666666666666666666666666666666666666666" origin="Generated by Gradle"/>\n'
+                "         </artifact>\n"
+                "      </component>\n"
+            )
+
+            xml_file = tmp_dir / "verification-metadata.xml"
+            xml_file.write_text(
+                make_verification_xml(existing_component + alpha_component + plugin_component),
+                encoding="utf-8",
+            )
+
+            # --check must fail before fix and name both missing components.
+            check_before = run_tool("--check", str(xml_file))
+            assert check_before.returncode != 0, "expected --check to fail on module-only components"
+            assert "com.example.alpha:alpha-core:1.2.3" in check_before.stderr, check_before.stderr
+            assert "org.example.plugin:sample-plugin:2.0.0" in check_before.stderr, check_before.stderr
+            assert "com.example.kept:already-has-pom:0.9.0" not in check_before.stderr, check_before.stderr
+
+            # Populate from primary + fallback repositories.
+            fix_res = run_tool(
+                "--repo",
+                f"Maven Central={primary_url}",
+                "--repo",
+                f"Gradle Plugin Portal={fallback_url}",
+                str(xml_file),
+            )
+            assert fix_res.returncode == 0, f"fix failed: {fix_res.stderr}"
+
+            updated_text = xml_file.read_text(encoding="utf-8")
+            alpha_sha = hashlib.sha256(SAMPLE_POM_PRIMARY).hexdigest()
+            plugin_sha = hashlib.sha256(SAMPLE_POM_FALLBACK).hexdigest()
+
+            # Existing component stays byte-identical.
+            assert existing_component in updated_text, "existing component bytes changed"
+
+            # Primary-repo POM inserted in alphabetical order before alpha-core-z-sources.jar.
+            expected_alpha_pom = (
+                '         <artifact name="alpha-core-1.2.3.pom">\n'
+                f'            <sha256 value="{alpha_sha}" origin="Fetched from Maven Central"/>\n'
+                "         </artifact>\n"
+            )
+            assert expected_alpha_pom in updated_text, updated_text
+            assert updated_text.index('alpha-core-1.2.3.module') < updated_text.index(
+                'alpha-core-1.2.3.pom'
+            ) < updated_text.index('alpha-core-z-sources.jar'), "artifact sort order broken"
+
+            # Fallback-repo POM added with fallback origin.
+            expected_plugin_pom = (
+                '         <artifact name="sample-plugin-2.0.0.pom">\n'
+                f'            <sha256 value="{plugin_sha}" origin="Fetched from Gradle Plugin Portal"/>\n'
+                "         </artifact>\n"
+            )
+            assert expected_plugin_pom in updated_text, updated_text
+
+            # --check now passes.
+            check_after = run_tool("--check", str(xml_file))
+            assert check_after.returncode == 0, f"--check failed after fix: {check_after.stderr}"
+
+            # 2. Re-running on an already-complete file leaves it byte-identical.
+            bytes_before = xml_file.read_bytes()
+            noop_res = run_tool(
+                "--repo",
+                f"Maven Central={primary_url}",
+                "--repo",
+                f"Gradle Plugin Portal={fallback_url}",
+                str(xml_file),
+            )
+            assert noop_res.returncode == 0, noop_res.stderr
+            assert xml_file.read_bytes() == bytes_before, "complete file was not byte-identical"
+
+            # 3. A POM no repository holds fails by name and leaves the file untouched.
+            missing_file = tmp_dir / "missing.xml"
+            missing_xml = make_verification_xml(
+                '      <component group="com.example.ghost" name="phantom-lib" version="9.9.9">\n'
+                '         <artifact name="phantom-lib-9.9.9.module">\n'
+                '            <sha256 value="7777777777777777777777777777777777777777777777777777777777777777" origin="Generated by Gradle"/>\n'
+                "         </artifact>\n"
+                "      </component>\n"
+            )
+            missing_file.write_text(missing_xml, encoding="utf-8")
+            fail_res = run_tool(
+                "--repo",
+                f"Maven Central={primary_url}",
+                "--repo",
+                f"Gradle Plugin Portal={fallback_url}",
+                str(missing_file),
+            )
+            assert fail_res.returncode != 0, "expected failure when no repo holds the POM"
+            assert "com.example.ghost:phantom-lib:9.9.9" in fail_res.stderr, fail_res.stderr
+            assert "phantom-lib-9.9.9.pom" in fail_res.stderr, fail_res.stderr
+            assert missing_file.read_text(encoding="utf-8") == missing_xml, "file mutated on error"
+
+            # 4. A non-XML 200 response is rejected rather than hashed as a POM.
+            not_xml_file = tmp_dir / "not-xml.xml"
+            not_xml_content = make_verification_xml(
+                '      <component group="com.example.broken" name="not-xml" version="1.0.0">\n'
+                '         <artifact name="not-xml-1.0.0.module">\n'
+                '            <sha256 value="8888888888888888888888888888888888888888888888888888888888888888" origin="Generated by Gradle"/>\n'
+                "         </artifact>\n"
+                "      </component>\n"
+            )
+            not_xml_file.write_text(not_xml_content, encoding="utf-8")
+            bad_xml_res = run_tool(
+                "--repo",
+                f"Maven Central={primary_url}",
+                str(not_xml_file),
+            )
+            assert bad_xml_res.returncode != 0, "expected non-XML POM response to fail"
+            assert "com.example.broken:not-xml:1.0.0" in bad_xml_res.stderr, bad_xml_res.stderr
+            assert not_xml_file.read_text(encoding="utf-8") == not_xml_content
+
+        print("Kotlin verification POM tests passed.")
+        return 0
+    finally:
+        primary_server.shutdown()
+        primary_server.server_close()
+        fallback_server.shutdown()
+        fallback_server.server_close()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -63,10 +63,16 @@ fn token() -> Reply {
     ok(&format!("{{\"token\":\"{TOKEN}\"}}"))
 }
 
-#[derive(Clone)]
 struct Mock {
     port: u16,
     seen: Arc<Mutex<Vec<Seen>>>,
+    accept_task: tokio::task::JoinHandle<()>,
+}
+
+impl Drop for Mock {
+    fn drop(&mut self) {
+        self.accept_task.abort();
+    }
 }
 
 impl Mock {
@@ -99,17 +105,17 @@ where
     F: Fn(&str, usize, u16) -> Reply + Send + Sync + 'static,
 {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let mock = Mock {
-        port: listener.local_addr().unwrap().port(),
-        seen: Arc::new(Mutex::new(Vec::new())),
-    };
-    let state = mock.clone();
+    let port = listener.local_addr().unwrap().port();
+    let seen = Arc::new(Mutex::new(Vec::<Seen>::new()));
+    let seen_for_task = Arc::clone(&seen);
     let handler = Arc::new(handler);
-    tokio::spawn(async move {
+    let accept_task = tokio::spawn(async move {
         loop {
-            let (mut socket, _) = listener.accept().await.unwrap();
-            let state = state.clone();
-            let handler = handler.clone();
+            let Ok((mut socket, _)) = listener.accept().await else {
+                break;
+            };
+            let seen = Arc::clone(&seen_for_task);
+            let handler = Arc::clone(&handler);
             tokio::spawn(async move {
                 let mut data = Vec::new();
                 let mut chunk = [0u8; 4096];
@@ -146,9 +152,14 @@ where
                     .next()
                     .unwrap_or_default()
                     .to_string();
-                let earlier = state.hits(&path);
-                let reply = handler(&path, earlier, state.port);
-                state.seen.lock().unwrap().push(Seen { path });
+                let earlier = seen
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .filter(|s| s.path == path)
+                    .count();
+                let reply = handler(&path, earlier, port);
+                seen.lock().unwrap().push(Seen { path });
                 let mut location = reply
                     .location
                     .map(|l| format!("Location: {l}\r\n"))
@@ -169,7 +180,11 @@ where
             });
         }
     });
-    mock
+    Mock {
+        port,
+        seen,
+        accept_task,
+    }
 }
 
 /// Where a redirect points.
@@ -696,4 +711,25 @@ async fn an_auth_manager_reads_its_cached_token_without_a_request() {
     auth.clear_cache().await;
     assert_eq!(auth.cached_token().await, None);
     assert_eq!(server.requests(), 1, "asked to read the token");
+}
+
+#[tokio::test]
+async fn dropping_a_mock_closes_its_listener() {
+    let server = mock(|_, _, _| answer(200)).await;
+    let port = server.port;
+    drop(server);
+
+    let mut closed = false;
+    for _ in 0..50 {
+        tokio::task::yield_now().await;
+        if tokio::net::TcpStream::connect(("127.0.0.1", port))
+            .await
+            .is_err()
+        {
+            closed = true;
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+    }
+    assert!(closed, "dropped mock server still accepted connections");
 }

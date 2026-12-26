@@ -193,6 +193,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
+      - name: Check Kotlin verification metadata has POM entries
+        working-directory: ${{ github.workspace }}
+        run: make kotlin-verification-check
+
       # Same gate developers run locally (`make lint-kotlin` -> ktlintCheck).
       # The enabled rule subset lives in ekodb-client-kt/.editorconfig and the
       # ktlint engine version is pinned in build.gradle.kts, so CI and local
