@@ -1,6 +1,6 @@
 """Run every scenario against both arms and assemble the versioned artifact.
 
-``run_benchmark`` is the only entry point. It takes its drivers, rates and
+``run_benchmark`` is the library entry point. It takes its drivers, rates and
 clock as arguments, so the same code runs against a live backend in Slice 2
 and against fixture drivers in CI. Every artifact is validated against
 schema/prompt_to_backend.schema.json before it is returned.
@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import math
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from statistics import mean, median
 from typing import Any
@@ -25,7 +25,7 @@ from .drivers import ARMS, BuildDriver, BuildOutcome, VerifyDriver
 from .scenarios import Scenario
 from .schema_check import assert_valid
 
-ARTIFACT_SCHEMA_VERSION = "1.0"
+ARTIFACT_SCHEMA_VERSION = "1.1"
 CREDITS_FORMULA = (
     "credits_saved[P] = (mean_usd[traditional] - mean_usd[ekodb]) / usd_per_unit[P]"
 )
@@ -59,6 +59,7 @@ class RunConfig:
     pricing: LlmPricing
     evidence: str
     generated_at: str
+    execution: Mapping[str, str] | None = None
 
 
 def _require(condition: bool, message: str) -> None:
@@ -117,6 +118,8 @@ def _run_once(
         outcome = build.build(scenario, arm)
         _check_outcome(outcome)
         built = outcome
+        if outcome.error is not None:
+            raise RuntimeError(outcome.error)
         verdicts = verify.verify(scenario, arm)
         passed = sum(
             1
@@ -127,7 +130,7 @@ def _run_once(
     except Exception as exc:  # noqa: BLE001
         # Spend the build already incurred stays on the failed run, so the artifact
         # still accounts for it. Failed runs remain out of every average.
-        return {
+        result = {
             "run_index": index,
             "status": "error",
             "input_tokens": built.input_tokens if built is not None else None,
@@ -141,20 +144,43 @@ def _run_once(
             "assertions_passed": None,
             "assertions_total": len(scenario.assertions),
             "error": f"{type(exc).__name__}: {exc}",
+            "build_prompt": built.prompt if built is not None else None,
+            "usage_metadata": built.usage_metadata if built is not None else None,
+            "assertion_results": None,
         }
-    elapsed = clock() - started
-    verified = passed == len(scenario.assertions)
-    return {
-        "run_index": index,
-        "status": "ok" if verified else "error",
-        "input_tokens": outcome.input_tokens,
-        "output_tokens": outcome.output_tokens,
-        "usd_cost": pricing.cost(outcome.input_tokens, outcome.output_tokens),
-        "wall_clock_seconds": elapsed,
-        "assertions_passed": passed,
-        "assertions_total": len(scenario.assertions),
-        "error": None if verified else "verification assertions failed",
-    }
+    else:
+        elapsed = clock() - started
+        verified = passed == len(scenario.assertions)
+        result = {
+            "run_index": index,
+            "status": "ok" if verified else "error",
+            "input_tokens": outcome.input_tokens,
+            "output_tokens": outcome.output_tokens,
+            "usd_cost": pricing.cost(outcome.input_tokens, outcome.output_tokens),
+            "wall_clock_seconds": elapsed,
+            "assertions_passed": passed,
+            "assertions_total": len(scenario.assertions),
+            "error": None if verified else "verification assertions failed",
+            "build_prompt": outcome.prompt,
+            "usage_metadata": outcome.usage_metadata,
+            "assertion_results": {
+                assertion.assertion_id: verdicts.get(assertion.assertion_id) is True
+                for assertion in scenario.assertions
+            },
+        }
+
+    # Resource teardown happens after the measured build/verification interval.
+    finish = getattr(build, "finish_run", None)
+    if finish is not None:
+        try:
+            finish()
+        except Exception as exc:  # noqa: BLE001
+            result["status"] = "error"
+            previous = result["error"] + "; " if result["error"] else ""
+            result["error"] = (
+                previous + f"registered cleanup failed ({type(exc).__name__})"
+            )
+    return result
 
 
 def _summarise(runs: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
@@ -259,5 +285,7 @@ def run_benchmark(
         },
         "scenarios": scenario_entries,
     }
+    if config.execution is not None:
+        artifact["methodology"]["execution"] = dict(config.execution)
     assert_valid(artifact)
     return artifact

@@ -15,7 +15,7 @@ from benchmarks.prompt_to_backend.schema_check import (
 class SchemaFileTest(unittest.TestCase):
     def test_schema_declares_the_version_it_validates(self) -> None:
         schema = load_schema()
-        self.assertEqual(schema["properties"]["schema_version"], {"const": "1.0"})
+        self.assertEqual(schema["properties"]["schema_version"], {"const": "1.1"})
 
     def test_every_reference_resolves(self) -> None:
         schema = load_schema()
@@ -72,7 +72,7 @@ class ValidatorTest(unittest.TestCase):
 
     def test_enum_const_and_nullable_types(self) -> None:
         self.assertTrue(validate("maybe", {"enum": ["live", "fixture"]}))
-        self.assertTrue(validate("2.0", {"const": "1.0"}))
+        self.assertTrue(validate("2.0", {"const": "1.1"}))
         self.assertEqual(validate(None, {"type": ["integer", "null"]}), [])
         self.assertTrue(validate("x", {"type": ["integer", "null"]}))
 

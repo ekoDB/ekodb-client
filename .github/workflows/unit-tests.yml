@@ -31,6 +31,9 @@ jobs:
       - name: Check client-example parity
         run: python3 scripts/check-example-parity.py
 
+      - name: Offline benchmark contract tests
+        run: make test-benchmarks
+
       # The suites below compile the copies; this fails a document change
       # that was pushed without them.
       - name: Check the compiled doc samples match the documents
@@ -119,10 +122,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Offline benchmark contract tests
-        working-directory: .
-        run: make test-benchmarks
 
       # Toolchain pinned to match rust-toolchain.toml so cargo doesn't try
       # to re-resolve from the toml mid-build (which would re-trigger the

@@ -17,95 +17,188 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "schema_version": {"const": "1.0"},
-    "generated_at": {"type": "string"},
+    "schema_version": {
+      "const": "1.1"
+    },
+    "generated_at": {
+      "type": "string"
+    },
     "evidence": {
-      "enum": ["live", "fixture"],
+      "enum": [
+        "live",
+        "fixture"
+      ],
       "description": "live: measured against a running ekoDB instance and a real model. fixture: produced by test drivers; never publish a fixture artifact as a result."
     },
-    "ekodb_version": {"type": "string"},
-    "skills_version": {"type": "string"},
-    "model": {"type": "string"},
-    "llm_pricing": {"$ref": "#/$defs/LlmPricing"},
-    "rates": {"$ref": "#/$defs/Rates"},
-    "methodology": {"$ref": "#/$defs/Methodology"},
+    "ekodb_version": {
+      "type": "string"
+    },
+    "skills_version": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "llm_pricing": {
+      "$ref": "#/$defs/LlmPricing"
+    },
+    "rates": {
+      "$ref": "#/$defs/Rates"
+    },
+    "methodology": {
+      "$ref": "#/$defs/Methodology"
+    },
     "scenarios": {
       "type": "array",
-      "items": {"$ref": "#/$defs/Scenario"}
+      "items": {
+        "$ref": "#/$defs/Scenario"
+      }
     }
   },
   "$defs": {
     "LlmPricing": {
       "type": "object",
-      "required": ["input_usd_per_mtok", "output_usd_per_mtok"],
+      "required": [
+        "input_usd_per_mtok",
+        "output_usd_per_mtok"
+      ],
       "additionalProperties": false,
       "properties": {
-        "input_usd_per_mtok": {"type": "number", "minimum": 0},
-        "output_usd_per_mtok": {"type": "number", "minimum": 0}
+        "input_usd_per_mtok": {
+          "type": "number",
+          "minimum": 0
+        },
+        "output_usd_per_mtok": {
+          "type": "number",
+          "minimum": 0
+        }
       }
     },
     "Rates": {
       "type": "object",
-      "required": ["as_of", "platforms"],
+      "required": [
+        "as_of",
+        "platforms"
+      ],
       "additionalProperties": false,
       "properties": {
-        "as_of": {"type": "string"},
+        "as_of": {
+          "type": "string"
+        },
         "platforms": {
           "type": "object",
-          "additionalProperties": {"$ref": "#/$defs/PlatformRate"}
+          "additionalProperties": {
+            "$ref": "#/$defs/PlatformRate"
+          }
         }
       }
     },
     "PlatformRate": {
       "type": "object",
-      "required": ["display_name", "unit_label", "usd_per_unit"],
+      "required": [
+        "display_name",
+        "unit_label",
+        "usd_per_unit"
+      ],
       "additionalProperties": false,
       "properties": {
-        "display_name": {"type": "string"},
-        "unit_label": {"type": "string"},
-        "usd_per_unit": {"type": "number", "minimum": 0}
+        "display_name": {
+          "type": "string"
+        },
+        "unit_label": {
+          "type": "string"
+        },
+        "usd_per_unit": {
+          "type": "number",
+          "minimum": 0
+        }
       }
     },
     "Methodology": {
       "type": "object",
-      "required": ["credits_formula", "tokens_saved_formula"],
+      "required": [
+        "credits_formula",
+        "tokens_saved_formula"
+      ],
       "additionalProperties": false,
       "properties": {
-        "credits_formula": {"type": "string"},
-        "tokens_saved_formula": {"type": "string"}
+        "credits_formula": {
+          "type": "string"
+        },
+        "tokens_saved_formula": {
+          "type": "string"
+        },
+        "execution": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
       }
     },
     "Scenario": {
       "type": "object",
-      "required": ["id", "title", "prompt", "assertions_total", "arms", "comparison"],
+      "required": [
+        "id",
+        "title",
+        "prompt",
+        "assertions_total",
+        "arms",
+        "comparison"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": {"type": "string"},
-        "title": {"type": "string"},
-        "prompt": {"type": "string"},
-        "assertions_total": {"type": "integer", "minimum": 1},
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "assertions_total": {
+          "type": "integer",
+          "minimum": 1
+        },
         "arms": {
           "type": "object",
-          "required": ["ekodb", "traditional"],
+          "required": [
+            "ekodb",
+            "traditional"
+          ],
           "additionalProperties": false,
           "properties": {
-            "ekodb": {"$ref": "#/$defs/Arm"},
-            "traditional": {"$ref": "#/$defs/Arm"}
+            "ekodb": {
+              "$ref": "#/$defs/Arm"
+            },
+            "traditional": {
+              "$ref": "#/$defs/Arm"
+            }
           }
         },
-        "comparison": {"$ref": "#/$defs/Comparison"}
+        "comparison": {
+          "$ref": "#/$defs/Comparison"
+        }
       }
     },
     "Arm": {
       "type": "object",
-      "required": ["runs", "summary"],
+      "required": [
+        "runs",
+        "summary"
+      ],
       "additionalProperties": false,
       "properties": {
         "runs": {
           "type": "array",
-          "items": {"$ref": "#/$defs/Run"}
+          "items": {
+            "$ref": "#/$defs/Run"
+          }
         },
-        "summary": {"$ref": "#/$defs/Summary"}
+        "summary": {
+          "$ref": "#/$defs/Summary"
+        }
       }
     },
     "Run": {
@@ -119,23 +212,121 @@
         "wall_clock_seconds",
         "assertions_passed",
         "assertions_total",
-        "error"
+        "error",
+        "build_prompt",
+        "usage_metadata",
+        "assertion_results"
       ],
       "additionalProperties": false,
       "properties": {
-        "run_index": {"type": "integer", "minimum": 0},
-        "status": {"enum": ["ok", "error"]},
-        "input_tokens": {"type": ["integer", "null"], "minimum": 0},
-        "output_tokens": {"type": ["integer", "null"], "minimum": 0},
-        "usd_cost": {"type": ["number", "null"], "minimum": 0},
-        "wall_clock_seconds": {"type": ["number", "null"], "minimum": 0},
-        "assertions_passed": {"type": ["integer", "null"], "minimum": 0},
-        "assertions_total": {"type": "integer", "minimum": 1},
-        "error": {"type": ["string", "null"]}
+        "run_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "error"
+          ]
+        },
+        "input_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "usd_cost": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "wall_clock_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "assertions_passed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "assertions_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "build_prompt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "usage_metadata": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "input_tokens",
+            "output_tokens",
+            "cache_read_input_tokens",
+            "cache_creation_input_tokens"
+          ],
+          "properties": {
+            "input_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "output_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cache_read_input_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cache_creation_input_tokens": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "assertion_results": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
       }
     },
     "Summary": {
-      "type": ["object", "null"],
+      "type": [
+        "object",
+        "null"
+      ],
       "required": [
         "runs_total",
         "runs_ok",
@@ -148,32 +339,74 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "runs_total": {"type": "integer", "minimum": 1},
-        "runs_ok": {"type": "integer", "minimum": 1},
-        "avg_input_tokens": {"type": "number", "minimum": 0},
-        "avg_output_tokens": {"type": "number", "minimum": 0},
-        "avg_usd_cost": {"type": "number", "minimum": 0},
-        "median_wall_clock_seconds": {"type": "number", "minimum": 0},
-        "assertions_passed": {"type": "integer", "minimum": 0},
-        "assertions_total": {"type": "integer", "minimum": 0}
+        "runs_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "runs_ok": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "avg_input_tokens": {
+          "type": "number",
+          "minimum": 0
+        },
+        "avg_output_tokens": {
+          "type": "number",
+          "minimum": 0
+        },
+        "avg_usd_cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "median_wall_clock_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "assertions_passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assertions_total": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "Comparison": {
-      "type": ["object", "null"],
-      "required": ["tokens_saved_avg", "usd_saved_avg", "credits_saved"],
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "tokens_saved_avg",
+        "usd_saved_avg",
+        "credits_saved"
+      ],
       "additionalProperties": false,
       "properties": {
-        "tokens_saved_avg": {"type": "number"},
-        "usd_saved_avg": {"type": "number"},
+        "tokens_saved_avg": {
+          "type": "number"
+        },
+        "usd_saved_avg": {
+          "type": "number"
+        },
         "credits_saved": {
           "type": "object",
           "additionalProperties": {
             "type": "object",
-            "required": ["unit_label", "value"],
+            "required": [
+              "unit_label",
+              "value"
+            ],
             "additionalProperties": false,
             "properties": {
-              "unit_label": {"type": "string"},
-              "value": {"type": "number"}
+              "unit_label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              }
             }
           }
         }
