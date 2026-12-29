@@ -30,6 +30,11 @@ and this project adheres to
 
 ### Fixed
 
+- Benchmarks: live execution streams flushed progress to stderr while keeping
+  stdout clean. Workspace directories use verified owner-only permissions;
+  symlinked paths and unsafe Compose files are refused. The example uses a
+  private cache directory, remote targets require HTTPS, and model/profile
+  identifiers reject whitespace and control characters.
 - **Pre-commit docs-only fast path:** `scripts/pre-commit` now detects staged
   changes consisting strictly of Markdown, `docs/**`, or `CHANGELOG.md` files
   (using `git diff --cached --no-renames --name-only -z`) and runs fast
