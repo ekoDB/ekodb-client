@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "as_of": "2026-12-10",
+  "as_of": "2026-12-29",
   "platforms": {
     "lovable": {
       "display_name": "Lovable",
@@ -10,49 +10,49 @@
       "sources": [
         {
           "url": "https://lovable.dev/pricing",
-          "retrieved": "2026-12-10",
-          "note": "Official pricing page. Read from search-result summaries; the page itself was not fetched in full."
+          "retrieved": "2026-12-29",
+          "note": "Primary pricing page read directly: monthly Pro is $25 with 100 monthly credits."
         },
         {
-          "url": "https://docs.lovable.dev/introduction/plans-and-credits",
-          "retrieved": "2026-12-10",
-          "note": "Official credit definitions. Read from search-result summaries."
+          "url": "https://docs.lovable.dev/introduction/credits-and-usage",
+          "retrieved": "2026-12-29",
+          "note": "Primary credit documentation read directly; the former plans-and-credits URL redirects here."
         }
       ],
-      "verification": "search-summary; the Free-plan and daily-cap figures conflict between sources and are not used here"
+      "verification": "primary pages read directly; plan-equivalent price only, not a claim that credits pass through API spend"
     },
     "bolt": {
       "display_name": "Bolt.new",
       "unit_label": "token",
-      "usd_per_unit": 0.0000025,
+      "usd_per_unit": 2.5e-06,
       "basis": "Pro plan: $25 per month for 10M tokens, so $2.50 per million tokens.",
       "sources": [
         {
           "url": "https://bolt.new/pricing",
-          "retrieved": "2026-12-10",
-          "note": "Official pricing page. Not loadable during research; the figure below was confirmed only through the secondary source."
-        },
-        {
-          "url": "https://dupple.com/learn/bolt-new-pricing",
-          "retrieved": "2026-12-10",
-          "note": "Secondary source that states the Pro plan as 10M tokens for $25 per month."
+          "retrieved": "2026-12-29",
+          "note": "Primary pricing page read directly: monthly Pro is $25 with 10M tokens and rollover."
         }
       ],
-      "verification": "secondary-source only; the primary page could not be loaded"
+      "verification": "primary pricing page read directly; included hosting and other plan features are not separately valued"
     },
     "cursor": {
       "display_name": "Cursor",
-      "unit_label": "usage credit",
+      "unit_label": "USD-equivalent usage",
       "usd_per_unit": 1.0,
-      "basis": "Paid plans include a usage pool consumed in proportion to API list pricing, so one credit equals one US dollar of API usage.",
+      "basis": "Individual prepaid third-party model usage at API list price: one USD-equivalent usage unit is $1. This is a normalization, not a vendor-defined credit or an included subscription allowance.",
       "sources": [
         {
           "url": "https://cursor.com/pricing",
-          "retrieved": "2026-12-10",
-          "note": "Official pricing page. Not loadable during research; the basis above comes from third-party summaries."
+          "retrieved": "2026-12-29",
+          "note": "Primary URL redirects to https://grok.com/pricing; the former Pro allowance is not used."
+        },
+        {
+          "url": "https://cursor.com/docs/account/pricing",
+          "retrieved": "2026-12-29",
+          "note": "Redirects to https://docs.grok.com/build/agents-window/models-and-pricing. Primary documentation read directly: individual Premium and above bill third-party models from prepaid credit at API list price; Teams and Enterprise can add a token fee."
         }
       ],
-      "verification": "conflicting-sources; one third-party source lists a different tier lineup and is unverified, so this rate is the least certain of the three"
+      "verification": "primary redirect targets read directly; restricted to individual third-party prepaid usage; excludes subscription cost, included models, legacy plans and Teams/Enterprise token fees"
     }
   }
 }

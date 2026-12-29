@@ -120,6 +120,10 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Offline benchmark contract tests
+        working-directory: ${{ github.workspace }}
+        run: make test-benchmarks
+
       # Toolchain pinned to match rust-toolchain.toml so cargo doesn't try
       # to re-resolve from the toml mid-build (which would re-trigger the
       # rustfmt-preview component install conflict). The duplication with

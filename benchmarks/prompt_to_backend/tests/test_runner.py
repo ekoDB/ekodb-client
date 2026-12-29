@@ -140,7 +140,7 @@ class RunnerHappyPathTest(unittest.TestCase):
         self.assertEqual(self.clock.calls, 2 * 2 * 2)
 
     def test_rates_are_recorded_in_the_artifact(self) -> None:
-        self.assertEqual(self.artifact["rates"]["as_of"], "2026-12-10")
+        self.assertEqual(self.artifact["rates"]["as_of"], "2026-12-29")
         self.assertAlmostEqual(
             self.artifact["rates"]["platforms"]["lovable"]["usd_per_unit"], 0.25
         )
@@ -221,6 +221,10 @@ class RunnerFailureHandlingTest(unittest.TestCase):
         run = artifact["scenarios"][0]["arms"]["ekodb"]["runs"][0]
         self.assertEqual(run["assertions_passed"], 1)
         self.assertEqual(run["assertions_total"], 3)
+        self.assertEqual(run["status"], "error")
+        self.assertIsNone(artifact["scenarios"][0]["arms"]["ekodb"]["summary"])
+        self.assertIsNone(artifact["scenarios"][0]["comparison"])
+        self.assertIsNotNone(run["usd_cost"])
 
     def test_negative_token_counts_are_an_error_not_a_negative_cost(self) -> None:
         scenario = _scenario()
@@ -271,6 +275,24 @@ class RunnerConfigTest(unittest.TestCase):
         for field in ("ekodb_version", "skills_version", "model", "generated_at"):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 self._run(_config(**{field: "  "}))
+
+    def test_rejects_boolean_and_non_numeric_prices_before_drivers(self) -> None:
+        for price in (True, False, "1", None):
+            for name in ("input_usd_per_mtok", "output_usd_per_mtok"):
+                with self.subTest(price=price, name=name):
+                    values = {"input_usd_per_mtok": 1, "output_usd_per_mtok": 1}
+                    values[name] = price
+                    build = ScriptedBuild({})
+                    verify = ScriptedVerify({})
+                    with self.assertRaises(ValueError):
+                        run_benchmark(
+                            [_scenario()],
+                            build,
+                            verify,
+                            _config(pricing=LlmPricing(**values)),
+                            _rates(),
+                        )
+                    self.assertEqual(build.calls, [])
 
     def test_rejects_negative_prices(self) -> None:
         with self.assertRaises(ValueError):

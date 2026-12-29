@@ -52,8 +52,9 @@ returned. Every artifact carries:
 - `scenarios[]`: for each arm, every run (status, tokens, cost, time,
   assertions) and a summary. Summaries are over successful runs only.
 
-A failed run is recorded as `status: "error"` with its message. It is excluded
-from every average and median, and it is never counted as a pass.
+A failed run, including one with a failed or missing assertion, is recorded as
+`status: "error"` with its message. Known token usage and spend are retained. It
+is excluded from every average and median, and it is never counted as a pass.
 
 ## Methodology
 
@@ -74,24 +75,30 @@ credits_saved[P] = usd_saved_avg / usd_per_unit[P]
 
 A negative saving is reported as negative. It is never clamped to zero.
 
-This assumes platform credits pass through LLM spend at the platform's own
-advertised price per unit. Real builder platforms also bill for hosting, retries
-and their own orchestration, which this formula does not model. Treat
-`credits_saved` as "the LLM spend the saving would represent, priced at the
-platform's rate", not as a measured platform bill.
+This normalizes dollar savings using the advertised plan price per unit; it does
+not assume that a platform actually passes through LLM spend. Real builder
+platforms also bill for hosting, retries and their own orchestration, which this
+formula does not model. Treat `credits_saved` as "the LLM spend the saving would
+represent, priced at the platform's rate", not as a measured platform bill.
 
-**Rates** (`assumptions/platform_rates.json`, as of 2026-12-10). Each entry
-records its basis, its source URLs, and how it was verified:
+**Rates** (`assumptions/platform_rates.json`, verified 2026-12-29). Primary
+pages were read directly. Numeric rates are unchanged; their verification and
+applicable scope have been refreshed:
 
-| Platform | Unit         | USD per unit | Basis                                 | Verification                                                                                                                                |
-| -------- | ------------ | ------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lovable  | credit       | 0.25         | Pro plan, $25 for 100 monthly credits | [pricing](https://lovable.dev/pricing), [credits docs](https://docs.lovable.dev/introduction/plans-and-credits); read from search summaries |
-| Bolt.new | token        | 0.0000025    | Pro plan, $25 for 10M tokens          | [pricing](https://bolt.new/pricing) not loadable; [secondary](https://dupple.com/learn/bolt-new-pricing)                                    |
-| Cursor   | usage credit | 1.00         | Usage pool priced at API list rates   | [pricing](https://cursor.com/pricing) not loadable; sources conflict, so this is the least certain rate                                     |
+| Platform | Unit                 | USD per unit | Basis and primary sources                                                                                                                                                                                                                                                          |
+| -------- | -------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lovable  | credit               | 0.25         | Monthly Pro: $25 / 100 credits. [Pricing](https://lovable.dev/pricing), [credits](https://docs.lovable.dev/introduction/credits-and-usage) (the old plans-and-credits URL redirects). Credits vary by action and plan; this is a plan-price equivalent.                            |
+| Bolt.new | token                | 0.0000025    | Monthly Pro: $25 / 10M tokens. [Pricing](https://bolt.new/pricing) now loads directly; secondary summaries are no longer needed. Hosting and other included features are not separately valued.                                                                                    |
+| Cursor   | USD-equivalent usage | 1.00         | [Pricing](https://cursor.com/pricing) redirects to Grok; [model pricing docs](https://cursor.com/docs/account/pricing) describe prepaid third-party models at API list price for individual Premium and above. This unit is our dollar normalization, not a vendor-defined credit. |
 
-Rates are re-checked against the primary pages before each published refresh.
-The `retrieved` date and `verification` note on each source say what was
-actually read.
+Cursor's former Pro allowance is not the basis for this conversion. The
+conversion excludes subscriptions, included models, legacy plans and
+Teams/Enterprise token fees. Lovable and Bolt equivalents likewise are not
+measured bills, predicted credit consumption or measured token reductions on
+those platforms. No benchmark arm runs Lovable, Bolt or Cursor.
+
+Re-check the primary pages before every published refresh; record what was
+actually read in each source's `retrieved`, `note` and `verification` fields.
 
 ## Scenarios
 

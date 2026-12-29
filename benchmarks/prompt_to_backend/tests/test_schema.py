@@ -59,6 +59,11 @@ class ValidatorTest(unittest.TestCase):
         self.assertTrue(validate(True, {"type": "integer"}))
         self.assertTrue(validate(True, {"type": "number"}))
 
+    def test_rejects_nonfinite_artifact_numbers(self) -> None:
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value):
+                self.assertTrue(validate(value, {"type": "number", "minimum": 0}))
+
     def test_integer_is_also_a_number(self) -> None:
         self.assertEqual(validate(2, {"type": "number"}), [])
 

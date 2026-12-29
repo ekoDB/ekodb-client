@@ -82,16 +82,15 @@ def _validate_config(config: RunConfig) -> None:
     _require(
         config.evidence in EVIDENCE_LEVELS, f"evidence must be one of {EVIDENCE_LEVELS}"
     )
-    _require(
-        math.isfinite(config.pricing.input_usd_per_mtok)
-        and config.pricing.input_usd_per_mtok >= 0,
-        "input price must be a finite non-negative number",
-    )
-    _require(
-        math.isfinite(config.pricing.output_usd_per_mtok)
-        and config.pricing.output_usd_per_mtok >= 0,
-        "output price must be a finite non-negative number",
-    )
+    for name in ("input_usd_per_mtok", "output_usd_per_mtok"):
+        price = getattr(config.pricing, name)
+        _require(
+            isinstance(price, (int, float))
+            and not isinstance(price, bool)
+            and math.isfinite(price)
+            and price >= 0,
+            f"{name} must be a finite non-negative number",
+        )
 
 
 def _check_outcome(outcome: BuildOutcome) -> None:
@@ -144,16 +143,17 @@ def _run_once(
             "error": f"{type(exc).__name__}: {exc}",
         }
     elapsed = clock() - started
+    verified = passed == len(scenario.assertions)
     return {
         "run_index": index,
-        "status": "ok",
+        "status": "ok" if verified else "error",
         "input_tokens": outcome.input_tokens,
         "output_tokens": outcome.output_tokens,
         "usd_cost": pricing.cost(outcome.input_tokens, outcome.output_tokens),
         "wall_clock_seconds": elapsed,
         "assertions_passed": passed,
         "assertions_total": len(scenario.assertions),
-        "error": None,
+        "error": None if verified else "verification assertions failed",
     }
 
 
