@@ -10,6 +10,7 @@ on a keyword this validator silently ignores.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -81,6 +82,9 @@ def _resolve(root: dict[str, Any], ref: str) -> dict[str, Any]:
 def _check(
     value: Any, schema: Any, root: dict[str, Any], path: str, errors: list[str]
 ) -> None:
+    if isinstance(value, float) and not math.isfinite(value):
+        errors.append(f"{path}: non-finite numbers are not valid JSON")
+        return
     if schema is True:
         return
     if not isinstance(schema, dict):

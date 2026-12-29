@@ -66,7 +66,7 @@ class CreditsMathTest(unittest.TestCase):
 class LoadRatesTest(unittest.TestCase):
     def test_committed_rates_file_loads_all_three_platforms(self) -> None:
         table = load_rates(RATES_PATH)
-        self.assertEqual(table.as_of, "2026-12-10")
+        self.assertEqual(table.as_of, "2026-12-29")
         self.assertEqual(
             [platform.platform_id for platform in table.platforms],
             ["bolt", "cursor", "lovable"],
