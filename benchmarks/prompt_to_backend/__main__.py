@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import tempfile
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -27,6 +28,10 @@ from .schema_check import assert_valid
 
 def _constant(token):
     raise ValueError("configuration contains a non-standard JSON number")
+
+
+def _progress(message):
+    print(message, file=sys.stderr, flush=True)
 
 
 def load_config(path: Path):
@@ -124,7 +129,9 @@ def main(argv=None):
                 "execute requires --allow-paid-model-calls and --allow-live-writes"
             )
         build = LiveBuildDriver(settings, allow_paid=True, allow_live_writes=True)
+        _progress("Preflight started")
         build.preflight()
+        _progress("Preflight complete")
         config = RunConfig(
             build.ekodb_version,
             build.skills_version,
@@ -148,7 +155,12 @@ def main(argv=None):
         cleanup_error = None
         try:
             artifact = run_benchmark(
-                scenarios, build, LiveVerifyDriver(build), config, rates
+                scenarios,
+                build,
+                LiveVerifyDriver(build),
+                config,
+                rates,
+                progress=_progress,
             )
         finally:
             try:

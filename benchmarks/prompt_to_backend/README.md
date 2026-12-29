@@ -144,10 +144,14 @@ python3 -m benchmarks.prompt_to_backend --config /absolute/path/to/private-bench
 ```
 
 Both opt-ins are required. Without `--execute`, the CLI defaults to dry-run.
-Keep credentials out of configuration and prompts. Set `ANTHROPIC_API_KEY`
-privately in the execution environment. Configure the named eko CLI profile
-through its existing credential store. Targets must be empty, owner-controlled
-disposable instances, with no customer data.
+Execution reports flushed progress on `stderr`: preflight, each numbered run's
+start, and completion status, assertion count, elapsed seconds and USD cost
+(`unknown` when usage is unavailable). `stdout` contains only the final artifact
+path message; dry-run `stdout` remains JSON. Keep credentials out of
+configuration and prompts. Set `ANTHROPIC_API_KEY` privately in the execution
+environment. Configure the named eko CLI profile through its existing credential
+store. Targets must be empty, owner-controlled disposable instances, with no
+customer data.
 
 ## Live execution and refresh
 
@@ -171,6 +175,15 @@ scenarios. It stops only the run's registered Compose containers. Generated
 workspaces, volumes and ekoDB resources remain for inspection; remove only those
 recorded UUID projects/resources after review. Synthetic application credentials
 and inspection routes in `http_contract.md` are for this disposable test only.
+
+The example workspace root is `~/.cache/ekodb-prompt-to-backend`. Missing
+directories are created individually with mode `0700`. Existing root, run and
+workspace directories must be owned by the current user with mode `0700`;
+symlinked components and non-sticky group/world-writable parents are refused.
+Use a canonical path, including on systems with symlinked temporary directories.
+Cleanup refuses symlinked or non-regular `compose.yaml` files and preserves the
+registered project when these checks fail. Non-loopback targets require HTTPS;
+model and profile identifiers cannot contain whitespace or control characters.
 
 Schema **1.1** adds each run's exact `build_prompt`, provider `usage_metadata`
 and named `assertion_results`. Each scenario's `prompt` contains its full shared

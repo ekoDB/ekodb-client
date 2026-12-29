@@ -2,10 +2,12 @@
 
 import io
 import json
+import os
+import stat
 import subprocess
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
@@ -65,11 +67,212 @@ class FakeCommands:
 
 
 class LiveContractTest(unittest.TestCase):
+    def test_execute_flushes_progress_before_each_build_and_after_completion(self):
+        class FlushedOutput(io.StringIO):
+            flushed = ""
+
+            def flush(self):
+                self.flushed = self.getvalue()
+
+        stderr, stdout = FlushedOutput(), io.StringIO()
+        scenario = load_scenarios()[0]
+        case = self
+
+        class Driver:
+            ekodb_version = skills_version = agent_version = "fixture"
+            calls = 0
+
+            def preflight(self):
+                case.assertIn("Preflight started", stderr.flushed)
+
+            def build(self, scenario, arm):
+                self.calls += 1
+                case.assertEqual(stdout.getvalue(), "")
+                case.assertIn("Preflight complete", stderr.flushed)
+                case.assertIn(
+                    f"[{self.calls}/2] {scenario.scenario_id} ({arm}) run 1/1",
+                    stderr.flushed,
+                )
+                if self.calls == 2:
+                    case.assertIn("status=ok assertions=", stderr.flushed)
+                    case.assertIn("USD=", stderr.flushed)
+                    case.assertIn("elapsed=", stderr.flushed)
+                return BuildOutcome(100, 20)
+
+            def cleanup(self):
+                pass
+
+        class Verifier:
+            def verify(self, scenario, arm):
+                return {a.assertion_id: True for a in scenario.assertions}
+
+        def fixture_run(scenarios, build, verify, config, rates, **kwargs):
+            return run_benchmark(
+                scenarios,
+                build,
+                verify,
+                replace(config, evidence="fixture"),
+                rates,
+                **kwargs,
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            example = Path(__file__).parents[1] / "live.example.json"
+            with (
+                patch(
+                    "benchmarks.prompt_to_backend.__main__.LiveBuildDriver",
+                    return_value=Driver(),
+                ),
+                patch(
+                    "benchmarks.prompt_to_backend.__main__.LiveVerifyDriver",
+                    return_value=Verifier(),
+                ),
+                patch(
+                    "benchmarks.prompt_to_backend.__main__.load_scenarios",
+                    return_value=[scenario],
+                ),
+                patch(
+                    "benchmarks.prompt_to_backend.__main__.run_benchmark",
+                    side_effect=fixture_run,
+                ),
+                redirect_stderr(stderr),
+                redirect_stdout(stdout),
+            ):
+                self.assertEqual(
+                    main(
+                        [
+                            "--config",
+                            str(example),
+                            "--output",
+                            str(Path(tmp).resolve() / "artifact.json"),
+                            "--execute",
+                            "--allow-paid-model-calls",
+                            "--allow-live-writes",
+                        ]
+                    ),
+                    0,
+                )
+            self.assertEqual(stderr.flushed.count("status=ok assertions="), 2)
+            self.assertEqual(len(stdout.getvalue().splitlines()), 1)
+
+    def test_workspace_directories_are_private_and_unsafe_existing_paths_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve() / "new-parent" / "work"
+            settings = LiveSettings(
+                MODEL, "http://127.0.0.1:8080", "test", "http://127.0.0.1:9080", root
+            )
+            build = LiveBuildDriver(
+                settings,
+                allow_paid=True,
+                allow_live_writes=True,
+                run_command=FakeCommands(),
+            )
+            path = build._workspace("test")
+            for directory in (root.parent, root, root / build.run_id, path):
+                self.assertEqual(stat.S_IMODE(directory.lstat().st_mode), 0o700)
+            root.chmod(0o755)
+            with self.assertRaises(ValueError):
+                settings.validate()
+            root.chmod(0o777)
+            with self.assertRaises(ValueError):
+                settings.validate()
+            root.chmod(0o700)
+            (root / build.run_id).chmod(0o755)
+            with self.assertRaises(ValueError):
+                build._workspace("another")
+
+    def test_symlinked_workspace_root_and_run_directory_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            target = root / "target"
+            target.mkdir(mode=0o700)
+            link = root / "link"
+            link.symlink_to(target, target_is_directory=True)
+            settings = LiveSettings(
+                MODEL, "http://127.0.0.1:8080", "test", "http://127.0.0.1:9080", link
+            )
+            with self.assertRaises(ValueError):
+                settings.validate()
+            build = LiveBuildDriver(
+                replace(settings, workspace_root=target),
+                allow_paid=True,
+                allow_live_writes=True,
+                run_command=FakeCommands(),
+            )
+            (target / build.run_id).symlink_to(root, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                build._workspace("test")
+
+    def test_unowned_workspace_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = LiveSettings(
+                MODEL,
+                "http://127.0.0.1:8080",
+                "test",
+                "http://127.0.0.1:9080",
+                Path(tmp).resolve(),
+            )
+            with (
+                patch(
+                    "benchmarks.prompt_to_backend.drivers.os.getuid",
+                    return_value=os.getuid() + 1,
+                ),
+                self.assertRaises(ValueError),
+            ):
+                settings.validate()
+
+    def test_cleanup_refuses_symlinked_compose_without_invoking_docker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            commands = FakeCommands()
+            settings = LiveSettings(
+                MODEL,
+                "http://127.0.0.1:8080",
+                "test",
+                "http://127.0.0.1:9080",
+                Path(tmp).resolve(),
+            )
+            build = LiveBuildDriver(
+                settings, allow_paid=True, allow_live_writes=True, run_command=commands
+            )
+            path = build._workspace("test")
+            source = Path(tmp).resolve() / "other.yaml"
+            source.write_text("services: {}")
+            (path / "compose.yaml").symlink_to(source)
+            build.active_compose = (path, "fixture")
+            with self.assertRaises(ValueError):
+                build.cleanup()
+            self.assertIsNotNone(build.active_compose)
+            self.assertFalse(any(args[0] == "docker" for args, _ in commands.calls))
+
+    def test_remote_cleartext_and_whitespace_identifiers_are_refused(self):
+        from benchmarks.prompt_to_backend.assertions import check_url
+
+        with self.assertRaises(ValueError):
+            check_url("http://example.com")
+        self.assertEqual(check_url("https://example.com"), "https://example.com")
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = LiveSettings(
+                MODEL,
+                "http://127.0.0.1:8080",
+                "test",
+                "http://127.0.0.1:9080",
+                Path(tmp).resolve(),
+            )
+            for field in ("model", "ekodb_profile"):
+                for value in ("two words", "line\nbreak", "tab\tvalue", "control\x00"):
+                    with (
+                        self.subTest(field=field, value=value),
+                        self.assertRaises(ValueError),
+                    ):
+                        replace(settings, **{field: value}).validate()
+
     @patch.dict("os.environ", {"ANTHROPIC_API_KEY": "synthetic-placeholder"})
     def test_all_four_scenarios_both_arms_use_http_and_provider_metadata(self):
         with tempfile.TemporaryDirectory() as tmp, backend() as url:
             commands = FakeCommands()
-            settings = LiveSettings(MODEL, url, "disposable-test", url, Path(tmp))
+            settings = LiveSettings(
+                MODEL, url, "disposable-test", url, Path(tmp).resolve()
+            )
             build = LiveBuildDriver(
                 settings, allow_paid=True, allow_live_writes=True, run_command=commands
             )
@@ -137,8 +340,9 @@ class LiveContractTest(unittest.TestCase):
             provider(usage={"input_tokens": True}),
             provider(usage=None),
         ):
-            with self.subTest(result=result), self.assertRaises(
-                (TypeError, ValueError)
+            with (
+                self.subTest(result=result),
+                self.assertRaises((TypeError, ValueError)),
             ):
                 parse_provider_result(result, MODEL, "prompt")
         mismatch = parse_provider_result(
@@ -162,7 +366,7 @@ class LiveContractTest(unittest.TestCase):
                 "http://127.0.0.1:8080",
                 "test",
                 "http://127.0.0.1:9080",
-                Path(tmp) / "absent",
+                Path(tmp).resolve() / "absent",
             )
             for paid, writes in ((False, False), (True, False), (False, True)):
                 build = LiveBuildDriver(
@@ -250,7 +454,7 @@ class LiveContractTest(unittest.TestCase):
     @patch.dict("os.environ", {"ANTHROPIC_API_KEY": "synthetic-placeholder"})
     def test_cli_writes_fixture_artifact_even_if_final_cleanup_fails(self):
         with tempfile.TemporaryDirectory() as tmp, backend() as url:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             example = Path(__file__).parents[1] / "live.example.json"
             data = json.loads(example.read_text())
             data.update(
@@ -277,22 +481,29 @@ class LiveContractTest(unittest.TestCase):
                 created.append(driver)
                 return driver
 
-            def fixture_run(scenarios, build, verify, config, rates):
+            def fixture_run(scenarios, build, verify, config, rates, **kwargs):
                 self.assertEqual(config.evidence, "live")
                 artifact = run_benchmark(
-                    scenarios, build, verify, replace(config, evidence="fixture"), rates
+                    scenarios,
+                    build,
+                    verify,
+                    replace(config, evidence="fixture"),
+                    rates,
+                    **kwargs,
                 )
                 build.fail_final = True
                 return artifact
 
-            with patch(
-                "benchmarks.prompt_to_backend.__main__.LiveBuildDriver",
-                side_effect=factory,
-            ), patch(
-                "benchmarks.prompt_to_backend.__main__.run_benchmark",
-                side_effect=fixture_run,
-            ), redirect_stdout(
-                io.StringIO()
+            with (
+                patch(
+                    "benchmarks.prompt_to_backend.__main__.LiveBuildDriver",
+                    side_effect=factory,
+                ),
+                patch(
+                    "benchmarks.prompt_to_backend.__main__.run_benchmark",
+                    side_effect=fixture_run,
+                ),
+                redirect_stdout(io.StringIO()),
             ):
                 status = main(
                     [

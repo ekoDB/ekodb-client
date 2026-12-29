@@ -230,18 +230,39 @@ def run_benchmark(
     config: RunConfig,
     rates: RateTable,
     clock: Callable[[], float] = time.perf_counter,
+    progress: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """Run every scenario on both arms and return the validated artifact."""
     _validate_config(config)
     _require(len(scenarios) > 0, "at least one scenario is required")
     scenario_entries: list[dict[str, Any]] = []
+    total = len(scenarios) * len(ARMS) * config.runs
+    completed = 0
     for scenario in scenarios:
         arms: dict[str, Any] = {}
         for arm in ARMS:
-            runs = [
-                _run_once(scenario, arm, index, build, verify, config.pricing, clock)
-                for index in range(config.runs)
-            ]
+            runs = []
+            for index in range(config.runs):
+                label = f"[{completed + 1}/{total}] {scenario.scenario_id} ({arm}) run {index + 1}/{config.runs}"
+                if progress is not None:
+                    progress(label + " started")
+                started = time.perf_counter()
+                result = _run_once(
+                    scenario, arm, index, build, verify, config.pricing, clock
+                )
+                runs.append(result)
+                completed += 1
+                if progress is not None:
+                    elapsed = result["wall_clock_seconds"]
+                    if elapsed is None:
+                        elapsed = time.perf_counter() - started
+                    cost = result["usd_cost"]
+                    usd = "unknown" if cost is None else f"{cost:.6f}"
+                    passed = result["assertions_passed"]
+                    assertions = "unknown" if passed is None else str(passed)
+                    progress(
+                        f"{label} status={result['status']} assertions={assertions}/{result['assertions_total']} elapsed={elapsed:.1f}s USD={usd}"
+                    )
             arms[arm] = {"runs": runs, "summary": _summarise(runs)}
         scenario_entries.append(
             {
