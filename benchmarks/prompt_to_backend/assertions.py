@@ -55,6 +55,12 @@ def check_url(url: str) -> str:
         )
     # Accessing port also validates its range and representation.
     _ = parts.port
+    if parts.scheme == "http" and parts.hostname not in (
+        "127.0.0.1",
+        "localhost",
+        "::1",
+    ):
+        raise ValueError("non-loopback backend URLs require HTTPS")
     return url.rstrip("/")
 
 

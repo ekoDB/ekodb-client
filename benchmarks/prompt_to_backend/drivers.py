@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import stat
 import subprocess
 import uuid
 from collections.abc import Mapping
@@ -62,6 +63,47 @@ ARM_INSTRUCTIONS = {
 COMMON_INSTRUCTIONS = "Use only this disposable workspace and the assigned namespace/project. Never modify existing resources or call external billing or AI services. Do not delegate, create agents, change the model or read unrelated projects. Implement real persistence, not canned responses. Do not seed data: the verifier seeds once. Leave the backend running for verification. Never print credentials."
 
 
+def _check_private_directory(path: Path):
+    info = path.lstat()
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or info.st_uid != os.getuid()
+        or stat.S_IMODE(info.st_mode) != 0o700
+    ):
+        raise ValueError(
+            "workspace directories must be owned, non-symlink directories with mode 0700"
+        )
+
+
+def _check_path_components(path: Path):
+    # Check lexically, before resolve() could hide a symlink component.
+    for component in (path, *path.parents):
+        try:
+            info = component.lstat()
+        except FileNotFoundError:
+            continue
+        if not stat.S_ISDIR(info.st_mode):
+            raise ValueError(
+                "workspace path components must be non-symlink directories"
+            )
+        if info.st_mode & 0o022 and not info.st_mode & stat.S_ISVTX:
+            raise ValueError(
+                "workspace path components must not be group/world writable"
+            )
+
+
+def _private_directory(path: Path):
+    """Create missing components individually, never following directory links."""
+    _check_path_components(path)
+    if not path.parent.exists():
+        _private_directory(path.parent)
+    try:
+        path.mkdir(mode=0o700)
+    except FileExistsError:
+        pass
+    _check_private_directory(path)
+
+
 @dataclass(frozen=True)
 class LiveSettings:
     model: str
@@ -86,11 +128,19 @@ class LiveSettings:
         ):
             raise ValueError("traditional_url requires an explicit loopback port")
         for value in (self.model, self.ekodb_profile):
-            if not isinstance(value, str) or not value.strip() or value.startswith("-"):
+            if (
+                not isinstance(value, str)
+                or not value
+                or value.startswith("-")
+                or any(c.isspace() or not c.isprintable() for c in value)
+            ):
                 raise ValueError("model and profile must be non-empty identifiers")
         root = self.workspace_root
         if not root.is_absolute() or root.resolve().is_relative_to(REPO_ROOT):
             raise ValueError("workspace_root must be absolute and outside the checkout")
+        _check_path_components(root)
+        if root.exists():
+            _check_private_directory(root)
         price = self.max_budget_usd
         if (
             isinstance(price, bool)
@@ -156,7 +206,7 @@ def parse_provider_result(result: dict, model: str, prompt: str) -> BuildOutcome
 
 
 class LiveBuildDriver:
-    """Reuse installed eko and coding-agent CLIs; construction has no I/O."""
+    """Reuse installed CLIs; construction performs checks but no writes/processes."""
 
     def __init__(
         self,
@@ -201,8 +251,14 @@ class LiveBuildDriver:
 
     def _workspace(self, name):
         self._authorize()
-        path = self.settings.workspace_root / self.run_id / name
-        path.mkdir(parents=True, exist_ok=False, mode=0o700)
+        self.settings.validate()
+        root = self.settings.workspace_root
+        _private_directory(root)
+        run = root / self.run_id
+        _private_directory(run)
+        path = run / name
+        path.mkdir(exist_ok=False, mode=0o700)
+        _check_private_directory(path)
         self.workspaces.append(path)
         self._run(["git", "init", "--quiet"], path)
         return path
@@ -341,7 +397,24 @@ class LiveBuildDriver:
         """
         if self.active_compose is not None:
             path, project = self.active_compose
-            if (path / "compose.yaml").is_file():
+            self._authorize()
+            self.settings.validate()
+            _check_private_directory(self.settings.workspace_root / self.run_id)
+            _check_private_directory(path)
+            compose = path / "compose.yaml"
+            try:
+                info = compose.lstat()
+            except FileNotFoundError:
+                info = None
+            if info is not None:
+                if (
+                    not stat.S_ISREG(info.st_mode)
+                    or info.st_uid != os.getuid()
+                    or info.st_mode & 0o022
+                ):
+                    raise ValueError(
+                        "compose.yaml must be an owned, non-symlink regular file without group/world writes"
+                    )
                 self._run(
                     ["docker", "compose", "-p", project, "-f", "compose.yaml", "down"],
                     path,

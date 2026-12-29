@@ -3,7 +3,7 @@
   "ekodb_url": "http://127.0.0.1:8080",
   "ekodb_profile": "benchmark-disposable",
   "traditional_url": "http://127.0.0.1:9080",
-  "workspace_root": "/tmp/prompt-to-backend-builds",
+  "workspace_root": "~/.cache/ekodb-prompt-to-backend",
   "runs": 1,
   "max_budget_usd": 2.0,
   "timeout_seconds": 900,
