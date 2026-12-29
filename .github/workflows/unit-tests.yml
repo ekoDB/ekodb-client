@@ -121,7 +121,7 @@ jobs:
           python-version: '3.11'
 
       - name: Offline benchmark contract tests
-        working-directory: ${{ github.workspace }}
+        working-directory: .
         run: make test-benchmarks
 
       # Toolchain pinned to match rust-toolchain.toml so cargo doesn't try
@@ -147,7 +147,7 @@ jobs:
       # (single source of truth: ekodb-client-py/pyproject.toml [dev]) into a venv
       # and runs it unconditionally. No hardcoded ruff version in CI.
       - name: Lint (make lint-python)
-        working-directory: ${{ github.workspace }}
+        working-directory: .
         run: make lint-python
 
       - name: Build and install Python client
@@ -171,7 +171,7 @@ jobs:
           python -m pytest tests/ -v
 
       - name: Build and test Python with the pqc alias
-        working-directory: ${{ github.workspace }}
+        working-directory: .
         env:
           RUSTUP_TOOLCHAIN: 1.95.0
         run: make test-python-pqc
@@ -198,7 +198,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
 
       - name: Check Kotlin verification metadata has POM entries
-        working-directory: ${{ github.workspace }}
+        working-directory: .
         run: make kotlin-verification-check
 
       # Same gate developers run locally (`make lint-kotlin` -> ktlintCheck).
