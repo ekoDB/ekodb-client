@@ -1,0 +1,13 @@
+{
+  "model": "claude-sonnet-4-6",
+  "ekodb_url": "http://127.0.0.1:8080",
+  "ekodb_profile": "benchmark-disposable",
+  "traditional_url": "http://127.0.0.1:9080",
+  "workspace_root": "/tmp/prompt-to-backend-builds",
+  "runs": 1,
+  "max_budget_usd": 2.0,
+  "timeout_seconds": 900,
+  "llm_pricing": {"input_usd_per_mtok": 3.0, "output_usd_per_mtok": 15.0},
+  "estimated_input_tokens_per_build": 80000,
+  "estimated_output_tokens_per_build": 20000
+}
