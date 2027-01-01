@@ -35,7 +35,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     // MessagePack core: the REST MessagePack format and the WebSocket binary
     // transport, both of which the server speaks as msgpack.
-    implementation("org.msgpack:msgpack-core:0.9.12")
+    implementation("org.msgpack:msgpack-core:0.9.15")
 
     // HTTP client
     implementation("io.ktor:ktor-client-core:3.6.3")
